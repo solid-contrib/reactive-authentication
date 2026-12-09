@@ -16,15 +16,22 @@ export class ClientCredentialsTokenProvider implements TokenProvider {
     readonly #asProvider: AuthorizationServerProvider
     readonly #options: oauth.HttpRequestOptions<string, any> | undefined
 
-    constructor(clientId: string, clientSecret: string, issuerProvider: IssuerProvider, asProvider: AuthorizationServerProvider, options?: oauth.HttpRequestOptions<string, any>) {
+    readonly #audience: URLPattern
+
+    constructor(clientId: string, clientSecret: string, issuerProvider: IssuerProvider, asProvider: AuthorizationServerProvider, audience: URLPattern, options?: oauth.HttpRequestOptions<string, any>) {
         this.#clientId = clientId
         this.#clientSecret = clientSecret
         this.#issuerProvider = issuerProvider
         this.#asProvider = asProvider
+        this.#audience = audience
         this.#options = options
     }
 
-    async matches(_: Request, response: Response): Promise<boolean> {
+    async matches(request: Request, response: Response): Promise<boolean> {
+        if (!this.#audience.test(request.url)) {
+            return false
+        }
+
         // Servers (CSS, NSS) advertise only Bearer but accept DPoP-bound tokens, which RFC 9449 §7.1 permits
         return parseChallenges(response.headers.get("WWW-Authenticate")).some(({scheme}) => scheme === "dpop" || scheme === "bearer")
     }

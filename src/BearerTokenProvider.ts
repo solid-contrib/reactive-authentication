@@ -14,18 +14,24 @@ export class BearerTokenProvider implements TokenProvider {
     readonly #issuerProvider: IssuerProvider
     readonly #asProvider: AuthorizationServerProvider
     readonly #clientProvider: ClientProvider
+    readonly #audience: URLPattern
     readonly #options: oauth.HttpRequestOptions<string, any> | undefined
 
-    constructor(callbackUri: string, codeProvider: CodeProvider, issuerProvider: IssuerProvider, asProvider: AuthorizationServerProvider, clientProvider: ClientProvider, options?: oauth.HttpRequestOptions<string, any>) {
+    constructor(callbackUri: string, codeProvider: CodeProvider, issuerProvider: IssuerProvider, asProvider: AuthorizationServerProvider, clientProvider: ClientProvider, audience: URLPattern, options?: oauth.HttpRequestOptions<string, any>) {
         this.#callbackUri = callbackUri
         this.#codeProvider = codeProvider
         this.#issuerProvider = issuerProvider
         this.#asProvider = asProvider
         this.#clientProvider = clientProvider
+        this.#audience = audience
         this.#options = options
     }
 
     async matches(request: Request, response: Response): Promise<boolean> {
+        if (!this.#audience.test(request.url)) {
+            return false
+        }
+
         // TODO: Remove server idiosyncrasy
         if (request.url.includes(".solidweb.org")) {
             return false

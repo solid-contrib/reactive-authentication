@@ -33,6 +33,7 @@ export class DPoPTokenProvider implements TokenProvider {
     readonly #asProvider: AuthorizationServerProvider
     readonly #clientProvider: ClientProvider
     readonly #issuerProvider: IssuerProvider
+    readonly #audience: URLPattern
     readonly #options: oauth.HttpRequestOptions<string, any> | undefined
 
     /**
@@ -42,17 +43,22 @@ export class DPoPTokenProvider implements TokenProvider {
      * credential, so a shared cache lets one client act as another. A persistent cache must hold non-extractable
      * `CryptoKeyPair`s, so use structured storage such as IndexedDB, never `localStorage` or `sessionStorage`.
      */
-    constructor(callbackUri: string, codeProvider: CodeProvider, issuerProvider: IssuerProvider, asProvider: AuthorizationServerProvider, clientProvider: ClientProvider, options?: oauth.HttpRequestOptions<string, any>, cache: Cache<DPoPTokenCacheEntry> = new MemoryCache) {
+    constructor(callbackUri: string, codeProvider: CodeProvider, issuerProvider: IssuerProvider, asProvider: AuthorizationServerProvider, clientProvider: ClientProvider, audience: URLPattern, options?: oauth.HttpRequestOptions<string, any>, cache: Cache<DPoPTokenCacheEntry> = new MemoryCache) {
         this.#codeProvider = codeProvider
         this.#callbackUri = callbackUri
         this.#asProvider = asProvider
         this.#clientProvider = clientProvider
         this.#issuerProvider = issuerProvider
+        this.#audience = audience
         this.#options = options
         this.#cache = cache
     }
 
-    async matches(_: Request, response: Response): Promise<boolean> {
+    async matches(request: Request, response: Response): Promise<boolean> {
+        if (!this.#audience.test(request.url)) {
+            return false
+        }
+
         // Servers (CSS, NSS) advertise only Bearer but accept DPoP-bound tokens, which RFC 9449 §7.1 permits
         return parseChallenges(response.headers.get("WWW-Authenticate")).some(({scheme}) => scheme === "dpop" || scheme === "bearer")
     }
