@@ -3,15 +3,18 @@ import { parseChallenges } from "./parseChallenges.js"
 import { CodeProvider } from "./CodeProvider.js"
 import { TokenProvider } from "./TokenProvider.js"
 import type { IssuerProvider } from "./IssuerProvider.js"
+import type { AuthorizationServerProvider } from "./AuthorizationServerProvider.js"
 
 export class BearerTokenProvider implements TokenProvider {
     readonly #codeProvider: CodeProvider
     readonly #issuerProvider: IssuerProvider
+    readonly #asProvider: AuthorizationServerProvider
     readonly #options: oauth.HttpRequestOptions<string, any> | undefined
 
-    constructor(codeProvider: CodeProvider, issuerProvider: IssuerProvider, options?: oauth.HttpRequestOptions<string, any>) {
+    constructor(codeProvider: CodeProvider, issuerProvider: IssuerProvider, asProvider: AuthorizationServerProvider, options?: oauth.HttpRequestOptions<string, any>) {
         this.#codeProvider = codeProvider
         this.#issuerProvider = issuerProvider
+        this.#asProvider = asProvider
         this.#options = options
     }
 
@@ -31,8 +34,7 @@ export class BearerTokenProvider implements TokenProvider {
     async upgrade(request: Request): Promise<Request> {
         const issuer = await this.#issuerProvider.getIssuer(request)
 
-        const discoveryResponse = await oauth.discoveryRequest(issuer, this.#options)
-        const authorizationServer = await oauth.processDiscoveryResponse(issuer, discoveryResponse)
+        const authorizationServer = await this.#asProvider.getAuthorizationServer(issuer, request.signal)
 
         const callbackUri = await this.#getCallback(request)
 

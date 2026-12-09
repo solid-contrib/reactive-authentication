@@ -3,16 +3,19 @@ import { parseChallenges } from "./parseChallenges.js"
 import { AuthorizationServer } from "oauth4webapi"
 import * as DPoP from "dpop"
 import type { IssuerProvider } from "./IssuerProvider.js"
+import type { AuthorizationServerProvider } from "./AuthorizationServerProvider.js"
 import type { TokenProvider } from "./TokenProvider.js"
 import { withDPoPNonceRetry } from "./dpopNonce.js"
 import { selectDPoPSigningAlgorithm } from "./selectDPoPSigningAlgorithm.js"
 
 export class ClientCredentialsTokenProvider implements TokenProvider {
     readonly #issuerProvider: IssuerProvider
+    readonly #asProvider: AuthorizationServerProvider
     readonly #options: oauth.HttpRequestOptions<string, any> | undefined
 
-    constructor(private clientId: string, private clientSecret: string, issuerProvider: IssuerProvider, options?: oauth.HttpRequestOptions<string, any>) {
+    constructor(private clientId: string, private clientSecret: string, issuerProvider: IssuerProvider, asProvider: AuthorizationServerProvider, options?: oauth.HttpRequestOptions<string, any>) {
         this.#issuerProvider = issuerProvider
+        this.#asProvider = asProvider
         this.#options = options
     }
 
@@ -24,11 +27,7 @@ export class ClientCredentialsTokenProvider implements TokenProvider {
     async upgrade(request: Request): Promise<Request> {
         const issuer = await this.#issuerProvider.getIssuer(request)
 
-        const discoveryResponse = await oauth.discoveryRequest(issuer, {
-            ...this.#options,
-            signal: request.signal
-        })
-        const authorizationServer = await oauth.processDiscoveryResponse(issuer, discoveryResponse)
+        const authorizationServer = await this.#asProvider.getAuthorizationServer(issuer, request.signal)
 
         const clientRegistration: oauth.Client = {client_id: this.clientId, client_secret: this.clientSecret}
 
