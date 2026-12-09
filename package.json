@@ -38,8 +38,6 @@
   "devDependencies": {
     "@rdfjs/types": "^2",
     "@types/n3": "^1",
-    "typedoc": "^0.28.18",
-    "typedoc-plugin-mdn-links": "^5.1.1",
     "typescript": "^6"
   },
   "engines": {
