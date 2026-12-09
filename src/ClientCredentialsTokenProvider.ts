@@ -2,35 +2,18 @@ import * as oauth from "oauth4webapi"
 import { parseChallenges } from "./parseChallenges.js"
 import { AuthorizationServer } from "oauth4webapi"
 import * as DPoP from "dpop"
+import type { IssuerProvider } from "./IssuerProvider.js"
 import type { TokenProvider } from "./TokenProvider.js"
 import { withDPoPNonceRetry } from "./dpopNonce.js"
 import { selectDPoPSigningAlgorithm } from "./selectDPoPSigningAlgorithm.js"
 
 export class ClientCredentialsTokenProvider implements TokenProvider {
+    readonly #issuerProvider: IssuerProvider
     readonly #options: oauth.HttpRequestOptions<string, any> | undefined
 
-    constructor(private clientId: string, private clientSecret: string, options?: oauth.HttpRequestOptions<string, any>) {
+    constructor(private clientId: string, private clientSecret: string, issuerProvider: IssuerProvider, options?: oauth.HttpRequestOptions<string, any>) {
+        this.#issuerProvider = issuerProvider
         this.#options = options
-    }
-
-    async #getIssuer(request: Request): Promise<URL> {
-        if (request.url.includes(".solidcommunity.net")) {
-            return new URL("https://solidcommunity.net")
-        } else if (request.url.includes("datapod.igrant.io")) {
-            return new URL("https://datapod.igrant.io")
-        } else if (request.url.includes(".solidweb.app")) {
-            return new URL("https://solidweb.app")
-        } else if (request.url.includes("storage.inrupt.com")) {
-            return new URL("https://login.inrupt.com")
-        } else if (request.url.includes("teamid.live")) {
-            return new URL("https://teamid.live")
-        } else if (request.url.includes(".solidweb.org")) {
-            return new URL("https://solidweb.org")
-        } else if (request.url.includes("localhost:3000")) {
-            return new URL("http://localhost:3000")
-        } else {
-            throw new Error(`Unknown issuer ${request.url}`)
-        }
     }
 
     async matches(_: Request, response: Response): Promise<boolean> {
@@ -39,7 +22,7 @@ export class ClientCredentialsTokenProvider implements TokenProvider {
     }
 
     async upgrade(request: Request): Promise<Request> {
-        const issuer = await this.#getIssuer(request)
+        const issuer = await this.#issuerProvider.getIssuer(request)
 
         const discoveryResponse = await oauth.discoveryRequest(issuer, {
             ...this.#options,

@@ -2,34 +2,17 @@ import * as oauth from "oauth4webapi"
 import { parseChallenges } from "./parseChallenges.js"
 import { CodeProvider } from "./CodeProvider.js"
 import { TokenProvider } from "./TokenProvider.js"
+import type { IssuerProvider } from "./IssuerProvider.js"
 
 export class BearerTokenProvider implements TokenProvider {
     readonly #codeProvider: CodeProvider
+    readonly #issuerProvider: IssuerProvider
     readonly #options: oauth.HttpRequestOptions<string, any> | undefined
 
-    constructor(codeProvider: CodeProvider, options?: oauth.HttpRequestOptions<string, any>) {
+    constructor(codeProvider: CodeProvider, issuerProvider: IssuerProvider, options?: oauth.HttpRequestOptions<string, any>) {
         this.#codeProvider = codeProvider
+        this.#issuerProvider = issuerProvider
         this.#options = options
-    }
-
-    async #getIssuer(request: Request): Promise<URL> {
-        if (request.url.includes(".solidcommunity.net")) {
-            return new URL("https://solidcommunity.net")
-        } else if (request.url.includes("datapod.igrant.io")) {
-            return new URL("https://datapod.igrant.io")
-        } else if (request.url.includes(".solidweb.app")) {
-            return new URL("https://solidweb.app")
-        } else if (request.url.includes("storage.inrupt.com")) {
-            return new URL("https://login.inrupt.com")
-        } else if (request.url.includes("teamid.live")) {
-            return new URL("https://teamid.live")
-        } else if (request.url.includes(".solidweb.org")) {
-            return new URL("https://solidweb.org")
-        } else if (request.url.includes("localhost:3000")) {
-            return new URL("http://localhost:3000")
-        } else {
-            throw new Error(`Unknown issuer ${request.url}`)
-        }
     }
 
     async #getCallback(request: Request): Promise<string> {
@@ -46,7 +29,7 @@ export class BearerTokenProvider implements TokenProvider {
     }
 
     async upgrade(request: Request): Promise<Request> {
-        const issuer = await this.#getIssuer(request)
+        const issuer = await this.#issuerProvider.getIssuer(request)
 
         const discoveryResponse = await oauth.discoveryRequest(issuer, this.#options)
         const authorizationServer = await oauth.processDiscoveryResponse(issuer, discoveryResponse)
