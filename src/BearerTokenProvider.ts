@@ -6,20 +6,18 @@ import type { IssuerProvider } from "./IssuerProvider.js"
 import type { AuthorizationServerProvider } from "./AuthorizationServerProvider.js"
 
 export class BearerTokenProvider implements TokenProvider {
+    readonly #callbackUri: string
     readonly #codeProvider: CodeProvider
     readonly #issuerProvider: IssuerProvider
     readonly #asProvider: AuthorizationServerProvider
     readonly #options: oauth.HttpRequestOptions<string, any> | undefined
 
-    constructor(codeProvider: CodeProvider, issuerProvider: IssuerProvider, asProvider: AuthorizationServerProvider, options?: oauth.HttpRequestOptions<string, any>) {
+    constructor(callbackUri: string, codeProvider: CodeProvider, issuerProvider: IssuerProvider, asProvider: AuthorizationServerProvider, options?: oauth.HttpRequestOptions<string, any>) {
+        this.#callbackUri = callbackUri
         this.#codeProvider = codeProvider
         this.#issuerProvider = issuerProvider
         this.#asProvider = asProvider
         this.#options = options
-    }
-
-    async #getCallback(request: Request): Promise<string> {
-        return "http://localhost:8080/callback.html"
     }
 
     async matches(request: Request, response: Response): Promise<boolean> {
@@ -36,9 +34,7 @@ export class BearerTokenProvider implements TokenProvider {
 
         const authorizationServer = await this.#asProvider.getAuthorizationServer(issuer, request.signal)
 
-        const callbackUri = await this.#getCallback(request)
-
-        const registrationResponse = await oauth.dynamicClientRegistrationRequest(authorizationServer, {redirect_uris: [callbackUri]}, this.#options)
+        const registrationResponse = await oauth.dynamicClientRegistrationRequest(authorizationServer, {redirect_uris: [this.#callbackUri]}, this.#options)
         const clientRegistration = await oauth.processDynamicClientRegistrationResponse(registrationResponse)
         const [registeredRedirectUri] = clientRegistration.redirect_uris as string[]
         const [registeredResponseType] = clientRegistration.response_types as string[]
@@ -74,7 +70,7 @@ export class BearerTokenProvider implements TokenProvider {
             clientAuth = authenticationMethod(clientSecret)
         }
 
-        const tokenResponse = await oauth.authorizationCodeGrantRequest(authorizationServer, clientRegistration, clientAuth, authorizationCodeParams, callbackUri, codeVerifier, this.#options)
+        const tokenResponse = await oauth.authorizationCodeGrantRequest(authorizationServer, clientRegistration, clientAuth, authorizationCodeParams, this.#callbackUri, codeVerifier, this.#options)
 
         // jwt nonce missing in igrant
         // const tokenResult = await oauth.processAuthorizationCodeResponse(authorizationServer, clientRegistration, tokenResponse, {expectedNonce: nonce})
