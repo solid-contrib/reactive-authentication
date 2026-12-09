@@ -9,11 +9,15 @@ import { withDPoPNonceRetry } from "./dpopNonce.js"
 import { selectDPoPSigningAlgorithm } from "./selectDPoPSigningAlgorithm.js"
 
 export class ClientCredentialsTokenProvider implements TokenProvider {
+    readonly #clientId: string
+    readonly #clientSecret: string
     readonly #issuerProvider: IssuerProvider
     readonly #asProvider: AuthorizationServerProvider
     readonly #options: oauth.HttpRequestOptions<string, any> | undefined
 
-    constructor(private clientId: string, private clientSecret: string, issuerProvider: IssuerProvider, asProvider: AuthorizationServerProvider, options?: oauth.HttpRequestOptions<string, any>) {
+    constructor(clientId: string, clientSecret: string, issuerProvider: IssuerProvider, asProvider: AuthorizationServerProvider, options?: oauth.HttpRequestOptions<string, any>) {
+        this.#clientId = clientId
+        this.#clientSecret = clientSecret
         this.#issuerProvider = issuerProvider
         this.#asProvider = asProvider
         this.#options = options
@@ -29,7 +33,7 @@ export class ClientCredentialsTokenProvider implements TokenProvider {
 
         const authorizationServer = await this.#asProvider.getAuthorizationServer(issuer, request.signal)
 
-        const clientRegistration: oauth.Client = {client_id: this.clientId, client_secret: this.clientSecret}
+        const clientRegistration: oauth.Client = {client_id: this.#clientId, client_secret: this.#clientSecret}
 
         const dpopKey = await oauth.generateKeyPair(selectDPoPSigningAlgorithm(authorizationServer), {extractable: false})
         const dpop = oauth.DPoP({}, dpopKey)
