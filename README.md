@@ -50,7 +50,7 @@ getIssuer = issuerUi.getIssuer.bind(issuerUi)
 ```js
 import { DPoPTokenProvider, ReactiveFetchManager } from "@solid/reactive-authentication"
 
-const provider = new DPoPTokenProvider(callbackUri, getCode, getIssuer)
+const provider = new DPoPTokenProvider(callbackUri, getCode, getIssuer, getAuthorizationServer, getClient, audience)
 const manager = new ReactiveFetchManager([provider])
 ```
 

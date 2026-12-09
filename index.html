@@ -50,7 +50,8 @@
             // const clientProvider = new ClientIdClientProvider(new URL("./id.jsonld", location.href))
             const cachingClientProvider = new CachingClientProvider(clientProvider)
 
-            const dPoPTokenProvider = new DPoPTokenProvider(callbackUri, ui, issuerProvider, cachingASProvider, cachingClientProvider)
+            const audience = new URLPattern({protocol: "http(s)?", hostname: "(storage\\.inrupt\\.com|teamid\\.live|solidweb\\.me|localhost|.+\\.solidweb\\.org|.+\\.solidweb\\.app|.+\\.datapod\\.igrant\\.io|.+\\.privatedatapod\\.com|.+\\.solidcommunity\\.net)", port: "*"})
+            const dPoPTokenProvider = new DPoPTokenProvider(callbackUri, ui, issuerProvider, cachingASProvider, cachingClientProvider, audience)
 
             const fetch = new ReactiveFetchManager([dPoPTokenProvider]).fetch
 

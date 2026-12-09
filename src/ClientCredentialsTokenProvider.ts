@@ -9,7 +9,7 @@ import { selectDPoPSigningAlgorithm } from "./selectDPoPSigningAlgorithm.js"
 export class ClientCredentialsTokenProvider implements TokenProvider {
     readonly #options: oauth.HttpRequestOptions<string, any> | undefined
 
-    constructor(private clientId: string, private clientSecret: string, options?: oauth.HttpRequestOptions<string, any>) {
+    constructor(private clientId: string, private clientSecret: string, private audience: URLPattern, options?: oauth.HttpRequestOptions<string, any>) {
         this.#options = options
     }
 
@@ -33,7 +33,11 @@ export class ClientCredentialsTokenProvider implements TokenProvider {
         }
     }
 
-    async matches(_: Request, response: Response): Promise<boolean> {
+    async matches(request: Request, response: Response): Promise<boolean> {
+        if (!this.audience.test(request.url)) {
+            return false
+        }
+
         // Servers (CSS, NSS) advertise only Bearer but accept DPoP-bound tokens, which RFC 9449 §7.1 permits
         return parseChallenges(response.headers.get("WWW-Authenticate")).some(({scheme}) => scheme === "dpop" || scheme === "bearer")
     }

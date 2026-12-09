@@ -5,10 +5,12 @@ import { TokenProvider } from "./TokenProvider.js"
 
 export class BearerTokenProvider implements TokenProvider {
     readonly #codeProvider: CodeProvider
+    readonly #audience: URLPattern
     readonly #options: oauth.HttpRequestOptions<string, any> | undefined
 
-    constructor(codeProvider: CodeProvider, options?: oauth.HttpRequestOptions<string, any>) {
+    constructor(codeProvider: CodeProvider, audience: URLPattern, options?: oauth.HttpRequestOptions<string, any>) {
         this.#codeProvider = codeProvider
+        this.#audience = audience
         this.#options = options
     }
 
@@ -37,6 +39,10 @@ export class BearerTokenProvider implements TokenProvider {
     }
 
     async matches(request: Request, response: Response): Promise<boolean> {
+        if (!this.#audience.test(request.url)) {
+            return false
+        }
+
         // TODO: Remove server idiosyncrasy
         if (request.url.includes(".solidweb.org")) {
             return false
