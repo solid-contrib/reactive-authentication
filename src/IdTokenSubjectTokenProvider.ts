@@ -124,7 +124,7 @@ export class IdTokenSubjectTokenProvider implements SubjectTokenProvider {
             client,
             codeProvider: this.#codeProvider,
             ...(dpopKey && {dpop: oauth.DPoP({}, dpopKey)}),
-            scopes: ["openid", "webid"],
+            scopes: ["openid", "webid"], // TODO: The webid scope is specific to Solid-OIDC. Make it configurable.
             options: this.#options,
             signal,
         })
