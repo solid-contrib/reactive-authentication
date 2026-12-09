@@ -4,19 +4,22 @@ import { CodeProvider } from "./CodeProvider.js"
 import { TokenProvider } from "./TokenProvider.js"
 import type { IssuerProvider } from "./IssuerProvider.js"
 import type { AuthorizationServerProvider } from "./AuthorizationServerProvider.js"
+import type { ClientProvider } from "./ClientProvider.js"
 
 export class BearerTokenProvider implements TokenProvider {
     readonly #callbackUri: string
     readonly #codeProvider: CodeProvider
     readonly #issuerProvider: IssuerProvider
     readonly #asProvider: AuthorizationServerProvider
+    readonly #clientProvider: ClientProvider
     readonly #options: oauth.HttpRequestOptions<string, any> | undefined
 
-    constructor(callbackUri: string, codeProvider: CodeProvider, issuerProvider: IssuerProvider, asProvider: AuthorizationServerProvider, options?: oauth.HttpRequestOptions<string, any>) {
+    constructor(callbackUri: string, codeProvider: CodeProvider, issuerProvider: IssuerProvider, asProvider: AuthorizationServerProvider, clientProvider: ClientProvider, options?: oauth.HttpRequestOptions<string, any>) {
         this.#callbackUri = callbackUri
         this.#codeProvider = codeProvider
         this.#issuerProvider = issuerProvider
         this.#asProvider = asProvider
+        this.#clientProvider = clientProvider
         this.#options = options
     }
 
@@ -34,8 +37,7 @@ export class BearerTokenProvider implements TokenProvider {
 
         const authorizationServer = await this.#asProvider.getAuthorizationServer(issuer, request.signal)
 
-        const registrationResponse = await oauth.dynamicClientRegistrationRequest(authorizationServer, {redirect_uris: [this.#callbackUri]}, this.#options)
-        const clientRegistration = await oauth.processDynamicClientRegistrationResponse(registrationResponse)
+        const clientRegistration = await this.#clientProvider.getClient(authorizationServer, this.#callbackUri, request.signal)
         const [registeredRedirectUri] = clientRegistration.redirect_uris as string[]
         const [registeredResponseType] = clientRegistration.response_types as string[]
         const clientSecret = clientRegistration.client_secret as string
