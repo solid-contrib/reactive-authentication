@@ -3,6 +3,7 @@ import {describe, it} from "node:test"
 import * as oauth from "oauth4webapi"
 import type {CodeProvider} from "../src/CodeProvider.js"
 import {refreshGrant, runAuthorizationCodeGrant} from "../src/authorizationCodeGrant.js"
+import {ReactiveAuthenticationError} from "../src/ReactiveAuthenticationError.js"
 
 const authorizationServer: oauth.AuthorizationServer = {
     issuer: "https://issuer.example",
@@ -31,6 +32,7 @@ const idToken = (nonce: string, exp: number) =>
 function setup(callbackFor: (authorizationUrl: URL, attempt: number) => string, exp = Math.floor(Date.now() / 1000) + 3600) {
     const authorizationUrls: URL[] = []
     const tokenRequests: URLSearchParams[] = []
+    const tokenHeaders: Headers[] = []
 
     const codeProvider: CodeProvider = {
         async getCode(authorizationUri) {
@@ -43,20 +45,21 @@ function setup(callbackFor: (authorizationUrl: URL, attempt: number) => string, 
     const options = {
         [oauth.customFetch]: async (_: string, init: oauth.CustomFetchOptions<any, any>) => {
             tokenRequests.push(new URLSearchParams(init.body as string))
+            tokenHeaders.push(new Headers(init.headers))
             const nonce = authorizationUrls.at(-1)!.searchParams.get("nonce")!
 
             return Response.json({access_token: "access", token_type: "Bearer", id_token: idToken(nonce, exp)})
         },
     }
 
-    return {authorizationUrls, tokenRequests, codeProvider, options}
+    return {authorizationUrls, tokenRequests, tokenHeaders, codeProvider, options}
 }
 
 const success = (url: URL) => `https://app.example/callback?code=the-code&state=${url.searchParams.get("state")}`
 const failure = (url: URL, error: string) => `https://app.example/callback?error=${error}&state=${url.searchParams.get("state")}`
 
-const run = (s: ReturnType<typeof setup>) =>
-    runAuthorizationCodeGrant({authorizationServer, client, callbackUri: "https://app.example/callback", codeProvider: s.codeProvider, scopes: ["openid"], options: s.options, signal: new AbortController().signal})
+const run = (s: ReturnType<typeof setup>, c: oauth.Client = client) =>
+    runAuthorizationCodeGrant({authorizationServer, client: c, callbackUri: "https://app.example/callback", codeProvider: s.codeProvider, scopes: ["openid"], options: s.options, signal: new AbortController().signal})
 
 describe("runAuthorizationCodeGrant", () => {
     it("asks without interaction first, with PKCE and a nonce", async () => {
@@ -121,6 +124,29 @@ describe("runAuthorizationCodeGrant", () => {
         await runAuthorizationCodeGrant({authorizationServer: {...authorizationServer, scopes_supported: ["openid", "offline_access"]}, client, callbackUri: "https://app.example/callback", codeProvider: s.codeProvider, scopes: ["openid"], options: s.options, signal: new AbortController().signal})
 
         assert.equal(s.authorizationUrls[0]!.searchParams.get("scope"), "openid offline_access")
+    })
+
+    it("sends response_type code when the client lacks response_types", async () => {
+        const {response_types, ...clientWithoutResponseTypes} = client
+        const s = setup(success)
+
+        await run(s, clientWithoutResponseTypes)
+
+        assert.equal(s.authorizationUrls[0]!.searchParams.get("response_type"), "code")
+    })
+
+    it("authenticates with client_secret_basic", async () => {
+        const s = setup(success)
+
+        await run(s, {...client, token_endpoint_auth_method: "client_secret_basic", client_secret: "secret"})
+
+        assert.equal(s.tokenHeaders[0]!.get("authorization"), `Basic ${btoa("client:secret")}`)
+    })
+
+    it("rejects client_secret_basic without a client secret", async () => {
+        const s = setup(success)
+
+        await assert.rejects(run(s, {...client, token_endpoint_auth_method: "client_secret_basic"}), new ReactiveAuthenticationError("Client lacks client_secret"))
     })
 })
 
