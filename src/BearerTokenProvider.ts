@@ -3,6 +3,7 @@ import { parseChallenges } from "./parseChallenges.js"
 import { CodeProvider } from "./CodeProvider.js"
 import { TokenProvider } from "./TokenProvider.js"
 import { redirectUriOf, responseTypeOf, clientSecretOf } from "./clientValues.js"
+import { authorizationEndpointOf } from "./authorizationServerValues.js"
 
 export class BearerTokenProvider implements TokenProvider {
     readonly #codeProvider: CodeProvider
@@ -63,7 +64,7 @@ export class BearerTokenProvider implements TokenProvider {
         const codeChallenge = await oauth.calculatePKCECodeChallenge(codeVerifier)
 
         // TODO: support prompt=none
-        const authorizationUrl = new URL(authorizationServer.authorization_endpoint!)
+        const authorizationUrl = authorizationEndpointOf(authorizationServer)
         authorizationUrl.searchParams.set("client_id", clientRegistration.client_id)
         authorizationUrl.searchParams.set("redirect_uri", redirectUri)
         authorizationUrl.searchParams.set("response_type", responseType)

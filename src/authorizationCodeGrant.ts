@@ -3,6 +3,7 @@ import type { CodeProvider } from "./CodeProvider.js"
 import { supportsOfflineAccess } from "./supportsOfflineAccess.js"
 import { withDPoPNonceRetry } from "./dpopNonce.js"
 import { redirectUriOf, responseTypeOf, clientSecretOf } from "./clientValues.js"
+import { authorizationEndpointOf } from "./authorizationServerValues.js"
 
 export type AuthorizationCodeGrantParameters = {
     authorizationServer: oauth.AuthorizationServer,
@@ -43,7 +44,7 @@ export async function runAuthorizationCodeGrant({authorizationServer, client, ca
         scopes.push("offline_access")
     }
 
-    const authorizationUrl = new URL(authorizationServer.authorization_endpoint!)
+    const authorizationUrl = authorizationEndpointOf(authorizationServer)
     authorizationUrl.searchParams.set("client_id", client.client_id)
     authorizationUrl.searchParams.set("redirect_uri", redirectUri)
     authorizationUrl.searchParams.set("response_type", responseType)
