@@ -152,10 +152,11 @@ describe("runAuthorizationCodeGrant", () => {
         assert.equal(s.tokenHeaders[0]!.get("authorization"), `Basic ${btoa("client:secret")}`)
     })
 
-    it("rejects client_secret_basic without a client secret", async () => {
+    it("rejects client_secret_basic without a client secret before asking for a code", async () => {
         const s = setup(success)
 
         await assert.rejects(run(s, {...client, token_endpoint_auth_method: "client_secret_basic"}), new ReactiveAuthenticationError("Client lacks client_secret"))
+        assert.equal(s.authorizationUrls.length, 0)
     })
 })
 

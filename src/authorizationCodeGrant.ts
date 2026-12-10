@@ -33,6 +33,7 @@ export type RefreshGrantParameters = {
 export async function runAuthorizationCodeGrant({authorizationServer, client, codeProvider, dpop, scopes, options, signal}: AuthorizationCodeGrantParameters): Promise<oauth.TokenEndpointResponse> {
     const redirectUri = redirectUriOf(client)
     const responseType = responseTypeOf(client)
+    const clientAuth = getClientAuth(authorizationServer.issuer, client)
 
     const codeVerifier = oauth.generateRandomCodeVerifier()
     const nonce = oauth.generateRandomNonce()
@@ -87,7 +88,7 @@ export async function runAuthorizationCodeGrant({authorizationServer, client, co
     }
 
     return await withDPoPNonceRetry(async () => {
-        const tokenResponse = await oauth.authorizationCodeGrantRequest(authorizationServer, client, getClientAuth(authorizationServer.issuer, client), authorizationCodeParams, redirectUri, authorizationServer.code_challenge_methods_supported !== undefined ? codeVerifier : oauth.nopkce, {...options, ...(dpop && {DPoP: dpop}), signal})
+        const tokenResponse = await oauth.authorizationCodeGrantRequest(authorizationServer, client, clientAuth, authorizationCodeParams, redirectUri, authorizationServer.code_challenge_methods_supported !== undefined ? codeVerifier : oauth.nopkce, {...options, ...(dpop && {DPoP: dpop}), signal})
 
         return await oauth.processAuthorizationCodeResponse(authorizationServer, client, tokenResponse, {expectedNonce: nonceVerificationOverride(authorizationServer.issuer, nonce)})
     })

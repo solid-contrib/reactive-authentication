@@ -60,6 +60,12 @@ export class BearerTokenProvider implements TokenProvider {
         const redirectUri = redirectUriOf(clientRegistration)
         const responseType = responseTypeOf(clientRegistration)
 
+        let clientAuth = oauth.None()
+        if (clientRegistration.token_endpoint_auth_method === "client_secret_basic") {
+            const authenticationMethod = authenticationMethodFor(authorizationServer.issuer)
+            clientAuth = authenticationMethod(clientSecretOf(clientRegistration))
+        }
+
         const codeVerifier = oauth.generateRandomCodeVerifier()
         const codeChallenge = await oauth.calculatePKCECodeChallenge(codeVerifier)
 
@@ -83,12 +89,6 @@ export class BearerTokenProvider implements TokenProvider {
 
         using authorizationCodeResponse = await this.#codeProvider.getCode(authorizationUrl, request.signal)
         const authorizationCodeParams = oauth.validateAuthResponse(authorizationServer, clientRegistration, new URL(authorizationCodeResponse.value))
-
-        let clientAuth = oauth.None()
-        if (clientRegistration.token_endpoint_auth_method === "client_secret_basic") {
-            const authenticationMethod = authenticationMethodFor(authorizationServer.issuer)
-            clientAuth = authenticationMethod(clientSecretOf(clientRegistration))
-        }
 
         const tokenResponse = await oauth.authorizationCodeGrantRequest(authorizationServer, clientRegistration, clientAuth, authorizationCodeParams, callbackUri, codeVerifier, this.#options)
 
