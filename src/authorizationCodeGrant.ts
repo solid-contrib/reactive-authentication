@@ -8,7 +8,6 @@ import { authorizationEndpointOf } from "./authorizationServerValues.js"
 export type AuthorizationCodeGrantParameters = {
     authorizationServer: oauth.AuthorizationServer,
     client: oauth.Client,
-    callbackUri: string,
     codeProvider: CodeProvider,
     dpop?: oauth.DPoPHandle,
     scopes: string[],
@@ -31,7 +30,7 @@ export type RefreshGrantParameters = {
  *
  * @internal
  */
-export async function runAuthorizationCodeGrant({authorizationServer, client, callbackUri, codeProvider, dpop, scopes, options, signal}: AuthorizationCodeGrantParameters): Promise<oauth.TokenEndpointResponse> {
+export async function runAuthorizationCodeGrant({authorizationServer, client, codeProvider, dpop, scopes, options, signal}: AuthorizationCodeGrantParameters): Promise<oauth.TokenEndpointResponse> {
     const redirectUri = redirectUriOf(client)
     const responseType = responseTypeOf(client)
 
@@ -88,7 +87,7 @@ export async function runAuthorizationCodeGrant({authorizationServer, client, ca
     }
 
     return await withDPoPNonceRetry(async () => {
-        const tokenResponse = await oauth.authorizationCodeGrantRequest(authorizationServer, client, getClientAuth(authorizationServer.issuer, client), authorizationCodeParams, callbackUri, authorizationServer.code_challenge_methods_supported !== undefined ? codeVerifier : oauth.nopkce, {...options, ...(dpop && {DPoP: dpop}), signal})
+        const tokenResponse = await oauth.authorizationCodeGrantRequest(authorizationServer, client, getClientAuth(authorizationServer.issuer, client), authorizationCodeParams, redirectUri, authorizationServer.code_challenge_methods_supported !== undefined ? codeVerifier : oauth.nopkce, {...options, ...(dpop && {DPoP: dpop}), signal})
 
         return await oauth.processAuthorizationCodeResponse(authorizationServer, client, tokenResponse, {expectedNonce: nonceVerificationOverride(authorizationServer.issuer, nonce)})
     })

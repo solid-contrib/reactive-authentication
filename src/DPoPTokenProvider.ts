@@ -106,7 +106,6 @@ export class DPoPTokenProvider implements TokenProvider {
         const tokenResult = await runAuthorizationCodeGrant({
             authorizationServer,
             client: clientRegistration,
-            callbackUri: this.#callbackUri,
             codeProvider: this.#codeProvider,
             dpop,
             scopes: ["openid", "webid"],

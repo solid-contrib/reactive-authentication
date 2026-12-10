@@ -59,7 +59,7 @@ const success = (url: URL) => `https://app.example/callback?code=the-code&state=
 const failure = (url: URL, error: string) => `https://app.example/callback?error=${error}&state=${url.searchParams.get("state")}`
 
 const run = (s: ReturnType<typeof setup>, c: oauth.Client = client) =>
-    runAuthorizationCodeGrant({authorizationServer, client: c, callbackUri: "https://app.example/callback", codeProvider: s.codeProvider, scopes: ["openid"], options: s.options, signal: new AbortController().signal})
+    runAuthorizationCodeGrant({authorizationServer, client: c, codeProvider: s.codeProvider, scopes: ["openid"], options: s.options, signal: new AbortController().signal})
 
 describe("runAuthorizationCodeGrant", () => {
     it("asks without interaction first, with PKCE and a nonce", async () => {
@@ -121,9 +121,18 @@ describe("runAuthorizationCodeGrant", () => {
     it("adds offline_access only when the server supports it", async () => {
         const s = setup(success)
 
-        await runAuthorizationCodeGrant({authorizationServer: {...authorizationServer, scopes_supported: ["openid", "offline_access"]}, client, callbackUri: "https://app.example/callback", codeProvider: s.codeProvider, scopes: ["openid"], options: s.options, signal: new AbortController().signal})
+        await runAuthorizationCodeGrant({authorizationServer: {...authorizationServer, scopes_supported: ["openid", "offline_access"]}, client, codeProvider: s.codeProvider, scopes: ["openid"], options: s.options, signal: new AbortController().signal})
 
         assert.equal(s.authorizationUrls[0]!.searchParams.get("scope"), "openid offline_access")
+    })
+
+    it("sends the registered redirect URI in both requests", async () => {
+        const s = setup(success)
+
+        await run(s, {...client, redirect_uris: ["https://app.example/registered", "https://app.example/other"]})
+
+        assert.equal(s.authorizationUrls[0]!.searchParams.get("redirect_uri"), "https://app.example/registered")
+        assert.equal(s.tokenRequests[0]!.get("redirect_uri"), "https://app.example/registered")
     })
 
     it("sends response_type code when the client lacks response_types", async () => {
