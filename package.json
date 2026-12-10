@@ -34,7 +34,7 @@
   "dependencies": {
     "oauth4webapi": "^3",
     "dpop": "^2",
-    "@rdfjs/wrapper": "^0.34",
+    "@rdfjs/wrapper": "^0.35",
     "n3": "^2"
   },
   "devDependencies": {
