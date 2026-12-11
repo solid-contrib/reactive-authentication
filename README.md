@@ -141,9 +141,12 @@ import {
 
 const asProvider = new CachingAuthorizationServerProvider(new FallbackAuthorizationServerProvider(new LwsDiscoveryAuthorizationServerProvider(), new DiscoveryAuthorizationServerProvider(undefined, "oauth2")))
 const idTokens = new IdTokenSubjectTokenProvider(callbackUri, codeProvider, issuerProvider, opProvider, clientProvider)
-const lws = new TokenExchangeTokenProvider(new LwsTokenExchangeTargetProvider(new CachingStorageRootProvider(new LwsStorageRootProvider())), idTokens, asProvider)
+const audience = new URLPattern("https://storage.example/*")
+const lws = new TokenExchangeTokenProvider(new LwsTokenExchangeTargetProvider(new CachingStorageRootProvider(new LwsStorageRootProvider())), idTokens, asProvider, audience)
 const manager = new ReactiveFetchManager([lws, dpopTokenProvider])
 ```
+
+`audience` is the set of requests the provider handles. Only these resources can name the authorization server that receives the ID token, so list only storages you trust.
 
 `opProvider` discovers the metadata of the OpenID Provider that issues the ID token (for example `DiscoveryAuthorizationServerProvider` with its default OIDC discovery). It is not the same instance as `asProvider`, which discovers the authorization server that does the token exchange.
 
@@ -154,7 +157,7 @@ The LWS code uses the runtime dependency `http-link-header`. In a browser withou
 When the ID token is bound to a DPoP key (a `cnf` claim), the token exchange request is signed with that key. Inrupt ESS also requires an `ath` claim with the hash of the subject token in that proof, which no specification defines. Pass `essDPoPAdapter` as the last argument for ESS:
 
 ```js
-const lws = new TokenExchangeTokenProvider(targetProvider, idTokens, asProvider, undefined, undefined, essDPoPAdapter)
+const lws = new TokenExchangeTokenProvider(targetProvider, idTokens, asProvider, audience, undefined, undefined, essDPoPAdapter)
 ```
 
 ## Run the demo
