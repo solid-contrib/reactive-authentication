@@ -5,6 +5,7 @@ import * as DPoP from "dpop"
 import type { TokenProvider } from "./TokenProvider.js"
 import { withDPoPNonceRetry } from "./dpopNonce.js"
 import { selectDPoPSigningAlgorithm } from "./selectDPoPSigningAlgorithm.js"
+import { clientSecretOf } from "./clientValues.js"
 
 export class ClientCredentialsTokenProvider implements TokenProvider {
     readonly #options: oauth.HttpRequestOptions<string, any> | undefined
@@ -75,8 +76,6 @@ export class ClientCredentialsTokenProvider implements TokenProvider {
     }
 
     private getClientAuth(authorizationServer: AuthorizationServer, client: oauth.OmitSymbolProperties<oauth.Client>): oauth.ClientAuth {
-        const clientSecret = client.client_secret as string
-
         // if (authorizationServer.token_endpoint_auth_methods_supported?.includes("client_secret_jwt")) {
         //     return oauth.ClientSecretJwt(clientSecret)
         // }
@@ -87,7 +86,7 @@ export class ClientCredentialsTokenProvider implements TokenProvider {
 
         if (authorizationServer.token_endpoint_auth_methods_supported?.includes("client_secret_basic")) {
             const clientSecretBasic = clientSecretBasicFor(authorizationServer.issuer)
-            return clientSecretBasic(clientSecret)
+            return clientSecretBasic(clientSecretOf(client))
         }
 
         throw new Error("Could not find client authentication method in authorization server metadata")
