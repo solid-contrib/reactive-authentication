@@ -4,6 +4,7 @@ import { CodeProvider } from "./CodeProvider.js"
 import { TokenProvider } from "./TokenProvider.js"
 import { redirectUriOf, responseTypeOf, clientSecretOf } from "./clientValues.js"
 import { authorizationEndpointOf } from "./authorizationServerValues.js"
+import { matchAudience } from "./matchAudience.js"
 
 export class BearerTokenProvider implements TokenProvider {
     readonly #codeProvider: CodeProvider
@@ -41,7 +42,7 @@ export class BearerTokenProvider implements TokenProvider {
     }
 
     async matches(request: Request, response: Response): Promise<boolean> {
-        if (!this.#audience.test(request.url)) {
+        if (!matchAudience(this.#audience, request, response)) {
             return false
         }
 

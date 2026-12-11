@@ -13,7 +13,11 @@ const resource = "https://storage.example/storage_1"
 const issuer = "https://authorization.example"
 const tokenEndpoint = "https://authorization.example/token"
 
-const unauthorized = () => new Response(null, {status: 401})
+const unauthorized = (url = requested) => {
+    const response = new Response(null, {status: 401})
+    Object.defineProperty(response, "url", {value: url})
+    return response
+}
 
 type Behavior = {
     tokenResponses?: (() => Response)[],
@@ -84,6 +88,14 @@ describe("TokenExchangeTokenProvider", () => {
         })
 
         it("does not match a request outside the audience", async () => {
+            assert.equal(await setup({matches: true}).provider.matches(request("https://attacker.example/resource"), unauthorized("https://attacker.example/resource")), false)
+        })
+
+        it("does not match a challenge from outside the audience after a redirect", async () => {
+            assert.equal(await setup({matches: true}).provider.matches(request(), unauthorized("https://attacker.example/resource")), false)
+        })
+
+        it("does not match a request outside the audience redirected into the audience", async () => {
             assert.equal(await setup({matches: true}).provider.matches(request("https://attacker.example/resource"), unauthorized()), false)
         })
     })

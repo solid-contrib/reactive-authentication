@@ -6,9 +6,14 @@ import {DPoPTokenProvider} from "../src/DPoPTokenProvider.js"
 import type {TokenProvider} from "../src/TokenProvider.js"
 
 const audience = new URLPattern({protocol: "https", hostname: "pod.example"})
-const challenge = new Response(null, {status: 401, headers: {"WWW-Authenticate": "Bearer"}})
 const inside = new Request("https://pod.example/resource")
 const outside = new Request("https://evil.example/?x=pod.example")
+
+function challengeFrom(url: string): Response {
+    const response = new Response(null, {status: 401, headers: {"WWW-Authenticate": "Bearer"}})
+    Object.defineProperty(response, "url", {value: url})
+    return response
+}
 
 const providers: Record<string, TokenProvider> = {
     DPoPTokenProvider: new DPoPTokenProvider(undefined!, undefined!, undefined!, undefined!, undefined!, audience),
@@ -19,11 +24,19 @@ const providers: Record<string, TokenProvider> = {
 for (const [name, provider] of Object.entries(providers)) {
     describe(`${name} audience`, () => {
         it("matches a request inside the audience", async () => {
-            assert.equal(await provider.matches(inside, challenge), true)
+            assert.equal(await provider.matches(inside, challengeFrom(inside.url)), true)
         })
 
         it("does not match a request outside the audience", async () => {
-            assert.equal(await provider.matches(outside, challenge), false)
+            assert.equal(await provider.matches(outside, challengeFrom(outside.url)), false)
+        })
+
+        it("does not match a challenge from outside the audience after a redirect", async () => {
+            assert.equal(await provider.matches(inside, challengeFrom(outside.url)), false)
+        })
+
+        it("does not match a request outside the audience redirected into the audience", async () => {
+            assert.equal(await provider.matches(outside, challengeFrom(inside.url)), false)
         })
     })
 }
