@@ -2,11 +2,12 @@ import * as oauth from "oauth4webapi"
 import type { CodeProvider } from "./CodeProvider.js"
 import { supportsOfflineAccess } from "./supportsOfflineAccess.js"
 import { withDPoPNonceRetry } from "./dpopNonce.js"
+import { redirectUriOf, responseTypeOf, clientSecretOf } from "./clientValues.js"
+import { authorizationEndpointOf } from "./authorizationServerValues.js"
 
 export type AuthorizationCodeGrantParameters = {
     authorizationServer: oauth.AuthorizationServer,
     client: oauth.Client,
-    callbackUri: string,
     codeProvider: CodeProvider,
     dpop?: oauth.DPoPHandle,
     scopes: string[],
@@ -29,9 +30,10 @@ export type RefreshGrantParameters = {
  *
  * @internal
  */
-export async function runAuthorizationCodeGrant({authorizationServer, client, callbackUri, codeProvider, dpop, scopes, options, signal}: AuthorizationCodeGrantParameters): Promise<oauth.TokenEndpointResponse> {
-    const [registeredRedirectUri] = client.redirect_uris as string[]
-    const [registeredResponseType] = client.response_types as string[]
+export async function runAuthorizationCodeGrant({authorizationServer, client, codeProvider, dpop, scopes, options, signal}: AuthorizationCodeGrantParameters): Promise<oauth.TokenEndpointResponse> {
+    const redirectUri = redirectUriOf(client)
+    const responseType = responseTypeOf(client)
+    const clientAuth = getClientAuth(authorizationServer.issuer, client)
 
     const codeVerifier = oauth.generateRandomCodeVerifier()
     const nonce = oauth.generateRandomNonce()
@@ -42,10 +44,10 @@ export async function runAuthorizationCodeGrant({authorizationServer, client, ca
         scopes.push("offline_access")
     }
 
-    const authorizationUrl = new URL(authorizationServer.authorization_endpoint!)
+    const authorizationUrl = authorizationEndpointOf(authorizationServer)
     authorizationUrl.searchParams.set("client_id", client.client_id)
-    authorizationUrl.searchParams.set("redirect_uri", registeredRedirectUri!)
-    authorizationUrl.searchParams.set("response_type", registeredResponseType!)
+    authorizationUrl.searchParams.set("redirect_uri", redirectUri)
+    authorizationUrl.searchParams.set("response_type", responseType)
     authorizationUrl.searchParams.set("scope", scopes.join(" "))
     authorizationUrl.searchParams.set("prompt", "none")
     authorizationUrl.searchParams.set("state", state)
@@ -86,7 +88,7 @@ export async function runAuthorizationCodeGrant({authorizationServer, client, ca
     }
 
     return await withDPoPNonceRetry(async () => {
-        const tokenResponse = await oauth.authorizationCodeGrantRequest(authorizationServer, client, getClientAuth(authorizationServer.issuer, client), authorizationCodeParams, callbackUri, authorizationServer.code_challenge_methods_supported !== undefined ? codeVerifier : oauth.nopkce, {...options, ...(dpop && {DPoP: dpop}), signal})
+        const tokenResponse = await oauth.authorizationCodeGrantRequest(authorizationServer, client, clientAuth, authorizationCodeParams, redirectUri, authorizationServer.code_challenge_methods_supported !== undefined ? codeVerifier : oauth.nopkce, {...options, ...(dpop && {DPoP: dpop}), signal})
 
         return await oauth.processAuthorizationCodeResponse(authorizationServer, client, tokenResponse, {expectedNonce: nonceVerificationOverride(authorizationServer.issuer, nonce)})
     })
@@ -106,11 +108,9 @@ export async function refreshGrant({authorizationServer, client, refreshToken, d
 }
 
 function getClientAuth(issuer: string, client: oauth.OmitSymbolProperties<oauth.Client>): oauth.ClientAuth {
-    const clientSecret = client.client_secret as string
-
     if (client.token_endpoint_auth_method === "client_secret_basic") {
         const clientSecretBasic = clientSecretBasicFor(issuer)
-        return clientSecretBasic(clientSecret)
+        return clientSecretBasic(clientSecretOf(client))
     }
 
     return oauth.None()
