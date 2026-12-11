@@ -9,6 +9,7 @@ import {selectDPoPSigningAlgorithm} from "./selectDPoPSigningAlgorithm.js"
 import type {SubjectToken, SubjectTokenProvider} from "./SubjectTokenProvider.js"
 import type {TokenExchangeTargetProvider} from "./TokenExchangeTargetProvider.js"
 import type {TokenProvider} from "./TokenProvider.js"
+import {matchAudience} from "./matchAudience.js"
 
 const tokenExchangeGrantType = "urn:ietf:params:oauth:grant-type:token-exchange"
 
@@ -76,7 +77,7 @@ export class TokenExchangeTokenProvider implements TokenProvider {
     }
 
     async matches(request: Request, response: Response): Promise<boolean> {
-        if (!this.#audience.test(request.url)) {
+        if (!matchAudience(this.#audience, request)) {
             return false
         }
 
