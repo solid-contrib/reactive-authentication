@@ -36,7 +36,7 @@ export class ClientCredentialsTokenProvider implements TokenProvider {
     }
 
     async matches(request: Request, response: Response): Promise<boolean> {
-        if (!matchAudience(this.audience, request)) {
+        if (!matchAudience(this.audience, request, response)) {
             return false
         }
 
