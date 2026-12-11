@@ -67,7 +67,7 @@ function setup(behavior: Behavior = {}) {
         },
     }
 
-    const provider = new TokenExchangeTokenProvider(targetProvider, subjectTokenProvider, asProvider, options)
+    const provider = new TokenExchangeTokenProvider(targetProvider, subjectTokenProvider, asProvider, new URLPattern("https://storage.example/*"), options)
 
     return {provider, tokenRequests, invalidated}
 }
@@ -79,6 +79,10 @@ describe("TokenExchangeTokenProvider", () => {
         it("delegates to the target provider", async () => {
             assert.equal(await setup({matches: true}).provider.matches(request(), unauthorized()), true)
             assert.equal(await setup({matches: false}).provider.matches(request(), unauthorized()), false)
+        })
+
+        it("does not match a request outside the audience", async () => {
+            assert.equal(await setup({matches: true}).provider.matches(request("https://attacker.example/resource"), unauthorized()), false)
         })
     })
 

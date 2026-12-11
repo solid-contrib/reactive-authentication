@@ -45,6 +45,7 @@ export class TokenExchangeTokenProvider implements TokenProvider {
     readonly #targetProvider: TokenExchangeTargetProvider
     readonly #subjectTokenProvider: SubjectTokenProvider
     readonly #asProvider: AuthorizationServerProvider
+    readonly #audience: URLPattern
     readonly #options: oauth.HttpRequestOptions<string, any> | undefined
     readonly #cache: Cache<TokenExchangeCacheEntry>
 
@@ -52,18 +53,24 @@ export class TokenExchangeTokenProvider implements TokenProvider {
      * @param targetProvider Finds the authorization server and the resource of a request, and tells which responses it can handle.
      * @param subjectTokenProvider Provides the subject token to exchange.
      * @param asProvider Finds the metadata of the authorization server, which has the token endpoint.
+     * @param audience The requests this provider handles. Only these resources can name the authorization server that receives the subject token.
      * @param options HTTP options for requests to the authorization server, for example to allow plain HTTP (see `allowInsecureRequests`).
      * @param cache Where access tokens are kept, keyed by authorization server and resource. Defaults to a new {@link MemoryCache} owned by this instance. Never share one cache between clients or users: an entry is a usable credential, so a shared cache lets one client act as another.
      */
-    constructor(targetProvider: TokenExchangeTargetProvider, subjectTokenProvider: SubjectTokenProvider, asProvider: AuthorizationServerProvider, options?: oauth.HttpRequestOptions<string, any>, cache: Cache<TokenExchangeCacheEntry> = new MemoryCache) {
+    constructor(targetProvider: TokenExchangeTargetProvider, subjectTokenProvider: SubjectTokenProvider, asProvider: AuthorizationServerProvider, audience: URLPattern, options?: oauth.HttpRequestOptions<string, any>, cache: Cache<TokenExchangeCacheEntry> = new MemoryCache) {
         this.#targetProvider = targetProvider
         this.#subjectTokenProvider = subjectTokenProvider
         this.#asProvider = asProvider
+        this.#audience = audience
         this.#options = options
         this.#cache = cache
     }
 
     async matches(request: Request, response: Response): Promise<boolean> {
+        if (!this.#audience.test(request.url)) {
+            return false
+        }
+
         return await this.#targetProvider.matches(request, response)
     }
 
