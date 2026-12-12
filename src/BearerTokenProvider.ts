@@ -7,6 +7,7 @@ import type { AuthorizationServerProvider } from "./AuthorizationServerProvider.
 import type { ClientProvider } from "./ClientProvider.js"
 import { redirectUriOf, responseTypeOf, clientSecretOf } from "./clientValues.js"
 import { authorizationEndpointOf } from "./authorizationServerValues.js"
+import { matchAudience } from "./matchAudience.js"
 
 export class BearerTokenProvider implements TokenProvider {
     readonly #callbackUri: string
@@ -28,7 +29,7 @@ export class BearerTokenProvider implements TokenProvider {
     }
 
     async matches(request: Request, response: Response): Promise<boolean> {
-        if (!this.#audience.test(request.url)) {
+        if (!matchAudience(this.#audience, request, response)) {
             return false
         }
 

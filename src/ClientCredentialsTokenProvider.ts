@@ -8,6 +8,7 @@ import type { TokenProvider } from "./TokenProvider.js"
 import { withDPoPNonceRetry } from "./dpopNonce.js"
 import { selectDPoPSigningAlgorithm } from "./selectDPoPSigningAlgorithm.js"
 import { clientSecretOf } from "./clientValues.js"
+import { matchAudience } from "./matchAudience.js"
 
 export class ClientCredentialsTokenProvider implements TokenProvider {
     readonly #clientId: string
@@ -28,7 +29,7 @@ export class ClientCredentialsTokenProvider implements TokenProvider {
     }
 
     async matches(request: Request, response: Response): Promise<boolean> {
-        if (!this.#audience.test(request.url)) {
+        if (!matchAudience(this.#audience, request, response)) {
             return false
         }
 

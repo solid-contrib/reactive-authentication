@@ -10,6 +10,7 @@ import { selectDPoPSigningAlgorithm } from "./selectDPoPSigningAlgorithm.js"
 import type { Cache } from "./Cache.js"
 import { MemoryCache } from "./MemoryCache.js"
 import type { IssuerProvider } from "./IssuerProvider.js"
+import { matchAudience } from "./matchAudience.js"
 
 /**
  * What {@link DPoPTokenProvider} caches for each key: the token response, its DPoP key pair, and the client and
@@ -55,7 +56,7 @@ export class DPoPTokenProvider implements TokenProvider {
     }
 
     async matches(request: Request, response: Response): Promise<boolean> {
-        if (!this.#audience.test(request.url)) {
+        if (!matchAudience(this.#audience, request, response)) {
             return false
         }
 
