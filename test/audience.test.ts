@@ -6,8 +6,8 @@ import {DPoPTokenProvider} from "../src/DPoPTokenProvider.js"
 import type {TokenProvider} from "../src/TokenProvider.js"
 import {matchAudience, toAudience} from "../src/audience.js"
 
-const audience = [new URLPattern({protocol: "https", hostname: "pod.example"})]
-const inside = new Request("https://pod.example/resource")
+const audience = [new URLPattern("https://pod.example/alice{/*}?")]
+const inside = new Request("https://pod.example/alice/resource")
 const outside = new Request("https://evil.example/?x=pod.example")
 
 function challengeFrom(url: string): Response {
