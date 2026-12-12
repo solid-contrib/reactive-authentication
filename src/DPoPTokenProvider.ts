@@ -10,7 +10,7 @@ import { selectDPoPSigningAlgorithm } from "./selectDPoPSigningAlgorithm.js"
 import type { Cache } from "./Cache.js"
 import { MemoryCache } from "./MemoryCache.js"
 import type { IssuerProvider } from "./IssuerProvider.js"
-import { matchAudience } from "./matchAudience.js"
+import { matchAudience } from "./audience.js"
 
 /**
  * What {@link DPoPTokenProvider} caches for each key: the token response, its DPoP key pair, and the client and

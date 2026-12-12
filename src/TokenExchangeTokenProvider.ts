@@ -9,7 +9,7 @@ import {selectDPoPSigningAlgorithm} from "./selectDPoPSigningAlgorithm.js"
 import type {SubjectToken, SubjectTokenProvider} from "./SubjectTokenProvider.js"
 import type {TokenExchangeTargetProvider} from "./TokenExchangeTargetProvider.js"
 import type {TokenProvider} from "./TokenProvider.js"
-import {matchAudience} from "./matchAudience.js"
+import {matchAudience} from "./audience.js"
 
 const tokenExchangeGrantType = "urn:ietf:params:oauth:grant-type:token-exchange"
 

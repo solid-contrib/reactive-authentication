@@ -4,6 +4,7 @@ import {BearerTokenProvider} from "../src/BearerTokenProvider.js"
 import {ClientCredentialsTokenProvider} from "../src/ClientCredentialsTokenProvider.js"
 import {DPoPTokenProvider} from "../src/DPoPTokenProvider.js"
 import type {TokenProvider} from "../src/TokenProvider.js"
+import {matchAudience} from "../src/audience.js"
 
 const audience = new URLPattern({protocol: "https", hostname: "pod.example"})
 const inside = new Request("https://pod.example/resource")
@@ -40,3 +41,17 @@ for (const [name, provider] of Object.entries(providers)) {
         })
     })
 }
+
+describe("matchAudience", () => {
+    it("matches when the request and the response are inside the audience", () => {
+        assert.equal(matchAudience(audience, inside, challengeFrom(inside.url)), true)
+    })
+
+    it("does not match when the request is outside the audience", () => {
+        assert.equal(matchAudience(audience, outside, challengeFrom(inside.url)), false)
+    })
+
+    it("does not match when the response is outside the audience", () => {
+        assert.equal(matchAudience(audience, inside, challengeFrom(outside.url)), false)
+    })
+})

@@ -8,7 +8,7 @@ import type { TokenProvider } from "./TokenProvider.js"
 import { withDPoPNonceRetry } from "./dpopNonce.js"
 import { selectDPoPSigningAlgorithm } from "./selectDPoPSigningAlgorithm.js"
 import { clientSecretOf } from "./clientValues.js"
-import { matchAudience } from "./matchAudience.js"
+import { matchAudience } from "./audience.js"
 
 export class ClientCredentialsTokenProvider implements TokenProvider {
     readonly #clientId: string

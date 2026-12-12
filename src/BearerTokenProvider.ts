@@ -7,7 +7,7 @@ import type { AuthorizationServerProvider } from "./AuthorizationServerProvider.
 import type { ClientProvider } from "./ClientProvider.js"
 import { redirectUriOf, responseTypeOf, clientSecretOf } from "./clientValues.js"
 import { authorizationEndpointOf } from "./authorizationServerValues.js"
-import { matchAudience } from "./matchAudience.js"
+import { matchAudience } from "./audience.js"
 
 export class BearerTokenProvider implements TokenProvider {
     readonly #callbackUri: string
