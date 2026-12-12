@@ -5,6 +5,8 @@ import { TokenProvider } from "./TokenProvider.js"
 import type { IssuerProvider } from "./IssuerProvider.js"
 import type { AuthorizationServerProvider } from "./AuthorizationServerProvider.js"
 import type { ClientProvider } from "./ClientProvider.js"
+import { redirectUriOf, responseTypeOf, clientSecretOf } from "./clientValues.js"
+import { authorizationEndpointOf } from "./authorizationServerValues.js"
 
 export class BearerTokenProvider implements TokenProvider {
     readonly #callbackUri: string
@@ -38,18 +40,23 @@ export class BearerTokenProvider implements TokenProvider {
         const authorizationServer = await this.#asProvider.getAuthorizationServer(issuer, request.signal)
 
         const clientRegistration = await this.#clientProvider.getClient(authorizationServer, this.#callbackUri, request.signal)
-        const [registeredRedirectUri] = clientRegistration.redirect_uris as string[]
-        const [registeredResponseType] = clientRegistration.response_types as string[]
-        const clientSecret = clientRegistration.client_secret as string
+        const redirectUri = redirectUriOf(clientRegistration)
+        const responseType = responseTypeOf(clientRegistration)
+
+        let clientAuth = oauth.None()
+        if (clientRegistration.token_endpoint_auth_method === "client_secret_basic") {
+            const authenticationMethod = authenticationMethodFor(authorizationServer.issuer)
+            clientAuth = authenticationMethod(clientSecretOf(clientRegistration))
+        }
 
         const codeVerifier = oauth.generateRandomCodeVerifier()
         const codeChallenge = await oauth.calculatePKCECodeChallenge(codeVerifier)
 
         // TODO: support prompt=none
-        const authorizationUrl = new URL(authorizationServer.authorization_endpoint!)
+        const authorizationUrl = authorizationEndpointOf(authorizationServer)
         authorizationUrl.searchParams.set("client_id", clientRegistration.client_id)
-        authorizationUrl.searchParams.set("redirect_uri", registeredRedirectUri!)
-        authorizationUrl.searchParams.set("response_type", registeredResponseType!)
+        authorizationUrl.searchParams.set("redirect_uri", redirectUri)
+        authorizationUrl.searchParams.set("response_type", responseType)
         authorizationUrl.searchParams.set("scope", "openid webid")
         // authorizationUrl.searchParams.set("prompt", "consent")
         authorizationUrl.searchParams.set("code_challenge", codeChallenge)
@@ -65,12 +72,6 @@ export class BearerTokenProvider implements TokenProvider {
 
         using authorizationCodeResponse = await this.#codeProvider.getCode(authorizationUrl, request.signal)
         const authorizationCodeParams = oauth.validateAuthResponse(authorizationServer, clientRegistration, new URL(authorizationCodeResponse.value))
-
-        let clientAuth = oauth.None()
-        if (clientRegistration.token_endpoint_auth_method === "client_secret_basic") {
-            const authenticationMethod = authenticationMethodFor(authorizationServer.issuer)
-            clientAuth = authenticationMethod(clientSecret)
-        }
 
         const tokenResponse = await oauth.authorizationCodeGrantRequest(authorizationServer, clientRegistration, clientAuth, authorizationCodeParams, this.#callbackUri, codeVerifier, this.#options)
 
