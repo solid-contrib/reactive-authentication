@@ -100,6 +100,20 @@ describe("matchAudience with a path-limited audience", () => {
     }
 })
 
+describe("matchAudience with an audience in object form", () => {
+    const otherPort = "https://pod.example:8443/resource"
+
+    it("matches another port when the pattern does not set the port", () => {
+        const anyPort = [new URLPattern({protocol: "https", hostname: "pod.example"})]
+        assert.equal(matchAudience(anyPort, new Request(otherPort), challengeFrom(otherPort)), true)
+    })
+
+    it("does not match another port when the pattern sets an empty port", () => {
+        const defaultPort = [new URLPattern({protocol: "https", hostname: "pod.example", port: ""})]
+        assert.equal(matchAudience(defaultPort, new Request(otherPort), challengeFrom(otherPort)), false)
+    })
+})
+
 const onePattern = new URLPattern({protocol: "https", hostname: "pod.example"})
 
 describe("toAudience", () => {
