@@ -104,6 +104,22 @@ describe("matchAudience with a path-limited audience", () => {
     })
 })
 
+describe("matchAudience with a wildcard host", () => {
+    const pods = [new URLPattern("https://*.pods.example/*")]
+
+    for (const url of ["https://alice.pods.example/resource", "https://alice.bob.pods.example/resource"]) {
+        it(`matches ${url}`, () => {
+            assert.equal(matchAudience(pods, new Request(url), challengeFrom(url)), true)
+        })
+    }
+
+    for (const url of ["https://pods.example/resource", "https://evilpods.example/resource", "https://alice.pods.example.evil.example/resource"]) {
+        it(`does not match ${url}`, () => {
+            assert.equal(matchAudience(pods, new Request(url), challengeFrom(url)), false)
+        })
+    }
+})
+
 describe("matchAudience with an audience in object form", () => {
     const otherPort = "https://pod.example:8443/resource"
 
