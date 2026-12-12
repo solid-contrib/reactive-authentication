@@ -73,6 +73,33 @@ describe("matchAudience", () => {
     })
 })
 
+describe("matchAudience with a path-limited audience", () => {
+    for (const url of [
+        "https://pod.example/alice",
+        "https://pod.example/alice/resource",
+        "https://pod.example:443/alice/resource",
+    ]) {
+        it(`matches ${url}`, () => {
+            assert.equal(matchAudience(audience, new Request(url), challengeFrom(url)), true)
+        })
+    }
+
+    for (const url of [
+        "https://pod.example/alice2",
+        "https://pod.example/alicex/resource",
+        "https://pod.example/bob/resource",
+        "https://pod.example/alice/../bob/resource",
+        "https://pod.example/alice/%2e%2e/bob/resource",
+        "https://pod.example:8443/alice/resource",
+        "http://pod.example/alice/resource",
+        "https://pod.example.evil.example/alice/resource",
+    ]) {
+        it(`does not match ${url}`, () => {
+            assert.equal(matchAudience(audience, new Request(url), challengeFrom(url)), false)
+        })
+    }
+})
+
 const onePattern = new URLPattern({protocol: "https", hostname: "pod.example"})
 
 describe("toAudience", () => {
