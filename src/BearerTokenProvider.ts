@@ -2,40 +2,27 @@ import * as oauth from "oauth4webapi"
 import { parseChallenges } from "./parseChallenges.js"
 import { CodeProvider } from "./CodeProvider.js"
 import { TokenProvider } from "./TokenProvider.js"
+import type { IssuerProvider } from "./IssuerProvider.js"
+import type { AuthorizationServerProvider } from "./AuthorizationServerProvider.js"
+import type { ClientProvider } from "./ClientProvider.js"
 import { redirectUriOf, responseTypeOf, clientSecretOf } from "./clientValues.js"
 import { authorizationEndpointOf } from "./authorizationServerValues.js"
 
 export class BearerTokenProvider implements TokenProvider {
+    readonly #callbackUri: string
     readonly #codeProvider: CodeProvider
+    readonly #issuerProvider: IssuerProvider
+    readonly #asProvider: AuthorizationServerProvider
+    readonly #clientProvider: ClientProvider
     readonly #options: oauth.HttpRequestOptions<string, any> | undefined
 
-    constructor(codeProvider: CodeProvider, options?: oauth.HttpRequestOptions<string, any>) {
+    constructor(callbackUri: string, codeProvider: CodeProvider, issuerProvider: IssuerProvider, asProvider: AuthorizationServerProvider, clientProvider: ClientProvider, options?: oauth.HttpRequestOptions<string, any>) {
+        this.#callbackUri = callbackUri
         this.#codeProvider = codeProvider
+        this.#issuerProvider = issuerProvider
+        this.#asProvider = asProvider
+        this.#clientProvider = clientProvider
         this.#options = options
-    }
-
-    async #getIssuer(request: Request): Promise<URL> {
-        if (request.url.includes(".solidcommunity.net")) {
-            return new URL("https://solidcommunity.net")
-        } else if (request.url.includes("datapod.igrant.io")) {
-            return new URL("https://datapod.igrant.io")
-        } else if (request.url.includes(".solidweb.app")) {
-            return new URL("https://solidweb.app")
-        } else if (request.url.includes("storage.inrupt.com")) {
-            return new URL("https://login.inrupt.com")
-        } else if (request.url.includes("teamid.live")) {
-            return new URL("https://teamid.live")
-        } else if (request.url.includes(".solidweb.org")) {
-            return new URL("https://solidweb.org")
-        } else if (request.url.includes("localhost:3000")) {
-            return new URL("http://localhost:3000")
-        } else {
-            throw new Error(`Unknown issuer ${request.url}`)
-        }
-    }
-
-    async #getCallback(request: Request): Promise<string> {
-        return "http://localhost:8080/callback.html"
     }
 
     async matches(request: Request, response: Response): Promise<boolean> {
@@ -48,15 +35,11 @@ export class BearerTokenProvider implements TokenProvider {
     }
 
     async upgrade(request: Request): Promise<Request> {
-        const issuer = await this.#getIssuer(request)
+        const issuer = await this.#issuerProvider.getIssuer(request)
 
-        const discoveryResponse = await oauth.discoveryRequest(issuer, this.#options)
-        const authorizationServer = await oauth.processDiscoveryResponse(issuer, discoveryResponse)
+        const authorizationServer = await this.#asProvider.getAuthorizationServer(issuer, request.signal)
 
-        const callbackUri = await this.#getCallback(request)
-
-        const registrationResponse = await oauth.dynamicClientRegistrationRequest(authorizationServer, {redirect_uris: [callbackUri]}, this.#options)
-        const clientRegistration = await oauth.processDynamicClientRegistrationResponse(registrationResponse)
+        const clientRegistration = await this.#clientProvider.getClient(authorizationServer, this.#callbackUri, request.signal)
         const redirectUri = redirectUriOf(clientRegistration)
         const responseType = responseTypeOf(clientRegistration)
 
@@ -90,7 +73,7 @@ export class BearerTokenProvider implements TokenProvider {
         using authorizationCodeResponse = await this.#codeProvider.getCode(authorizationUrl, request.signal)
         const authorizationCodeParams = oauth.validateAuthResponse(authorizationServer, clientRegistration, new URL(authorizationCodeResponse.value))
 
-        const tokenResponse = await oauth.authorizationCodeGrantRequest(authorizationServer, clientRegistration, clientAuth, authorizationCodeParams, callbackUri, codeVerifier, this.#options)
+        const tokenResponse = await oauth.authorizationCodeGrantRequest(authorizationServer, clientRegistration, clientAuth, authorizationCodeParams, this.#callbackUri, codeVerifier, this.#options)
 
         // jwt nonce missing in igrant
         // const tokenResult = await oauth.processAuthorizationCodeResponse(authorizationServer, clientRegistration, tokenResponse, {expectedNonce: nonce})
