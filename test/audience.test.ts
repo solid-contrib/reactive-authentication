@@ -98,6 +98,10 @@ describe("matchAudience with a path-limited audience", () => {
             assert.equal(matchAudience(audience, new Request(url), challengeFrom(url)), false)
         })
     }
+
+    it("does not match a challenge from another port after a redirect", () => {
+        assert.equal(matchAudience(audience, inside, challengeFrom("https://pod.example:8443/alice/resource")), false)
+    })
 })
 
 describe("matchAudience with an audience in object form", () => {
