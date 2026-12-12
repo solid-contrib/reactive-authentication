@@ -7,7 +7,7 @@ import type { AuthorizationServerProvider } from "./AuthorizationServerProvider.
 import type { ClientProvider } from "./ClientProvider.js"
 import { redirectUriOf, responseTypeOf, clientSecretOf } from "./clientValues.js"
 import { authorizationEndpointOf } from "./authorizationServerValues.js"
-import { matchAudience } from "./audience.js"
+import { matchAudience, toAudience } from "./audience.js"
 
 export class BearerTokenProvider implements TokenProvider {
     readonly #callbackUri: string
@@ -15,16 +15,16 @@ export class BearerTokenProvider implements TokenProvider {
     readonly #issuerProvider: IssuerProvider
     readonly #asProvider: AuthorizationServerProvider
     readonly #clientProvider: ClientProvider
-    readonly #audience: URLPattern
+    readonly #audience: readonly URLPattern[]
     readonly #options: oauth.HttpRequestOptions<string, any> | undefined
 
-    constructor(callbackUri: string, codeProvider: CodeProvider, issuerProvider: IssuerProvider, asProvider: AuthorizationServerProvider, clientProvider: ClientProvider, audience: URLPattern, options?: oauth.HttpRequestOptions<string, any>) {
+    constructor(callbackUri: string, codeProvider: CodeProvider, issuerProvider: IssuerProvider, asProvider: AuthorizationServerProvider, clientProvider: ClientProvider, audience: Iterable<URLPattern>, options?: oauth.HttpRequestOptions<string, any>) {
         this.#callbackUri = callbackUri
         this.#codeProvider = codeProvider
         this.#issuerProvider = issuerProvider
         this.#asProvider = asProvider
         this.#clientProvider = clientProvider
-        this.#audience = audience
+        this.#audience = toAudience(audience)
         this.#options = options
     }
 

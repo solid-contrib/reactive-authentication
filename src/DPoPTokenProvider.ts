@@ -10,7 +10,7 @@ import { selectDPoPSigningAlgorithm } from "./selectDPoPSigningAlgorithm.js"
 import type { Cache } from "./Cache.js"
 import { MemoryCache } from "./MemoryCache.js"
 import type { IssuerProvider } from "./IssuerProvider.js"
-import { matchAudience } from "./audience.js"
+import { matchAudience, toAudience } from "./audience.js"
 
 /**
  * What {@link DPoPTokenProvider} caches for each key: the token response, its DPoP key pair, and the client and
@@ -34,7 +34,7 @@ export class DPoPTokenProvider implements TokenProvider {
     readonly #asProvider: AuthorizationServerProvider
     readonly #clientProvider: ClientProvider
     readonly #issuerProvider: IssuerProvider
-    readonly #audience: URLPattern
+    readonly #audience: readonly URLPattern[]
     readonly #options: oauth.HttpRequestOptions<string, any> | undefined
 
     /**
@@ -44,13 +44,13 @@ export class DPoPTokenProvider implements TokenProvider {
      * credential, so a shared cache lets one client act as another. A persistent cache must hold non-extractable
      * `CryptoKeyPair`s, so use structured storage such as IndexedDB, never `localStorage` or `sessionStorage`.
      */
-    constructor(callbackUri: string, codeProvider: CodeProvider, issuerProvider: IssuerProvider, asProvider: AuthorizationServerProvider, clientProvider: ClientProvider, audience: URLPattern, options?: oauth.HttpRequestOptions<string, any>, cache: Cache<DPoPTokenCacheEntry> = new MemoryCache) {
+    constructor(callbackUri: string, codeProvider: CodeProvider, issuerProvider: IssuerProvider, asProvider: AuthorizationServerProvider, clientProvider: ClientProvider, audience: Iterable<URLPattern>, options?: oauth.HttpRequestOptions<string, any>, cache: Cache<DPoPTokenCacheEntry> = new MemoryCache) {
         this.#codeProvider = codeProvider
         this.#callbackUri = callbackUri
         this.#asProvider = asProvider
         this.#clientProvider = clientProvider
         this.#issuerProvider = issuerProvider
-        this.#audience = audience
+        this.#audience = toAudience(audience)
         this.#options = options
         this.#cache = cache
     }

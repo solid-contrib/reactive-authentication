@@ -4,9 +4,9 @@ import {BearerTokenProvider} from "../src/BearerTokenProvider.js"
 import {ClientCredentialsTokenProvider} from "../src/ClientCredentialsTokenProvider.js"
 import {DPoPTokenProvider} from "../src/DPoPTokenProvider.js"
 import type {TokenProvider} from "../src/TokenProvider.js"
-import {matchAudience} from "../src/audience.js"
+import {matchAudience, toAudience} from "../src/audience.js"
 
-const audience = new URLPattern({protocol: "https", hostname: "pod.example"})
+const audience = [new URLPattern({protocol: "https", hostname: "pod.example"})]
 const inside = new Request("https://pod.example/resource")
 const outside = new Request("https://evil.example/?x=pod.example")
 
@@ -16,14 +16,20 @@ function challengeFrom(url: string): Response {
     return response
 }
 
-const providers: Record<string, TokenProvider> = {
-    DPoPTokenProvider: new DPoPTokenProvider(undefined!, undefined!, undefined!, undefined!, undefined!, audience),
-    BearerTokenProvider: new BearerTokenProvider(undefined!, undefined!, undefined!, undefined!, undefined!, audience),
-    ClientCredentialsTokenProvider: new ClientCredentialsTokenProvider("id", "secret", undefined!, undefined!, audience),
+const providers: Record<string, (audience: Iterable<URLPattern>) => TokenProvider> = {
+    DPoPTokenProvider: audience => new DPoPTokenProvider(undefined!, undefined!, undefined!, undefined!, undefined!, audience),
+    BearerTokenProvider: audience => new BearerTokenProvider(undefined!, undefined!, undefined!, undefined!, undefined!, audience),
+    ClientCredentialsTokenProvider: audience => new ClientCredentialsTokenProvider("id", "secret", undefined!, undefined!, audience),
 }
 
-for (const [name, provider] of Object.entries(providers)) {
+for (const [name, create] of Object.entries(providers)) {
     describe(`${name} audience`, () => {
+        const provider = create(audience)
+
+        it("throws when the audience is empty", () => {
+            assert.throws(() => create([]), TypeError)
+        })
+
         it("matches a request inside the audience", async () => {
             assert.equal(await provider.matches(inside, challengeFrom(inside.url)), true)
         })
@@ -42,16 +48,75 @@ for (const [name, provider] of Object.entries(providers)) {
     })
 }
 
+const twoPatterns = [new URLPattern({protocol: "https", hostname: "pod.example"}), new URLPattern({protocol: "https", hostname: "other.example"})]
+const otherInsideUrl = "https://other.example/resource"
+
 describe("matchAudience", () => {
     it("matches when the request and the response are inside the audience", () => {
-        assert.equal(matchAudience(audience, inside, challengeFrom(inside.url)), true)
+        assert.equal(matchAudience(twoPatterns, inside, challengeFrom(inside.url)), true)
     })
 
     it("does not match when the request is outside the audience", () => {
-        assert.equal(matchAudience(audience, outside, challengeFrom(inside.url)), false)
+        assert.equal(matchAudience(twoPatterns, outside, challengeFrom(inside.url)), false)
     })
 
     it("does not match when the response is outside the audience", () => {
-        assert.equal(matchAudience(audience, inside, challengeFrom(outside.url)), false)
+        assert.equal(matchAudience(twoPatterns, inside, challengeFrom(outside.url)), false)
+    })
+
+    it("matches when the request and the response are inside different patterns of the audience", () => {
+        assert.equal(matchAudience(twoPatterns, inside, challengeFrom(otherInsideUrl)), true)
+    })
+
+    it("matches when only a later pattern of the audience has the request", () => {
+        assert.equal(matchAudience(twoPatterns, new Request(otherInsideUrl), challengeFrom(inside.url)), true)
+    })
+})
+
+const onePattern = new URLPattern({protocol: "https", hostname: "pod.example"})
+
+describe("toAudience", () => {
+    it("keeps the patterns of an iterable that can be read only once", () => {
+        function* patterns() {
+            yield onePattern
+        }
+
+        assert.deepEqual(toAudience(patterns()), [onePattern])
+    })
+
+    it("returns a frozen array", () => {
+        assert.equal(Object.isFrozen(toAudience([onePattern])), true)
+    })
+
+    it("does not change when the source array changes", () => {
+        const source = [onePattern]
+        const audience = toAudience(source)
+        source.push(new URLPattern({protocol: "https", hostname: "evil.example"}))
+
+        assert.equal(audience.length, 1)
+    })
+
+    it("throws when the audience is empty", () => {
+        assert.throws(() => toAudience([]), TypeError)
+    })
+
+    it("throws when the audience is undefined", () => {
+        assert.throws(() => toAudience(undefined as unknown as Iterable<URLPattern>), /defined/)
+    })
+
+    it("throws when the audience is not iterable", () => {
+        assert.throws(() => toAudience(onePattern as unknown as Iterable<URLPattern>), /iterable/)
+    })
+
+    it("throws when the audience is a string", () => {
+        assert.throws(() => toAudience("https://pod.example/*" as unknown as Iterable<URLPattern>), /Each item/)
+    })
+
+    it("throws when an item of the audience is a regular expression", () => {
+        assert.throws(() => toAudience([/pod\.example/] as unknown as Iterable<URLPattern>), TypeError)
+    })
+
+    it("throws when an item of the audience is missing", () => {
+        assert.throws(() => toAudience([onePattern, undefined] as unknown as Iterable<URLPattern>), TypeError)
     })
 })

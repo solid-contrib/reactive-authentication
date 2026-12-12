@@ -9,7 +9,7 @@ import {selectDPoPSigningAlgorithm} from "./selectDPoPSigningAlgorithm.js"
 import type {SubjectToken, SubjectTokenProvider} from "./SubjectTokenProvider.js"
 import type {TokenExchangeTargetProvider} from "./TokenExchangeTargetProvider.js"
 import type {TokenProvider} from "./TokenProvider.js"
-import {matchAudience} from "./audience.js"
+import {matchAudience, toAudience} from "./audience.js"
 
 const tokenExchangeGrantType = "urn:ietf:params:oauth:grant-type:token-exchange"
 
@@ -52,7 +52,7 @@ export class TokenExchangeTokenProvider implements TokenProvider {
     readonly #targetProvider: TokenExchangeTargetProvider
     readonly #subjectTokenProvider: SubjectTokenProvider
     readonly #asProvider: AuthorizationServerProvider
-    readonly #audience: URLPattern
+    readonly #audience: readonly URLPattern[]
     readonly #options: oauth.HttpRequestOptions<string, any> | undefined
     readonly #cache: Cache<TokenExchangeCacheEntry>
     readonly #dpopAdapter: TokenExchangeDPoPAdapter
@@ -66,11 +66,11 @@ export class TokenExchangeTokenProvider implements TokenProvider {
      * @param cache Where access tokens are kept, keyed by authorization server and resource. Defaults to a new {@link MemoryCache} owned by this instance. Never share one cache between clients or users: an entry is a usable credential, so a shared cache lets one client act as another.
      * @param dpopAdapter Changes the DPoP handle of the token request. Defaults to no change.
      */
-    constructor(targetProvider: TokenExchangeTargetProvider, subjectTokenProvider: SubjectTokenProvider, asProvider: AuthorizationServerProvider, audience: URLPattern, options?: oauth.HttpRequestOptions<string, any>, cache: Cache<TokenExchangeCacheEntry> = new MemoryCache, dpopAdapter: TokenExchangeDPoPAdapter = handle => handle) {
+    constructor(targetProvider: TokenExchangeTargetProvider, subjectTokenProvider: SubjectTokenProvider, asProvider: AuthorizationServerProvider, audience: Iterable<URLPattern>, options?: oauth.HttpRequestOptions<string, any>, cache: Cache<TokenExchangeCacheEntry> = new MemoryCache, dpopAdapter: TokenExchangeDPoPAdapter = handle => handle) {
         this.#targetProvider = targetProvider
         this.#subjectTokenProvider = subjectTokenProvider
         this.#asProvider = asProvider
-        this.#audience = audience
+        this.#audience = toAudience(audience)
         this.#options = options
         this.#cache = cache
         this.#dpopAdapter = dpopAdapter

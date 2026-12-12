@@ -8,23 +8,22 @@ import type { TokenProvider } from "./TokenProvider.js"
 import { withDPoPNonceRetry } from "./dpopNonce.js"
 import { selectDPoPSigningAlgorithm } from "./selectDPoPSigningAlgorithm.js"
 import { clientSecretOf } from "./clientValues.js"
-import { matchAudience } from "./audience.js"
+import { matchAudience, toAudience } from "./audience.js"
 
 export class ClientCredentialsTokenProvider implements TokenProvider {
     readonly #clientId: string
     readonly #clientSecret: string
     readonly #issuerProvider: IssuerProvider
     readonly #asProvider: AuthorizationServerProvider
+    readonly #audience: readonly URLPattern[]
     readonly #options: oauth.HttpRequestOptions<string, any> | undefined
 
-    readonly #audience: URLPattern
-
-    constructor(clientId: string, clientSecret: string, issuerProvider: IssuerProvider, asProvider: AuthorizationServerProvider, audience: URLPattern, options?: oauth.HttpRequestOptions<string, any>) {
+    constructor(clientId: string, clientSecret: string, issuerProvider: IssuerProvider, asProvider: AuthorizationServerProvider, audience: Iterable<URLPattern>, options?: oauth.HttpRequestOptions<string, any>) {
         this.#clientId = clientId
         this.#clientSecret = clientSecret
         this.#issuerProvider = issuerProvider
         this.#asProvider = asProvider
-        this.#audience = audience
+        this.#audience = toAudience(audience)
         this.#options = options
     }
 
