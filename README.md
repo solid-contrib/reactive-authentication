@@ -83,6 +83,22 @@ The first provider that matches upgrades the request. It gets the same request a
 No provider matches when the header is missing, cannot be parsed or is not exposed to the browser by CORS.
 Several providers can match the same response, so put the more specific provider earlier in the list.
 
+### Audience
+
+`audience` is a list of URL patterns. Together they name the servers that may receive the token of a provider. A provider matches only when the URL of the request matches a pattern and the URL of the response that asks for sign-in also matches a pattern. The two URLs can match different patterns, so all patterns are trusted equally. Solid-OIDC access tokens usually have only the audience `solid`, so the authorization server does not limit where a token can go: the audience of the provider does.
+
+Limit the audience to your own storage:
+
+```js
+const audience = [new URLPattern("https://storage.example/alice{/*}?")]
+```
+
+A pattern in string form allows only the default port. A pattern in object form allows any port unless you set `port: ""`.
+
+Use `https`. Use `http` only in a separate pattern for `localhost`, for development.
+
+A pattern that matches a shared host, or a wildcard such as `"https://*.pods.example/*"` or `{hostname: "(.+\\.pods\\.example)"}` (see [URL Pattern](https://urlpattern.spec.whatwg.org/)), sends your token and WebID to every pod that it matches, which includes the pods of other users. If different parties operate those hosts, they can receive your token. A path in the pattern keeps the token away from the paths of other users on one origin, but not from the operator of that origin.
+
 ### Caches
 
 `CachingIssuerProvider`, `CachingAuthorizationServerProvider`, `CachingClientProvider` and `DPoPTokenProvider` keep what they learn in a `Cache`.
