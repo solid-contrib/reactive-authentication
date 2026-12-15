@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import {afterEach, beforeEach, describe, it} from "node:test"
+import {BearerTokenProvider} from "../src/BearerTokenProvider.js"
 import {parseChallenges} from "../src/parseChallenges.js"
 import {ReactiveFetchManager} from "../src/ReactiveFetchManager.js"
 import type {TokenProvider} from "../src/TokenProvider.js"
@@ -48,5 +49,31 @@ describe("ReactiveFetchManager", () => {
             }])
             assert.equal(response.headers.get("Link"), '<https://storage.example/>; rel="https://www.w3.org/ns/lws#storage"')
         }
+    })
+})
+
+describe("ReactiveFetchManager with a request outside the audience", () => {
+    const originalFetch = globalThis.fetch
+
+    afterEach(() => {
+        globalThis.fetch = originalFetch
+    })
+
+    it("returns the 401 response unchanged and sends no second request", async () => {
+        const requests: Request[] = []
+        const challenge = new Response(null, {status: 401, headers: {"WWW-Authenticate": "Bearer"}})
+        Object.defineProperty(challenge, "url", {value: "https://evil.example/resource"})
+        globalThis.fetch = async input => {
+            requests.push(input as Request)
+            return challenge
+        }
+        const provider = new BearerTokenProvider(undefined!, undefined!, undefined!, undefined!, undefined!, [new URLPattern("https://pod.example/alice{/*}?")])
+
+        const response = await new ReactiveFetchManager([provider]).fetch("https://evil.example/resource")
+
+        assert.equal(response, challenge)
+        assert.equal(requests.length, 1)
+        assert.equal(requests[0]!.headers.has("Authorization"), false)
+        assert.equal(requests[0]!.headers.has("DPoP"), false)
     })
 })
