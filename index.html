@@ -53,7 +53,7 @@
                     new URLPattern({ protocol: "https", hostname: "*.solidcommunity.net" }),
                 ],
             })
-            const issuerProvider = new CachingIssuerProvider(issuerUi, cacheKeyProvider)
+            const issuerProvider = new CachingIssuerProvider({ original: issuerUi, cacheKeyProvider })
             const asProvider = new DiscoveryAuthorizationServerProvider
             const cachingASProvider = new CachingAuthorizationServerProvider(asProvider)
             const callbackUri = new URL("/callback.html", location.href).toString()
