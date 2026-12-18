@@ -58,7 +58,7 @@
             const cachingASProvider = new CachingAuthorizationServerProvider({ original: asProvider })
             const callbackUri = new URL("/callback.html", location.href).toString()
             const clientProvider = new DynamicRegistrationClientProvider
-            // const clientProvider = new ClientIdClientProvider(new URL("./id.jsonld", location.href))
+            // const clientProvider = new ClientIdClientProvider({clientIdDocumentUri: new URL("./id.jsonld", location.href)})
             const cachingClientProvider = new CachingClientProvider({ original: clientProvider })
 
             const audience = [
