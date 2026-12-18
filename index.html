@@ -72,7 +72,7 @@
                 new URLPattern("https://*.solidcommunity.net/*"),
                 new URLPattern({ protocol: "http", hostname: "localhost", port: "*" }),
             ]
-            const dPoPTokenProvider = new DPoPTokenProvider(callbackUri, ui, issuerProvider, cachingASProvider, cachingClientProvider, audience)
+            const dPoPTokenProvider = new DPoPTokenProvider({ callbackUri, codeProvider: ui, issuerProvider, authorizationServerProvider: cachingASProvider, clientProvider: cachingClientProvider, audience })
 
             const lwsIssuerProvider = {
                 async getIssuer(request) {
