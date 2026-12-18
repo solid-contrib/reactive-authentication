@@ -67,7 +67,7 @@ describe("ReactiveFetchManager with a request outside the audience", () => {
             requests.push(input as Request)
             return challenge
         }
-        const provider = new BearerTokenProvider(undefined!, undefined!, undefined!, undefined!, undefined!, [new URLPattern("https://pod.example/alice{/*}?")])
+        const provider = new BearerTokenProvider({ callbackUri: undefined!, codeProvider: undefined!, issuerProvider: undefined!, authorizationServerProvider: undefined!, clientProvider: undefined!, audience: [new URLPattern("https://pod.example/alice{/*}?")] })
 
         const response = await new ReactiveFetchManager([provider]).fetch("https://evil.example/resource")
 

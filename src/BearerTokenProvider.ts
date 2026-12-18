@@ -9,23 +9,35 @@ import { redirectUriOf, responseTypeOf, clientSecretOf } from "./clientValues.js
 import { authorizationEndpointOf } from "./authorizationServerValues.js"
 import { matchAudience, toAudience } from "./audience.js"
 
+export type BearerTokenProviderOptions = {
+    callbackUri: string,
+    codeProvider: CodeProvider,
+    issuerProvider: IssuerProvider,
+    authorizationServerProvider: AuthorizationServerProvider,
+    clientProvider: ClientProvider,
+    audience: Iterable<URLPattern>,
+    httpRequestOptions?: oauth.HttpRequestOptions<string, any> | undefined,
+}
+
 export class BearerTokenProvider implements TokenProvider {
     readonly #callbackUri: string
     readonly #codeProvider: CodeProvider
     readonly #issuerProvider: IssuerProvider
-    readonly #asProvider: AuthorizationServerProvider
+    readonly #authorizationServerProvider: AuthorizationServerProvider
     readonly #clientProvider: ClientProvider
     readonly #audience: readonly URLPattern[]
-    readonly #options: oauth.HttpRequestOptions<string, any> | undefined
+    readonly #httpRequestOptions: oauth.HttpRequestOptions<string, any> | undefined
 
-    constructor(callbackUri: string, codeProvider: CodeProvider, issuerProvider: IssuerProvider, asProvider: AuthorizationServerProvider, clientProvider: ClientProvider, audience: Iterable<URLPattern>, options?: oauth.HttpRequestOptions<string, any>) {
+    constructor(options: BearerTokenProviderOptions) {
+        const { callbackUri, codeProvider, issuerProvider, authorizationServerProvider, clientProvider, audience, httpRequestOptions } = options
+
         this.#callbackUri = callbackUri
         this.#codeProvider = codeProvider
         this.#issuerProvider = issuerProvider
-        this.#asProvider = asProvider
+        this.#authorizationServerProvider = authorizationServerProvider
         this.#clientProvider = clientProvider
         this.#audience = toAudience(audience)
-        this.#options = options
+        this.#httpRequestOptions = httpRequestOptions
     }
 
     async matches(request: Request, response: Response): Promise<boolean> {
@@ -44,7 +56,7 @@ export class BearerTokenProvider implements TokenProvider {
     async upgrade(request: Request): Promise<Request> {
         const issuer = await this.#issuerProvider.getIssuer(request)
 
-        const authorizationServer = await this.#asProvider.getAuthorizationServer(issuer, request.signal)
+        const authorizationServer = await this.#authorizationServerProvider.getAuthorizationServer(issuer, request.signal)
 
         const clientRegistration = await this.#clientProvider.getClient(authorizationServer, this.#callbackUri, request.signal)
         const redirectUri = redirectUriOf(clientRegistration)
@@ -80,7 +92,7 @@ export class BearerTokenProvider implements TokenProvider {
         using authorizationCodeResponse = await this.#codeProvider.getCode(authorizationUri, request.signal)
         const authorizationCodeParams = oauth.validateAuthResponse(authorizationServer, clientRegistration, new URL(authorizationCodeResponse.value))
 
-        const tokenResponse = await oauth.authorizationCodeGrantRequest(authorizationServer, clientRegistration, clientAuth, authorizationCodeParams, this.#callbackUri, codeVerifier, this.#options)
+        const tokenResponse = await oauth.authorizationCodeGrantRequest(authorizationServer, clientRegistration, clientAuth, authorizationCodeParams, this.#callbackUri, codeVerifier, this.#httpRequestOptions)
 
         // jwt nonce missing in igrant
         // const tokenResult = await oauth.processAuthorizationCodeResponse(authorizationServer, clientRegistration, tokenResponse, {expectedNonce: nonce})
