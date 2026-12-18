@@ -111,6 +111,17 @@ export class LwsStorageRootProvider implements StorageRootProvider {
     }
 }
 
+export type CachingStorageRootProviderOptions = {
+    /**
+     * The provider whose results are cached.
+     */
+    original: StorageRootProvider,
+    /**
+     * Where results are kept. Defaults to a new {@link MemoryCache} owned by this instance.
+     */
+    cache?: Cache<string> | undefined,
+}
+
 /**
  * Keeps the storage root of each storage, keyed by the storage URI, so that a storage description is requested once. A client can cache a storage description, as stated in {@link https://w3c.github.io/lws-protocol/lws10-oauth/#authorization-discovery-validation LWS10-OAUTH Authorization Discovery Validation}.
  */
@@ -118,11 +129,9 @@ export class CachingStorageRootProvider implements StorageRootProvider {
     readonly #cache: Cache<string>
     readonly #original: StorageRootProvider
 
-    /**
-     * @param original The provider whose results are cached.
-     * @param cache Where results are kept. Defaults to a new {@link MemoryCache} owned by this instance.
-     */
-    constructor(original: StorageRootProvider, cache: Cache<string> = new MemoryCache) {
+    constructor(options: CachingStorageRootProviderOptions) {
+        const { original, cache = new MemoryCache } = options
+
         this.#original = original
         this.#cache = cache
     }
