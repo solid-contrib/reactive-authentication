@@ -9,17 +9,17 @@ export class DynamicRegistrationClientProvider implements ClientProvider {
         this.#options = options
     }
 
-    async getClient(as: oauth.AuthorizationServer, redirectUri: string, signal: AbortSignal): Promise<oauth.Client> {
+    async getClient(authorizationServer: oauth.AuthorizationServer, redirectUri: string, signal: AbortSignal): Promise<oauth.Client> {
         const metadata = {
             redirect_uris: [redirectUri],
             grant_types: ["authorization_code"],
         }
 
-        if (supportsOfflineAccess(as)) {
+        if (supportsOfflineAccess(authorizationServer)) {
             metadata.grant_types.push("refresh_token")
         }
 
-        const registrationResponse = await oauth.dynamicClientRegistrationRequest(as, metadata, { ...this.#options, signal })
+        const registrationResponse = await oauth.dynamicClientRegistrationRequest(authorizationServer, metadata, { ...this.#options, signal })
         const client = await oauth.processDynamicClientRegistrationResponse(registrationResponse)
 
         return client

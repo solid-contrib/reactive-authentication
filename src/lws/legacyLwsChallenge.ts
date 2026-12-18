@@ -9,7 +9,7 @@ export interface LegacyLwsChallenge {
     /**
      * The issuer of the authorization server that issues access tokens for the storage.
      */
-    asUri: string,
+    authorizationServerUri: string,
 
     /**
      * The protection space of the storage. It is the `resource` of the {@link https://www.w3.org/TR/2026/WD-lws10-core-20260331/#x5-2-3-1-request token exchange request}.
@@ -28,15 +28,15 @@ export function findLegacyLwsChallenge(challenges: readonly WWWAuthenticateChall
             continue
         }
 
-        const asUriValue = challenge.parameters.as_uri
+        const authorizationServerUriValue = challenge.parameters.as_uri
         const realmValue = challenge.parameters.realm
 
-        if (asUriValue === undefined || realmValue === undefined) {
+        if (authorizationServerUriValue === undefined || realmValue === undefined) {
             continue
         }
 
-        if (URL.canParse(asUriValue) && URL.canParse(realmValue)) {
-            return { asUri: asUriValue, realm: realmValue }
+        if (URL.canParse(authorizationServerUriValue) && URL.canParse(realmValue)) {
+            return { authorizationServerUri: authorizationServerUriValue, realm: realmValue }
         }
     }
 
