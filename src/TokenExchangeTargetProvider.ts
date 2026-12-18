@@ -5,12 +5,12 @@ export interface TokenExchangeTarget {
     /**
      * The issuer identifier of the authorization server ({@link https://www.rfc-editor.org/rfc/rfc8414#section-2 RFC 8414 § 2}), which has the token endpoint.
      */
-    issuer: string
+    issuer: string,
 
     /**
      * The `resource` parameter of the token exchange request ({@link https://www.rfc-editor.org/rfc/rfc8693#section-2.1 RFC 8693 § 2.1}): the URI of the resource that the access token is for.
      */
-    resource: string
+    resource: string,
 }
 
 /**
@@ -22,12 +22,12 @@ export interface TokenExchangeTargetProvider {
     /**
      * Tells if this provider can find a target for the response. It must be cheap and make no network request.
      */
-    matches(request: Request, response: Response): boolean | Promise<boolean>
+    matches(request: Request, response: Response): boolean | Promise<boolean>,
 
     /**
      * Finds the target. It can make network requests.
      *
      * @throws If it cannot find a target.
      */
-    getTarget(request: Request, response: Response, signal: AbortSignal): Promise<TokenExchangeTarget>
+    getTarget(request: Request, response: Response, signal: AbortSignal): Promise<TokenExchangeTarget>,
 }

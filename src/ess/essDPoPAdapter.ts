@@ -3,7 +3,7 @@ import { type SubjectToken } from "../SubjectTokenProvider.js"
 import { type TokenExchangeDPoPAdapter } from "../TokenExchangeTokenProvider.js"
 
 type ProofHandle = oauth.DPoPHandle & {
-    addProof(url: URL, headers: Headers, htm: string, accessToken?: string): Promise<void>
+    addProof(url: URL, headers: Headers, htm: string, accessToken?: string): Promise<void>,
 }
 
 /**

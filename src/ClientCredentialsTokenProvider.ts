@@ -50,7 +50,7 @@ export class ClientCredentialsTokenProvider implements TokenProvider {
             const tokenResponse = await oauth.clientCredentialsGrantRequest(authorizationServer, clientRegistration, this.#getClientAuth(authorizationServer, clientRegistration), { scope: "webid" }, {
                 ...this.#options,
                 DPoP: dpop,
-                signal: request.signal
+                signal: request.signal,
             })
 
             return await oauth.processClientCredentialsResponse(authorizationServer, clientRegistration, tokenResponse)

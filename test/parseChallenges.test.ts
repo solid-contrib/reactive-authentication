@@ -14,7 +14,7 @@ describe("parseChallenges", () => {
     it("parses an ESS-style Bearer challenge", () => {
         assert.deepEqual(
             parseChallenges('Bearer realm="https://storage.example", as_uri="https://platform.example"'),
-            [{ scheme: "bearer", parameters: { realm: "https://storage.example", as_uri: "https://platform.example" } }]
+            [{ scheme: "bearer", parameters: { realm: "https://storage.example", as_uri: "https://platform.example" } }],
         )
     })
 
@@ -23,22 +23,22 @@ describe("parseChallenges", () => {
             parseChallenges('Bearer realm="a", DPoP algs="ES256 PS256", error=invalid_token'),
             [
                 { scheme: "bearer", parameters: { realm: "a" } },
-                { scheme: "dpop", parameters: { algs: "ES256 PS256", error: "invalid_token" } }
-            ]
+                { scheme: "dpop", parameters: { algs: "ES256 PS256", error: "invalid_token" } },
+            ],
         )
     })
 
     it("lowercases scheme and parameter names but not values", () => {
         assert.deepEqual(
             parseChallenges('BEARER Realm="Mixed", AS_URI="https://Platform.example"'),
-            [{ scheme: "bearer", parameters: { realm: "Mixed", as_uri: "https://Platform.example" } }]
+            [{ scheme: "bearer", parameters: { realm: "Mixed", as_uri: "https://Platform.example" } }],
         )
     })
 
     it("unescapes quoted values", () => {
         assert.deepEqual(
             parseChallenges('Bearer realm="say \\"hi\\", please"'),
-            [{ scheme: "bearer", parameters: { realm: 'say "hi", please' } }]
+            [{ scheme: "bearer", parameters: { realm: 'say "hi", please' } }],
         )
     })
 
@@ -49,7 +49,7 @@ describe("parseChallenges", () => {
     it("parses a token68 challenge", () => {
         assert.deepEqual(
             parseChallenges("Negotiate abc123=="),
-            [{ scheme: "negotiate", parameters: {}, token68: "abc123==" }]
+            [{ scheme: "negotiate", parameters: {}, token68: "abc123==" }],
         )
     })
 

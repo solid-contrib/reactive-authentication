@@ -33,7 +33,7 @@
                 LwsTokenExchangeTargetProvider,
                 LwsStorageRootProvider,
                 CachingStorageRootProvider,
-                essDPoPAdapter
+                essDPoPAdapter,
             } from "./dist/mod.js"
             import "./dist/registerElements.js"
 
@@ -49,7 +49,7 @@
                 new URLPattern({ protocol: "https", hostname: "*.solidweb.app" }),
                 new URLPattern({ protocol: "https", hostname: "*.datapod.igrant.io" }),
                 new URLPattern({ protocol: "https", hostname: "*.privatedatapod.com" }),
-                new URLPattern({ protocol: "https", hostname: "*.solidcommunity.net" })
+                new URLPattern({ protocol: "https", hostname: "*.solidcommunity.net" }),
             )
             const issuerProvider = new CachingIssuerProvider(issuerUi, cacheKeyProvider)
             const asProvider = new DiscoveryAuthorizationServerProvider
@@ -68,7 +68,7 @@
                 new URLPattern("https://*.datapod.igrant.io/*"),
                 new URLPattern("https://*.privatedatapod.com/*"),
                 new URLPattern("https://*.solidcommunity.net/*"),
-                new URLPattern({ protocol: "http", hostname: "localhost", port: "*" })
+                new URLPattern({ protocol: "http", hostname: "localhost", port: "*" }),
             ]
             const dPoPTokenProvider = new DPoPTokenProvider(callbackUri, ui, issuerProvider, cachingASProvider, cachingClientProvider, audience)
 
@@ -78,7 +78,7 @@
                         return new URL("https://openid.odi.ess.solid-experiments.org")
                     }
                     return await issuerProvider.getIssuer(request)
-                }
+                },
             }
             const lwsASProvider = new CachingAuthorizationServerProvider(new FallbackAuthorizationServerProvider(new LwsDiscoveryAuthorizationServerProvider, new DiscoveryAuthorizationServerProvider(undefined, "oauth2")))
             const idTokenProvider = new IdTokenSubjectTokenProvider(callbackUri, ui, lwsIssuerProvider, cachingASProvider, cachingClientProvider)

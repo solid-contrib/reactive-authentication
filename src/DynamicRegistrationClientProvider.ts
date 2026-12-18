@@ -12,7 +12,7 @@ export class DynamicRegistrationClientProvider implements ClientProvider {
     async getClient(as: oauth.AuthorizationServer, redirectUri: string, signal: AbortSignal): Promise<oauth.Client> {
         const metadata = {
             redirect_uris: [redirectUri],
-            grant_types: ["authorization_code"]
+            grant_types: ["authorization_code"],
         }
 
         if (supportsOfflineAccess(as)) {

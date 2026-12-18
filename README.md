@@ -107,9 +107,9 @@ Each one takes a cache as its last constructor argument (for `DPoPTokenProvider`
 
 ```ts
 interface Cache<T> {
-    getItem(key: string): Promise<T | null>
-    setItem(key: string, value: T): Promise<void>
-    removeItem(key: string): Promise<void>
+    getItem(key: string): Promise<T | null>,
+    setItem(key: string, value: T): Promise<void>,
+    removeItem(key: string): Promise<void>,
 }
 ```
 
@@ -152,7 +152,7 @@ import {
     LwsStorageRootProvider,
     LwsTokenExchangeTargetProvider,
     ReactiveFetchManager,
-    TokenExchangeTokenProvider
+    TokenExchangeTokenProvider,
 } from "@solid/reactive-authentication"
 
 const asProvider = new CachingAuthorizationServerProvider(new FallbackAuthorizationServerProvider(new LwsDiscoveryAuthorizationServerProvider(), new DiscoveryAuthorizationServerProvider(undefined, "oauth2")))

@@ -9,12 +9,12 @@ export interface LegacyLwsChallenge {
     /**
      * The issuer of the authorization server that issues access tokens for the storage.
      */
-    asUri: string
+    asUri: string,
 
     /**
      * The protection space of the storage. It is the `resource` of the {@link https://www.w3.org/TR/2026/WD-lws10-core-20260331/#x5-2-3-1-request token exchange request}.
      */
-    realm: string
+    realm: string,
 }
 
 /**
