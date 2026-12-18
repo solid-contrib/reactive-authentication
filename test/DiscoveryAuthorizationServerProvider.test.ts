@@ -5,15 +5,13 @@ import { DiscoveryAuthorizationServerProvider } from "../src/DiscoveryAuthorizat
 
 function requestedUris(algorithm?: "oidc" | "oauth2", issuer = "https://as.example/tenant"): Promise<string[]> {
     const urls: string[] = []
-    const options = {
+    const httpRequestOptions = {
         [oauth.customFetch]: async (url: string) => {
             urls.push(url)
             return Response.json({ issuer })
         },
     }
-    const provider = algorithm === undefined
-        ? new DiscoveryAuthorizationServerProvider(options)
-        : new DiscoveryAuthorizationServerProvider(options, algorithm)
+    const provider = new DiscoveryAuthorizationServerProvider({ httpRequestOptions, algorithm })
 
     return provider.getAuthorizationServer(new URL(issuer), new AbortController().signal).then(() => urls)
 }

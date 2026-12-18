@@ -12,7 +12,7 @@ let warned = false
  *
  * @example
  * ```ts
- * new DiscoveryAuthorizationServerProvider(allowInsecureRequests())
+ * new DiscoveryAuthorizationServerProvider({httpRequestOptions: allowInsecureRequests()})
  * ```
  *
  * @see {@link oauth.allowInsecureRequests}
