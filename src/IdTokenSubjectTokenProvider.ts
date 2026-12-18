@@ -71,7 +71,7 @@ export class IdTokenSubjectTokenProvider implements SubjectTokenProvider {
 
         // One queue per issuer, so that a refresh token is never used twice.
         const { idToken, dpopKey } = await navigator.locks.request(lockName(issuer), async _ =>
-            await this.getCachedEntry(issuer, signal))
+            await this.#getCachedEntry(issuer, signal))
 
         return { token: idToken, type: idTokenType, ...(dpopKey === undefined ? {} : { dpopKey }) }
     }
@@ -89,7 +89,7 @@ export class IdTokenSubjectTokenProvider implements SubjectTokenProvider {
         })
     }
 
-    private async getCachedEntry(issuer: URL, signal: AbortSignal): Promise<IdTokenSubjectTokenCacheEntry> {
+    async #getCachedEntry(issuer: URL, signal: AbortSignal): Promise<IdTokenSubjectTokenCacheEntry> {
         const cached = await this.#cache.getItem(issuer.href)
 
         if (cached !== null) {
@@ -97,20 +97,20 @@ export class IdTokenSubjectTokenProvider implements SubjectTokenProvider {
                 return cached
             }
 
-            const refreshed = await this.refresh(cached, issuer, signal)
+            const refreshed = await this.#refresh(cached, issuer, signal)
             if (refreshed !== undefined) {
                 await this.#cache.setItem(issuer.href, refreshed)
                 return refreshed
             }
         }
 
-        const fresh = await this.obtain(issuer, signal)
+        const fresh = await this.#obtain(issuer, signal)
         await this.#cache.setItem(issuer.href, fresh)
 
         return fresh
     }
 
-    private async obtain(issuer: URL, signal: AbortSignal): Promise<IdTokenSubjectTokenCacheEntry> {
+    async #obtain(issuer: URL, signal: AbortSignal): Promise<IdTokenSubjectTokenCacheEntry> {
         const authorizationServer = await this.#asProvider.getAuthorizationServer(issuer, signal)
         const client = await this.#clientProvider.getClient(authorizationServer, this.#callbackUri, signal)
 
@@ -137,7 +137,7 @@ export class IdTokenSubjectTokenProvider implements SubjectTokenProvider {
         return entry
     }
 
-    private async refresh(cached: IdTokenSubjectTokenCacheEntry, issuer: URL, signal: AbortSignal): Promise<IdTokenSubjectTokenCacheEntry | undefined> {
+    async #refresh(cached: IdTokenSubjectTokenCacheEntry, issuer: URL, signal: AbortSignal): Promise<IdTokenSubjectTokenCacheEntry | undefined> {
         if (cached.refreshToken === undefined) {
             return undefined
         }

@@ -47,7 +47,7 @@ export class ClientCredentialsTokenProvider implements TokenProvider {
         const dpop = oauth.DPoP({}, dpopKey)
 
         const tokenResult = await withDPoPNonceRetry(async () => {
-            const tokenResponse = await oauth.clientCredentialsGrantRequest(authorizationServer, clientRegistration, this.getClientAuth(authorizationServer, clientRegistration), { scope: "webid" }, {
+            const tokenResponse = await oauth.clientCredentialsGrantRequest(authorizationServer, clientRegistration, this.#getClientAuth(authorizationServer, clientRegistration), { scope: "webid" }, {
                 ...this.#options,
                 DPoP: dpop,
                 signal: request.signal
@@ -64,7 +64,7 @@ export class ClientCredentialsTokenProvider implements TokenProvider {
         return new Request(request, { headers })
     }
 
-    private getClientAuth(authorizationServer: AuthorizationServer, client: oauth.OmitSymbolProperties<oauth.Client>): oauth.ClientAuth {
+    #getClientAuth(authorizationServer: AuthorizationServer, client: oauth.OmitSymbolProperties<oauth.Client>): oauth.ClientAuth {
         // if (authorizationServer.token_endpoint_auth_methods_supported?.includes("client_secret_jwt")) {
         //     return oauth.ClientSecretJwt(clientSecret)
         // }

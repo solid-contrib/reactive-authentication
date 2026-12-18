@@ -281,10 +281,13 @@ export class AuthorizationCodeFlow extends HTMLElement implements CodeProvider {
 }
 
 class ValueWithCleanup implements Disposable {
-    constructor(public readonly value: string, private cleanup: () => void) {
+    readonly #cleanup: () => void
+
+    constructor(public readonly value: string, cleanup: () => void) {
+        this.#cleanup = cleanup
     }
 
     [Symbol.dispose](): void {
-        this.cleanup()
+        this.#cleanup()
     }
 }

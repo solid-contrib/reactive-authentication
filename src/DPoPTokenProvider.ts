@@ -70,7 +70,7 @@ export class DPoPTokenProvider implements TokenProvider {
         const issuer = await this.#issuerProvider.getIssuer(request)
         const lockName = `DPoPTokenProvider.upgrade[${issuer.href}]`
         const { dpopKey, tokenResult: { access_token } } = await navigator.locks.request(lockName, async _ =>
-            await this.getCachedToken(request, issuer))
+            await this.#getCachedToken(request, issuer))
 
         const headers = new Headers(request.headers)
 
@@ -80,7 +80,7 @@ export class DPoPTokenProvider implements TokenProvider {
         return new Request(request, { headers })
     }
 
-    private async getCachedToken(request: Request, issuer: URL): Promise<DPoPTokenCacheEntry> {
+    async #getCachedToken(request: Request, issuer: URL): Promise<DPoPTokenCacheEntry> {
         const cached = await this.#cache.getItem(issuer.href)
 
         // TODO: Support actively refreshing the token
@@ -89,20 +89,20 @@ export class DPoPTokenProvider implements TokenProvider {
                 return cached
             }
 
-            const refreshed = await this.refreshToken(cached, issuer)
+            const refreshed = await this.#refreshToken(cached, issuer)
             if (refreshed !== undefined) {
                 await this.#cache.setItem(issuer.href, refreshed)
                 return refreshed
             }
         }
 
-        const fresh = await this.obtainToken(request, issuer)
+        const fresh = await this.#obtainToken(request, issuer)
         await this.#cache.setItem(issuer.href, fresh)
 
         return fresh
     }
 
-    private async obtainToken(request: Request, issuer: URL): Promise<DPoPTokenCacheEntry> {
+    async #obtainToken(request: Request, issuer: URL): Promise<DPoPTokenCacheEntry> {
         const authorizationServer = await this.#asProvider.getAuthorizationServer(issuer, request.signal)
 
         const clientRegistration = await this.#clientProvider.getClient(authorizationServer, this.#callbackUri, request.signal)
@@ -123,7 +123,7 @@ export class DPoPTokenProvider implements TokenProvider {
         return { created: Date.now(), tokenResult, dpopKey, client: clientRegistration, authorizationServer }
     }
 
-    private async refreshToken(cached: DPoPTokenCacheEntry, issuer: URL): Promise<DPoPTokenCacheEntry | undefined> {
+    async #refreshToken(cached: DPoPTokenCacheEntry, issuer: URL): Promise<DPoPTokenCacheEntry | undefined> {
         if (cached.tokenResult.refresh_token === undefined) {
             return undefined
         }
