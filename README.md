@@ -102,7 +102,7 @@ A pattern that matches a shared host, or a wildcard such as `"https://*.pods.exa
 ### Caches
 
 `CachingIssuerProvider`, `CachingAuthorizationServerProvider`, `CachingClientProvider` and `DPoPTokenProvider` keep what they learn in a `Cache`.
-`CachingIssuerProvider` and `CachingAuthorizationServerProvider` take a cache as their `cache` option. The other two take a cache as their last constructor argument (for `DPoPTokenProvider` it comes after `options`, which can be `undefined`). Without one, each instance uses its own `MemoryCache`, as before.
+`CachingIssuerProvider`, `CachingAuthorizationServerProvider` and `CachingClientProvider` take a cache as their `cache` option. `DPoPTokenProvider` takes a cache as its last constructor argument, after `options`, which can be `undefined`. Without one, each instance uses its own `MemoryCache`, as before.
 `CachingIssuerProvider` stores entries under the key its `CacheKeyProvider` gives. The other three store entries under the issuer URL.
 
 ```ts
@@ -118,7 +118,7 @@ The interface has the same shape as `KeyValueStore` in [Key Value Kit](https://g
 ```js
 import { createIndexedDbStore } from "@key-value-kit/storage/indexeddb"
 
-const clientProvider = new CachingClientProvider(new DynamicRegistrationClientProvider, createIndexedDbStore({ namespace: "my-app:clients:v1" }))
+const clientProvider = new CachingClientProvider({ original: new DynamicRegistrationClientProvider, cache: createIndexedDbStore({ namespace: "my-app:clients:v1" }) })
 ```
 
 Points to watch:

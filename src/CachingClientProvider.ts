@@ -3,15 +3,24 @@ import { MemoryCache } from "./MemoryCache.js"
 import { type ClientProvider } from "./ClientProvider.js"
 import type * as oauth from "oauth4webapi"
 
+export type CachingClientProviderOptions = {
+    /**
+     * The provider whose results are cached.
+     */
+    original: ClientProvider,
+    /**
+     * Where results are kept. Defaults to a new {@link MemoryCache} owned by this instance.
+     */
+    cache?: Cache<oauth.Client> | undefined,
+}
+
 export class CachingClientProvider implements ClientProvider {
     readonly #cache: Cache<oauth.Client>
     readonly #original: ClientProvider
 
-    /**
-     * @param original The provider whose results are cached.
-     * @param cache Where results are kept. Defaults to a new {@link MemoryCache} owned by this instance.
-     */
-    constructor(original: ClientProvider, cache: Cache<oauth.Client> = new MemoryCache) {
+    constructor(options: CachingClientProviderOptions) {
+        const { original, cache = new MemoryCache } = options
+
         this.#original = original
         this.#cache = cache
     }
