@@ -23,21 +23,21 @@ export function matchAudience(audience: readonly URLPattern[], request: Request,
 
 export function toAudience(audience: Iterable<URLPattern>): readonly URLPattern[] {
     if (audience === undefined) {
-        throw new TypeError("The audience must be defined.")
+        throw new TypeError("The audience must be defined")
     }
 
     if (typeof audience[Symbol.iterator] !== "function") {
-        throw new TypeError("The audience must be iterable.")
+        throw new TypeError("The audience must be iterable")
     }
 
     const patterns = Object.freeze(Array.from(audience))
 
     if (!patterns.every(pattern => pattern instanceof URLPattern)) {
-        throw new TypeError("Each item of the audience must be a URL pattern.")
+        throw new TypeError("Each item of the audience must be a URL pattern")
     }
 
     if (patterns.length === 0) {
-        throw new TypeError("The audience must contain at least one URL pattern.")
+        throw new TypeError("The audience must contain at least one URL pattern")
     }
 
     return patterns

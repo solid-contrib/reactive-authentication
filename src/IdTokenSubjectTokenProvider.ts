@@ -131,7 +131,7 @@ export class IdTokenSubjectTokenProvider implements SubjectTokenProvider {
 
         const entry = toEntry(tokenResult, authorizationServer, client, dpopKey, undefined)
         if (entry === undefined) {
-            throw new ReactiveAuthenticationError(`The authorization server ${authorizationServer.issuer} did not return an ID token.`)
+            throw new ReactiveAuthenticationError(`The authorization server ${authorizationServer.issuer} did not return an ID token`)
         }
 
         return entry
