@@ -151,8 +151,8 @@ function isEssMissingIssInteractionNeeded(e: unknown) {
 function NoUrlEncodeClientSecretBasic(clientSecret: string): oauth.ClientAuth {
     return function (_, client, __, headers) {
         console.debug("Using non-conforming (no url encoding) client secret basic token authentication")
-        headers.set("Authorization", `Basic ${btoa(`${client.client_id}:${clientSecret}`)}`);
-    };
+        headers.set("Authorization", `Basic ${btoa(`${client.client_id}:${clientSecret}`)}`)
+    }
 }
 
 // TODO: Eliminate once bug fixed

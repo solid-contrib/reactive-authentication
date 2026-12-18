@@ -1,4 +1,4 @@
-import { ReactiveAuthenticationError } from "./ReactiveAuthenticationError.js";
+import { ReactiveAuthenticationError } from "./ReactiveAuthenticationError.js"
 
 export class UnrecognizedRequestUri extends ReactiveAuthenticationError {
     constructor(public request: Request, cause?: any) {

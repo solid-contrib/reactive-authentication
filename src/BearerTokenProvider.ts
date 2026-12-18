@@ -106,8 +106,8 @@ export class BearerTokenProvider implements TokenProvider {
 function NoUrlEncodeClientSecretBasic(clientSecret: string): oauth.ClientAuth {
     return function (_, client, __, headers) {
         console.debug("Using non-conforming (no url encoding) client secret basic token authentication")
-        headers.set("Authorization", `Basic ${btoa(`${client.client_id}:${clientSecret}`)}`);
-    };
+        headers.set("Authorization", `Basic ${btoa(`${client.client_id}:${clientSecret}`)}`)
+    }
 }
 
 function authenticationMethodFor(issuer: string): (clientSecret: string) => oauth.ClientAuth {
