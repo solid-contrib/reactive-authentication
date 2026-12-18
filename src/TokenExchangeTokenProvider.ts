@@ -30,18 +30,18 @@ export type TokenExchangeCacheEntry = {
 }
 
 /**
- * Changes the DPoP handle of a token exchange request, for an authorization server that wants more than {@link https://www.rfc-editor.org/rfc/rfc9449.html#section-5 RFC 9449 § 5} in the proof of a token request.
+ * Changes the DPoP handle of a token exchange request, for an authorization server that wants more than {@link https://www.rfc-editor.org/rfc/rfc9449#section-5 RFC 9449 § 5} in the proof of a token request.
  */
 export type TokenExchangeDPoPAdapter = (handle: oauth.DPoPHandle, subjectToken: SubjectToken) => oauth.DPoPHandle
 
 /**
- * Obtains an access token for a resource by exchanging a subject token, as defined in {@link https://www.rfc-editor.org/rfc/rfc8693 RFC 8693}, and presents it as the authorization server says: as a `DPoP` token ({@link https://www.rfc-editor.org/rfc/rfc9449.html RFC 9449}) or as a `Bearer` token ({@link https://www.rfc-editor.org/rfc/rfc6750#section-2.1 RFC 6750 § 2.1}).
+ * Obtains an access token for a resource by exchanging a subject token, as defined in {@link https://www.rfc-editor.org/rfc/rfc8693 RFC 8693}, and presents it as the authorization server says: as a `DPoP` token ({@link https://www.rfc-editor.org/rfc/rfc9449 RFC 9449}) or as a `Bearer` token ({@link https://www.rfc-editor.org/rfc/rfc6750#section-2.1 RFC 6750 § 2.1}).
  *
  * The authorization server and the resource come from the {@link TokenExchangeTargetProvider}. The token request is a token exchange request as defined in {@link https://www.rfc-editor.org/rfc/rfc8693#section-2.1 RFC 8693 § 2.1}, with the `grant_type`, `resource`, `subject_token` and `subject_token_type` parameters. It has no `client_id` and no client authentication: the subject token identifies the client and the user.
  *
  * Access tokens are cached for each authorization server and resource until they expire. A response without `expires_in` counts as expired at once. A token exchange has no refresh token, so an expired access token is replaced with a new token exchange. If the authorization server rejects a token exchange with `invalid_grant` or `invalid_token`, for example because the subject token expired, the {@link SubjectTokenProvider} discards the subject token and the exchange runs once more with a new one.
  *
- * The token request carries a DPoP proof ({@link https://www.rfc-editor.org/rfc/rfc9449.html#section-5 RFC 9449 § 5}) signed with the key that the subject token is bound to, if it is bound. Otherwise it carries a proof with a new key when the authorization server advertises `dpop_signing_alg_values_supported`, and is a plain request when it does not. If the authorization server demands a nonce, the request runs once more with it ({@link https://www.rfc-editor.org/rfc/rfc9449.html#section-8 RFC 9449 § 8}). The `token_type` of the response, in any case, decides how the access token is presented. `DPoP` sends `Authorization: DPoP` and a new proof for each request, bound to the access token ({@link https://www.rfc-editor.org/rfc/rfc9449.html#section-7.1 RFC 9449 § 7.1}). `Bearer` sends `Authorization: Bearer`, also when the request had a DPoP proof. Any other type is an error (`oauth.UnsupportedOperationError`).
+ * The token request carries a DPoP proof ({@link https://www.rfc-editor.org/rfc/rfc9449#section-5 RFC 9449 § 5}) signed with the key that the subject token is bound to, if it is bound. Otherwise it carries a proof with a new key when the authorization server advertises `dpop_signing_alg_values_supported`, and is a plain request when it does not. If the authorization server demands a nonce, the request runs once more with it ({@link https://www.rfc-editor.org/rfc/rfc9449#section-8 RFC 9449 § 8}). The `token_type` of the response, in any case, decides how the access token is presented. `DPoP` sends `Authorization: DPoP` and a new proof for each request, bound to the access token ({@link https://www.rfc-editor.org/rfc/rfc9449#section-7.1 RFC 9449 § 7.1}). `Bearer` sends `Authorization: Bearer`, also when the request had a DPoP proof. Any other type is an error (`oauth.UnsupportedOperationError`).
  *
  * A persistent cache must hold non-extractable `CryptoKeyPair`s, so use structured storage such as IndexedDB, never `localStorage` or `sessionStorage`.
  *

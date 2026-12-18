@@ -32,7 +32,7 @@ export class ClientCredentialsTokenProvider implements TokenProvider {
             return false
         }
 
-        // Servers (CSS, NSS) advertise only Bearer but accept DPoP-bound tokens, which RFC 9449 §7.1 permits
+        // Servers (CSS, NSS) advertise only Bearer but accept DPoP-bound tokens, which RFC 9449 § 7.1 permits
         return parseChallenges(response.headers.get("WWW-Authenticate")).some(({ scheme }) => scheme === "dpop" || scheme === "bearer")
     }
 
@@ -87,8 +87,8 @@ export class ClientCredentialsTokenProvider implements TokenProvider {
  *
  * @remarks PodSpaces (ESS) seems to fail when spec is followed.
  *
- * @see Original code at https://github.com/panva/oauth4webapi/blob/b914d175a58a1738b65a360dc2f28d6c0f88a720/src/index.ts#L1777
- * @see Spec https://www.rfc-editor.org/rfc/rfc6749.html#section-2.3.1
+ * @see {@link https://github.com/panva/oauth4webapi/blob/b914d175a58a1738b65a360dc2f28d6c0f88a720/src/index.ts#L1777 Original code}
+ * @see {@link https://www.rfc-editor.org/rfc/rfc6749#section-2.3.1 RFC 6749 § 2.3.1}
  */
 function NoUrlEncodeClientSecretBasic(clientSecret: string): oauth.ClientAuth {
     return function (_, client, __, headers) {

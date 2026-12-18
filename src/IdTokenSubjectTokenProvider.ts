@@ -36,7 +36,7 @@ const headroom = 30_000
  *
  * The ID token is obtained with an authorization code grant that first runs without user interaction, so it is silent while the session at the OpenID Provider lives. It is cached for each OpenID Provider until its `exp` claim, then renewed with a refresh token when the OpenID Provider issues a new ID token for it, and with a new authorization code grant otherwise.
  *
- * Tokens are requested with DPoP ({@link https://www.rfc-editor.org/rfc/rfc9449.html RFC 9449}) when the OpenID Provider advertises `dpop_signing_alg_values_supported`. The key pair is kept for the refresh.
+ * Tokens are requested with DPoP ({@link https://www.rfc-editor.org/rfc/rfc9449 RFC 9449}) when the OpenID Provider advertises `dpop_signing_alg_values_supported`. The key pair is kept for the refresh.
  *
  * The cache is separate from the one of {@link DPoPTokenProvider}, because an entry holds an ID token and not an access token.
  *

@@ -60,7 +60,7 @@ export class DPoPTokenProvider implements TokenProvider {
             return false
         }
 
-        // Servers (CSS, NSS) advertise only Bearer but accept DPoP-bound tokens, which RFC 9449 §7.1 permits
+        // Servers (CSS, NSS) advertise only Bearer but accept DPoP-bound tokens, which RFC 9449 § 7.1 permits
         return parseChallenges(response.headers.get("WWW-Authenticate")).some(({ scheme }) => scheme === "dpop" || scheme === "bearer")
     }
 
@@ -163,6 +163,6 @@ export class DPoPTokenProvider implements TokenProvider {
 
 function isExpired(tokenData: DPoPTokenCacheEntry) {
     // TODO: Add some headroom (expire a bit before limit)
-    // TODO: What to do when `expires_in` is Missing? (optional in https://datatracker.ietf.org/doc/html/rfc6749#section-4.2.2)
+    // TODO: What to do when `expires_in` is Missing? (optional in https://www.rfc-editor.org/rfc/rfc6749#section-4.2.2)
     return Date.now() - tokenData.created > tokenData.tokenResult.expires_in! * 1_000
 }

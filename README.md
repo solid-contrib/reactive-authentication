@@ -134,7 +134,7 @@ Points to watch:
 1. The storage answers a request with `401` and a challenge that has a `resource_metadata` parameter.
 2. `LwsTokenExchangeTargetProvider` fetches the protected resource metadata. It checks the metadata, the storage `Link` header and the storage description, and finds the issuer of the authorization server and the resource.
 3. `LwsDiscoveryAuthorizationServerProvider` fetches the authorization server metadata from `/.well-known/lws-configuration`.
-4. `TokenExchangeTokenProvider` exchanges a subject token for an access token ([RFC 8693](https://www.rfc-editor.org/rfc/rfc8693.html)). `IdTokenSubjectTokenProvider` provides an ID token as the subject token, with the Authorization Code flow.
+4. `TokenExchangeTokenProvider` exchanges a subject token for an access token ([RFC 8693](https://www.rfc-editor.org/rfc/rfc8693)). `IdTokenSubjectTokenProvider` provides an ID token as the subject token, with the Authorization Code flow.
 5. The access token is presented as `Bearer`, or as `DPoP` when the authorization server returns a `DPoP` token.
 
 A challenge with `as_uri` and `realm` and no `resource_metadata` (the legacy challenge) also matches. Then `as_uri` is the issuer and `realm` is the resource.

@@ -126,9 +126,9 @@ function nonceVerificationOverride(issuer: string, nonce: string): string | type
 }
 
 /**
- * @see Bug report at https://inrupt.atlassian.net/servicedesk/customer/portal/4/FEEDBACK-445
- * @see Bug repro at https://gist.github.com/langsamu/ac55045a6ddc5893000b722429146b3a#file-iss_missing_error_callback-html
- * @see Spec https://www.rfc-editor.org/rfc/rfc9207.html#name-response-parameter-iss
+ * @see {@link https://inrupt.atlassian.net/servicedesk/customer/portal/4/FEEDBACK-445 Bug report}
+ * @see {@link https://gist.github.com/langsamu/ac55045a6ddc5893000b722429146b3a#file-iss_missing_error_callback-html Bug repro}
+ * @see {@link https://www.rfc-editor.org/rfc/rfc9207#section-2 RFC 9207 § 2}
  */
 function isEssMissingIssInteractionNeeded(e: unknown) {
     try {
@@ -143,10 +143,10 @@ function isEssMissingIssInteractionNeeded(e: unknown) {
  *
  * @remarks PodSpaces (ESS) seems to fail when spec is followed.
  *
- * @see Original code at https://github.com/panva/oauth4webapi/blob/b914d175a58a1738b65a360dc2f28d6c0f88a720/src/index.ts#L1777
- * @see Bug report at https://inrupt.atlassian.net/servicedesk/customer/portal/4/FEEDBACK-443
- * @see Bug repro at https://gist.github.com/langsamu/ac55045a6ddc5893000b722429146b3a#file-podspaces_client_auth_bug-html
- * @see Spec https://www.rfc-editor.org/rfc/rfc6749.html#section-2.3.1
+ * @see {@link https://github.com/panva/oauth4webapi/blob/b914d175a58a1738b65a360dc2f28d6c0f88a720/src/index.ts#L1777 Original code}
+ * @see {@link https://inrupt.atlassian.net/servicedesk/customer/portal/4/FEEDBACK-443 Bug report}
+ * @see {@link https://gist.github.com/langsamu/ac55045a6ddc5893000b722429146b3a#file-podspaces_client_auth_bug-html Bug repro}
+ * @see {@link https://www.rfc-editor.org/rfc/rfc6749#section-2.3.1 RFC 6749 § 2.3.1}
  */
 function NoUrlEncodeClientSecretBasic(clientSecret: string): oauth.ClientAuth {
     return function (_, client, __, headers) {

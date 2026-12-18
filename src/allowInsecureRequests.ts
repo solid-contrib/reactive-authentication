@@ -16,7 +16,7 @@ let warned = false
  * ```
  *
  * @see {@link oauth.allowInsecureRequests}
- * @see https://github.com/panva/oauth4webapi/blob/main/docs/variables/allowInsecureRequests.md
+ * @see {@link https://github.com/panva/oauth4webapi/blob/main/docs/variables/allowInsecureRequests.md oauth4webapi allowInsecureRequests}
  * @deprecated Only ever call this in local development.
  */
 export function allowInsecureRequests(): oauth.HttpRequestOptions<string, any> {
