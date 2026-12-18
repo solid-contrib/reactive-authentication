@@ -6,12 +6,21 @@ export type PatternMapping = {
     result: string,
 }
 
+export type PatternIssuerProviderOptions = {
+    mappings: Iterable<PatternMapping>,
+}
+
 export class PatternIssuerProvider implements IssuerProvider {
-    constructor(private mapping: Iterable<PatternMapping>) {
+    readonly #mappings: Iterable<PatternMapping>
+
+    constructor(options: PatternIssuerProviderOptions) {
+        const { mappings } = options
+
+        this.#mappings = mappings
     }
 
     async getIssuer(request: Request): Promise<URL> {
-        for (const item of this.mapping)
+        for (const item of this.#mappings)
             if (item.pattern.test(request.url))
                 return new URL(item.result)
 
