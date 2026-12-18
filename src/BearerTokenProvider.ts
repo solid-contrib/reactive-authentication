@@ -60,24 +60,24 @@ export class BearerTokenProvider implements TokenProvider {
         const codeChallenge = await oauth.calculatePKCECodeChallenge(codeVerifier)
 
         // TODO: support prompt=none
-        const authorizationUrl = authorizationEndpointOf(authorizationServer)
-        authorizationUrl.searchParams.set("client_id", clientRegistration.client_id)
-        authorizationUrl.searchParams.set("redirect_uri", redirectUri)
-        authorizationUrl.searchParams.set("response_type", responseType)
-        authorizationUrl.searchParams.set("scope", "openid webid")
-        // authorizationUrl.searchParams.set("prompt", "consent")
-        authorizationUrl.searchParams.set("code_challenge", codeChallenge)
-        authorizationUrl.searchParams.set("code_challenge_method", "S256")
+        const authorizationUri = authorizationEndpointOf(authorizationServer)
+        authorizationUri.searchParams.set("client_id", clientRegistration.client_id)
+        authorizationUri.searchParams.set("redirect_uri", redirectUri)
+        authorizationUri.searchParams.set("response_type", responseType)
+        authorizationUri.searchParams.set("scope", "openid webid")
+        // authorizationUri.searchParams.set("prompt", "consent")
+        authorizationUri.searchParams.set("code_challenge", codeChallenge)
+        authorizationUri.searchParams.set("code_challenge_method", "S256")
 
 
         // igrant (nss) seems to not return nonce
         // let nonce
         // if (authorizationServer.code_challenge_methods_supported?.includes("S256") !== true) {
         //     nonce = oauth.generateRandomNonce()
-        //     authorizationUrl.searchParams.set("nonce", nonce)
+        //     authorizationUri.searchParams.set("nonce", nonce)
         // }
 
-        using authorizationCodeResponse = await this.#codeProvider.getCode(authorizationUrl, request.signal)
+        using authorizationCodeResponse = await this.#codeProvider.getCode(authorizationUri, request.signal)
         const authorizationCodeParams = oauth.validateAuthResponse(authorizationServer, clientRegistration, new URL(authorizationCodeResponse.value))
 
         const tokenResponse = await oauth.authorizationCodeGrantRequest(authorizationServer, clientRegistration, clientAuth, authorizationCodeParams, this.#callbackUri, codeVerifier, this.#options)

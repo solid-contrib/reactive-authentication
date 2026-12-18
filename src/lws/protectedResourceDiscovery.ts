@@ -30,28 +30,28 @@ export async function discoverProtectedResource(response: Response, storageRootP
     }
 
     const requestUri = response.url
-    const requestUrl = URL.parse(requestUri)
-    if (requestUrl === null) {
+    const parsedRequestUri = URL.parse(requestUri)
+    if (parsedRequestUri === null) {
         throw new ReactiveAuthenticationError("The response does not have a requested URI")
     }
 
     const metadataUri = challenge.parameters.resource_metadata!
-    const metadataUrl = URL.parse(metadataUri, requestUri)
-    if (metadataUrl === null) {
+    const parsedMetadataUri = URL.parse(metadataUri, requestUri)
+    if (parsedMetadataUri === null) {
         throw new ReactiveAuthenticationError(`The resource_metadata ${metadataUri} of ${requestUri} is not a URL`)
     }
 
-    if (!hasSameOrigin(metadataUrl, requestUrl)) {
-        throw new ReactiveAuthenticationError(`The resource_metadata ${metadataUrl.href} does not have the same scheme and authority as ${requestUri}`)
+    if (!hasSameOrigin(parsedMetadataUri, parsedRequestUri)) {
+        throw new ReactiveAuthenticationError(`The resource_metadata ${parsedMetadataUri.href} does not have the same scheme and authority as ${requestUri}`)
     }
 
-    oauth.checkProtocol(metadataUrl, options?.[oauth.allowInsecureRequests] !== true)
+    oauth.checkProtocol(parsedMetadataUri, options?.[oauth.allowInsecureRequests] !== true)
 
     const fetchImplementation = options?.[oauth.customFetch] ?? fetch
 
     let metadataResponse: Response
     try {
-        metadataResponse = await fetchImplementation(metadataUrl.href, {
+        metadataResponse = await fetchImplementation(parsedMetadataUri.href, {
             // The custom fetch type requires a body property.
             body: null,
             headers: { accept: "application/json" },
@@ -66,7 +66,7 @@ export async function discoverProtectedResource(response: Response, storageRootP
 
     let metadata: oauth.ResourceServer
     try {
-        metadata = await oauth.processResourceDiscoveryResponse(requestUrl, metadataResponse)
+        metadata = await oauth.processResourceDiscoveryResponse(parsedRequestUri, metadataResponse)
     } catch (error) {
         throw new ReactiveAuthenticationError(`Protected resource metadata of ${requestUri} is not valid`, error)
     }
@@ -88,8 +88,8 @@ export async function discoverProtectedResource(response: Response, storageRootP
     }
 
     const storageRoot = await storageRootProvider.getStorageRoot(storageUri, signal)
-    const storageRootUrl = URL.parse(storageRoot)
-    if (storageRootUrl === null || !hasSameOrigin(storageRootUrl, requestUrl)) {
+    const storageRootUri = URL.parse(storageRoot)
+    if (storageRootUri === null || !hasSameOrigin(storageRootUri, parsedRequestUri)) {
         throw new ReactiveAuthenticationError(`The storage root ${storageRoot} of ${storageUri} does not have the same scheme and authority as ${requestUri}`)
     }
 

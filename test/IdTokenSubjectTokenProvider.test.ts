@@ -37,7 +37,7 @@ type Behavior = {
 }
 
 function setup(behavior: Behavior = {}) {
-    const authorizationUrls: URL[] = []
+    const authorizationUris: URL[] = []
     const tokenRequests: { body: URLSearchParams, headers: Headers }[] = []
 
     const metadata = (issuer: URL): oauth.AuthorizationServer => ({
@@ -50,7 +50,7 @@ function setup(behavior: Behavior = {}) {
 
     const codeProvider: CodeProvider = {
         async getCode(authorizationUri) {
-            authorizationUrls.push(new URL(authorizationUri))
+            authorizationUris.push(new URL(authorizationUri))
 
             return { value: `https://app.example/callback?code=the-code&state=${authorizationUri.searchParams.get("state")}`, [Symbol.dispose]() {} }
         },
@@ -75,7 +75,7 @@ function setup(behavior: Behavior = {}) {
                 })
             }
 
-            const nonce = authorizationUrls.at(-1)!.searchParams.get("nonce")!
+            const nonce = authorizationUris.at(-1)!.searchParams.get("nonce")!
 
             return Response.json({
                 access_token: "access",
@@ -105,7 +105,7 @@ function setup(behavior: Behavior = {}) {
 
     const provider = new IdTokenSubjectTokenProvider("https://app.example/callback", codeProvider, issuerProvider, asProvider, clientProvider, options)
 
-    return { provider, authorizationUrls, tokenRequests, useIssuer(i: string) { issuer = new URL(i) } }
+    return { provider, authorizationUris, tokenRequests, useIssuer(i: string) { issuer = new URL(i) } }
 }
 
 const request = new Request("https://storage.example/resource")
@@ -120,7 +120,7 @@ describe("IdTokenSubjectTokenProvider", () => {
         assert.equal(subjectToken.type, idTokenType)
         assert.equal(subjectToken.type, "urn:ietf:params:oauth:token-type:id_token")
         assert.equal(subjectToken.token.split(".").length, 3)
-        assert.equal(s.authorizationUrls[0]!.searchParams.get("scope"), "openid webid offline_access")
+        assert.equal(s.authorizationUris[0]!.searchParams.get("scope"), "openid webid offline_access")
     })
 
     it("reuses the subjectToken for the same issuer", async () => {
@@ -130,7 +130,7 @@ describe("IdTokenSubjectTokenProvider", () => {
         const second = await s.provider.getSubjectToken(request, signal)
 
         assert.equal(second.token, first.token)
-        assert.equal(s.authorizationUrls.length, 1)
+        assert.equal(s.authorizationUris.length, 1)
     })
 
     it("keeps subject tokens of different issuers apart", async () => {
@@ -141,7 +141,7 @@ describe("IdTokenSubjectTokenProvider", () => {
         const second = await s.provider.getSubjectToken(request, signal)
 
         assert.notEqual(second.token, first.token)
-        assert.equal(s.authorizationUrls.length, 2)
+        assert.equal(s.authorizationUris.length, 2)
     })
 
     it("refreshes an expired ID token", async () => {
@@ -151,7 +151,7 @@ describe("IdTokenSubjectTokenProvider", () => {
         const second = await s.provider.getSubjectToken(request, signal)
 
         assert.notEqual(second.token, first.token)
-        assert.equal(s.authorizationUrls.length, 1)
+        assert.equal(s.authorizationUris.length, 1)
         assert.equal(s.tokenRequests.at(-1)!.body.get("grant_type"), "refresh_token")
         assert.equal(s.tokenRequests.at(-1)!.body.get("refresh_token"), "refresh")
     })
@@ -162,7 +162,7 @@ describe("IdTokenSubjectTokenProvider", () => {
         await s.provider.getSubjectToken(request, signal)
         await s.provider.getSubjectToken(request, signal)
 
-        assert.equal(s.authorizationUrls.length, 2)
+        assert.equal(s.authorizationUris.length, 2)
     })
 
     it("runs the grant again when the refresh token is rejected", async () => {
@@ -171,7 +171,7 @@ describe("IdTokenSubjectTokenProvider", () => {
         await s.provider.getSubjectToken(request, signal)
         const second = await s.provider.getSubjectToken(request, signal)
 
-        assert.equal(s.authorizationUrls.length, 2)
+        assert.equal(s.authorizationUris.length, 2)
         assert.equal(second.type, idTokenType)
     })
 
@@ -183,7 +183,7 @@ describe("IdTokenSubjectTokenProvider", () => {
         const second = await s.provider.getSubjectToken(request, signal)
 
         assert.notEqual(second.token, first.token)
-        assert.equal(s.authorizationUrls.length, 2)
+        assert.equal(s.authorizationUris.length, 2)
     })
 
     it("ignores the invalidation of a subjectToken that was already replaced", async () => {
@@ -194,7 +194,7 @@ describe("IdTokenSubjectTokenProvider", () => {
         const second = await s.provider.getSubjectToken(request, signal)
 
         assert.equal(second.token, first.token)
-        assert.equal(s.authorizationUrls.length, 1)
+        assert.equal(s.authorizationUris.length, 1)
     })
 
     it("sends DPoP when the authorization server advertises algorithms", async () => {
