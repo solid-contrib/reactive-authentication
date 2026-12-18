@@ -44,26 +44,26 @@ export async function runAuthorizationCodeGrant({ authorizationServer, client, c
         scopes.push("offline_access")
     }
 
-    const authorizationUrl = authorizationEndpointOf(authorizationServer)
-    authorizationUrl.searchParams.set("client_id", client.client_id)
-    authorizationUrl.searchParams.set("redirect_uri", redirectUri)
-    authorizationUrl.searchParams.set("response_type", responseType)
-    authorizationUrl.searchParams.set("scope", scopes.join(" "))
-    authorizationUrl.searchParams.set("prompt", "none")
-    authorizationUrl.searchParams.set("state", state)
-    authorizationUrl.searchParams.set("nonce", nonce)
+    const authorizationUri = authorizationEndpointOf(authorizationServer)
+    authorizationUri.searchParams.set("client_id", client.client_id)
+    authorizationUri.searchParams.set("redirect_uri", redirectUri)
+    authorizationUri.searchParams.set("response_type", responseType)
+    authorizationUri.searchParams.set("scope", scopes.join(" "))
+    authorizationUri.searchParams.set("prompt", "none")
+    authorizationUri.searchParams.set("state", state)
+    authorizationUri.searchParams.set("nonce", nonce)
 
     if (authorizationServer.code_challenge_methods_supported !== undefined) {
         if (authorizationServer.code_challenge_methods_supported.includes("S256")) {
-            authorizationUrl.searchParams.set("code_challenge_method", "S256")
-            authorizationUrl.searchParams.set("code_challenge", await oauth.calculatePKCECodeChallenge(codeVerifier))
+            authorizationUri.searchParams.set("code_challenge_method", "S256")
+            authorizationUri.searchParams.set("code_challenge", await oauth.calculatePKCECodeChallenge(codeVerifier))
         } else {
-            authorizationUrl.searchParams.set("code_challenge_method", "plain")
-            authorizationUrl.searchParams.set("code_challenge", codeVerifier)
+            authorizationUri.searchParams.set("code_challenge_method", "plain")
+            authorizationUri.searchParams.set("code_challenge", codeVerifier)
         }
     }
 
-    using authorizationCodeResponse = await codeProvider.getCode(authorizationUrl, signal)
+    using authorizationCodeResponse = await codeProvider.getCode(authorizationUri, signal)
 
     let authorizationCodeParams
     try {
@@ -79,8 +79,8 @@ export async function runAuthorizationCodeGrant({ authorizationServer, client, c
         ) {
             console.debug("Authorization server requires user interaction, retrying without prompt")
 
-            authorizationUrl.searchParams.delete("prompt")
-            using authorizationCodeResponse = await codeProvider.getCode(authorizationUrl, signal)
+            authorizationUri.searchParams.delete("prompt")
+            using authorizationCodeResponse = await codeProvider.getCode(authorizationUri, signal)
             authorizationCodeParams = oauth.validateAuthResponse(authorizationServer, client, new URL(authorizationCodeResponse.value), state)
         } else {
             throw e

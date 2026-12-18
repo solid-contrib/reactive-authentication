@@ -29,16 +29,16 @@ const idToken = (nonce: string, exp: number) =>
         "signature",
     ].join(".")
 
-function setup(callbackFor: (authorizationUrl: URL, attempt: number) => string, exp = Math.floor(Date.now() / 1000) + 3600) {
-    const authorizationUrls: URL[] = []
+function setup(callbackFor: (authorizationUri: URL, attempt: number) => string, exp = Math.floor(Date.now() / 1000) + 3600) {
+    const authorizationUris: URL[] = []
     const tokenRequests: URLSearchParams[] = []
     const tokenHeaders: Headers[] = []
 
     const codeProvider: CodeProvider = {
         async getCode(authorizationUri) {
-            authorizationUrls.push(new URL(authorizationUri))
+            authorizationUris.push(new URL(authorizationUri))
 
-            return { value: callbackFor(authorizationUri, authorizationUrls.length), [Symbol.dispose]() {} }
+            return { value: callbackFor(authorizationUri, authorizationUris.length), [Symbol.dispose]() {} }
         },
     }
 
@@ -46,13 +46,13 @@ function setup(callbackFor: (authorizationUrl: URL, attempt: number) => string, 
         [oauth.customFetch]: async (_: string, init: oauth.CustomFetchOptions<any, any>) => {
             tokenRequests.push(new URLSearchParams(init.body as string))
             tokenHeaders.push(new Headers(init.headers))
-            const nonce = authorizationUrls.at(-1)!.searchParams.get("nonce")!
+            const nonce = authorizationUris.at(-1)!.searchParams.get("nonce")!
 
             return Response.json({ access_token: "access", token_type: "Bearer", id_token: idToken(nonce, exp) })
         },
     }
 
-    return { authorizationUrls, tokenRequests, tokenHeaders, codeProvider, options }
+    return { authorizationUris, tokenRequests, tokenHeaders, codeProvider, options }
 }
 
 const success = (url: URL) => `https://app.example/callback?code=the-code&state=${url.searchParams.get("state")}`
@@ -67,8 +67,8 @@ describe("runAuthorizationCodeGrant", () => {
 
         await run(s)
 
-        assert.equal(s.authorizationUrls.length, 1)
-        const params = s.authorizationUrls[0]!.searchParams
+        assert.equal(s.authorizationUris.length, 1)
+        const params = s.authorizationUris[0]!.searchParams
         assert.equal(params.get("prompt"), "none")
         assert.equal(params.get("code_challenge_method"), "S256")
         assert.ok(params.get("code_challenge"))
@@ -84,7 +84,7 @@ describe("runAuthorizationCodeGrant", () => {
 
         const verifier = s.tokenRequests[0]!.get("code_verifier")!
         assert.equal(s.tokenRequests[0]!.get("code"), "the-code")
-        assert.equal(await oauth.calculatePKCECodeChallenge(verifier), s.authorizationUrls[0]!.searchParams.get("code_challenge"))
+        assert.equal(await oauth.calculatePKCECodeChallenge(verifier), s.authorizationUris[0]!.searchParams.get("code_challenge"))
     })
 
     it("returns the ID token and its claims", async () => {
@@ -104,9 +104,9 @@ describe("runAuthorizationCodeGrant", () => {
 
             await run(s)
 
-            assert.equal(s.authorizationUrls.length, 2)
-            assert.equal(s.authorizationUrls[0]!.searchParams.get("prompt"), "none")
-            assert.equal(s.authorizationUrls[1]!.searchParams.has("prompt"), false)
+            assert.equal(s.authorizationUris.length, 2)
+            assert.equal(s.authorizationUris[0]!.searchParams.get("prompt"), "none")
+            assert.equal(s.authorizationUris[1]!.searchParams.has("prompt"), false)
             assert.equal(s.tokenRequests.length, 1)
         })
     }
@@ -115,7 +115,7 @@ describe("runAuthorizationCodeGrant", () => {
         const s = setup(url => failure(url, "access_denied"))
 
         await assert.rejects(run(s), oauth.AuthorizationResponseError)
-        assert.equal(s.authorizationUrls.length, 1)
+        assert.equal(s.authorizationUris.length, 1)
     })
 
     it("adds offline_access only when the server supports it", async () => {
@@ -123,7 +123,7 @@ describe("runAuthorizationCodeGrant", () => {
 
         await runAuthorizationCodeGrant({ authorizationServer: { ...authorizationServer, scopes_supported: ["openid", "offline_access"] }, client, codeProvider: s.codeProvider, scopes: ["openid"], options: s.options, signal: new AbortController().signal })
 
-        assert.equal(s.authorizationUrls[0]!.searchParams.get("scope"), "openid offline_access")
+        assert.equal(s.authorizationUris[0]!.searchParams.get("scope"), "openid offline_access")
     })
 
     it("sends the registered redirect URI in both requests", async () => {
@@ -131,7 +131,7 @@ describe("runAuthorizationCodeGrant", () => {
 
         await run(s, { ...client, redirect_uris: ["https://app.example/registered", "https://app.example/other"] })
 
-        assert.equal(s.authorizationUrls[0]!.searchParams.get("redirect_uri"), "https://app.example/registered")
+        assert.equal(s.authorizationUris[0]!.searchParams.get("redirect_uri"), "https://app.example/registered")
         assert.equal(s.tokenRequests[0]!.get("redirect_uri"), "https://app.example/registered")
     })
 
@@ -141,7 +141,7 @@ describe("runAuthorizationCodeGrant", () => {
 
         await run(s, clientWithoutResponseTypes)
 
-        assert.equal(s.authorizationUrls[0]!.searchParams.get("response_type"), "code")
+        assert.equal(s.authorizationUris[0]!.searchParams.get("response_type"), "code")
     })
 
     it("authenticates with client_secret_basic", async () => {
@@ -156,7 +156,7 @@ describe("runAuthorizationCodeGrant", () => {
         const s = setup(success)
 
         await assert.rejects(run(s, { ...client, token_endpoint_auth_method: "client_secret_basic" }), new ReactiveAuthenticationError("Client lacks client_secret"))
-        assert.equal(s.authorizationUrls.length, 0)
+        assert.equal(s.authorizationUris.length, 0)
     })
 })
 

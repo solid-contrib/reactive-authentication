@@ -49,7 +49,7 @@ for (const [name, create] of Object.entries(providers)) {
 }
 
 const twoPatterns = [new URLPattern({ protocol: "https", hostname: "pod.example" }), new URLPattern({ protocol: "https", hostname: "other.example" })]
-const otherInsideUrl = "https://other.example/resource"
+const otherInsideUri = "https://other.example/resource"
 
 describe("matchAudience", () => {
     it("matches when the request and the response are inside the audience", () => {
@@ -65,11 +65,11 @@ describe("matchAudience", () => {
     })
 
     it("matches when the request and the response are inside different patterns of the audience", () => {
-        assert.equal(matchAudience(twoPatterns, inside, challengeFrom(otherInsideUrl)), true)
+        assert.equal(matchAudience(twoPatterns, inside, challengeFrom(otherInsideUri)), true)
     })
 
     it("matches when only a later pattern of the audience has the request", () => {
-        assert.equal(matchAudience(twoPatterns, new Request(otherInsideUrl), challengeFrom(inside.url)), true)
+        assert.equal(matchAudience(twoPatterns, new Request(otherInsideUri), challengeFrom(inside.url)), true)
     })
 })
 

@@ -48,14 +48,14 @@ export function findLegacyLwsChallenge(challenges: readonly WWWAuthenticateChall
  *
  * The request URI must have the same origin as the realm, and its path must be the realm path or below it on a segment boundary.
  */
-export function isWithinRealm(requestUrl: URL, realmUri: string): boolean {
+export function isWithinRealm(requestUri: URL, realmUri: string): boolean {
     const realm = new URL(realmUri)
 
-    if (requestUrl.origin !== realm.origin) {
+    if (requestUri.origin !== realm.origin) {
         return false
     }
 
     const base = realm.pathname.endsWith("/") ? realm.pathname.slice(0, -1) : realm.pathname
 
-    return requestUrl.pathname === base || requestUrl.pathname.startsWith(base + "/")
+    return requestUri.pathname === base || requestUri.pathname.startsWith(base + "/")
 }
