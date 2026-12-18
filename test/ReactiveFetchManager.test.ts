@@ -1,9 +1,9 @@
 import assert from "node:assert/strict"
-import {afterEach, beforeEach, describe, it} from "node:test"
-import {BearerTokenProvider} from "../src/BearerTokenProvider.js"
-import {parseChallenges} from "../src/parseChallenges.js"
-import {ReactiveFetchManager} from "../src/ReactiveFetchManager.js"
-import type {TokenProvider} from "../src/TokenProvider.js"
+import { afterEach, beforeEach, describe, it } from "node:test"
+import { BearerTokenProvider } from "../src/BearerTokenProvider.js"
+import { parseChallenges } from "../src/parseChallenges.js"
+import { ReactiveFetchManager } from "../src/ReactiveFetchManager.js"
+import type { TokenProvider } from "../src/TokenProvider.js"
 
 describe("ReactiveFetchManager", () => {
     const originalFetch = globalThis.fetch
@@ -18,7 +18,7 @@ describe("ReactiveFetchManager", () => {
                     "Link": '<https://storage.example/>; rel="https://www.w3.org/ns/lws#storage"',
                 },
             })
-            : new Response(null, {status: 200})
+            : new Response(null, { status: 200 })
     })
 
     afterEach(() => {
@@ -45,7 +45,7 @@ describe("ReactiveFetchManager", () => {
             assert.equal(response?.status, 401)
             assert.deepEqual(parseChallenges(response.headers.get("WWW-Authenticate")), [{
                 scheme: "bearer",
-                parameters: {realm: "https://storage.example", as_uri: "https://as.example"},
+                parameters: { realm: "https://storage.example", as_uri: "https://as.example" },
             }])
             assert.equal(response.headers.get("Link"), '<https://storage.example/>; rel="https://www.w3.org/ns/lws#storage"')
         }
@@ -61,8 +61,8 @@ describe("ReactiveFetchManager with a request outside the audience", () => {
 
     it("returns the 401 response unchanged and sends no second request", async () => {
         const requests: Request[] = []
-        const challenge = new Response(null, {status: 401, headers: {"WWW-Authenticate": "Bearer"}})
-        Object.defineProperty(challenge, "url", {value: "https://evil.example/resource"})
+        const challenge = new Response(null, { status: 401, headers: { "WWW-Authenticate": "Bearer" } })
+        Object.defineProperty(challenge, "url", { value: "https://evil.example/resource" })
         globalThis.fetch = async input => {
             requests.push(input as Request)
             return challenge

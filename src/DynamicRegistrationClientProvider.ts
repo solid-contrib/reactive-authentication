@@ -19,7 +19,7 @@ export class DynamicRegistrationClientProvider implements ClientProvider {
             metadata.grant_types.push("refresh_token")
         }
 
-        const registrationResponse = await oauth.dynamicClientRegistrationRequest(as, metadata, {...this.#options, signal})
+        const registrationResponse = await oauth.dynamicClientRegistrationRequest(as, metadata, { ...this.#options, signal })
         const client = await oauth.processDynamicClientRegistrationResponse(registrationResponse)
 
         return client

@@ -1,11 +1,11 @@
 import assert from "node:assert/strict"
-import {describe, it} from "node:test"
+import { describe, it } from "node:test"
 import * as oauth from "oauth4webapi"
-import type {AuthorizationServerProvider} from "../src/AuthorizationServerProvider.js"
-import type {ClientProvider} from "../src/ClientProvider.js"
-import type {CodeProvider} from "../src/CodeProvider.js"
-import type {IssuerProvider} from "../src/IssuerProvider.js"
-import {IdTokenSubjectTokenProvider, idTokenType} from "../src/IdTokenSubjectTokenProvider.js"
+import type { AuthorizationServerProvider } from "../src/AuthorizationServerProvider.js"
+import type { ClientProvider } from "../src/ClientProvider.js"
+import type { CodeProvider } from "../src/CodeProvider.js"
+import type { IssuerProvider } from "../src/IssuerProvider.js"
+import { IdTokenSubjectTokenProvider, idTokenType } from "../src/IdTokenSubjectTokenProvider.js"
 
 const client: oauth.Client = {
     client_id: "client",
@@ -22,8 +22,8 @@ let counter = 0
 
 const idToken = (issuer: string, exp: number, nonce?: string) =>
     [
-        base64Url({alg: "RS256"}),
-        base64Url({iss: issuer, sub: "subject", aud: client.client_id, exp, iat: exp - 60, jti: String(++counter), ...(nonce && {nonce})}),
+        base64Url({ alg: "RS256" }),
+        base64Url({ iss: issuer, sub: "subject", aud: client.client_id, exp, iat: exp - 60, jti: String(++counter), ...(nonce && { nonce }) }),
         "signature",
     ].join(".")
 
@@ -38,21 +38,21 @@ type Behavior = {
 
 function setup(behavior: Behavior = {}) {
     const authorizationUrls: URL[] = []
-    const tokenRequests: {body: URLSearchParams, headers: Headers}[] = []
+    const tokenRequests: { body: URLSearchParams, headers: Headers }[] = []
 
     const metadata = (issuer: URL): oauth.AuthorizationServer => ({
         issuer: issuer.href,
         authorization_endpoint: new URL("authorize", issuer).href,
         token_endpoint: new URL("token", issuer).href,
         code_challenge_methods_supported: ["S256"],
-        ...(behavior.dpopAlgs && {dpop_signing_alg_values_supported: behavior.dpopAlgs}),
+        ...(behavior.dpopAlgs && { dpop_signing_alg_values_supported: behavior.dpopAlgs }),
     })
 
     const codeProvider: CodeProvider = {
         async getCode(authorizationUri) {
             authorizationUrls.push(new URL(authorizationUri))
 
-            return {value: `https://app.example/callback?code=the-code&state=${authorizationUri.searchParams.get("state")}`, [Symbol.dispose]() {}}
+            return { value: `https://app.example/callback?code=the-code&state=${authorizationUri.searchParams.get("state")}`, [Symbol.dispose]() {} }
         },
     }
 
@@ -60,18 +60,18 @@ function setup(behavior: Behavior = {}) {
         [oauth.customFetch]: async (url: string, init: oauth.CustomFetchOptions<any, any>) => {
             const issuer = new URL("./", url).href
             const body = new URLSearchParams(init.body as string)
-            tokenRequests.push({body, headers: new Headers(init.headers as HeadersInit)})
+            tokenRequests.push({ body, headers: new Headers(init.headers as HeadersInit) })
 
             if (body.get("grant_type") === "refresh_token") {
                 if (behavior.refreshError !== undefined) {
-                    return Response.json({error: behavior.refreshError}, {status: 400})
+                    return Response.json({ error: behavior.refreshError }, { status: 400 })
                 }
 
                 return Response.json({
                     access_token: "access",
                     token_type: "Bearer",
-                    ...(behavior.refreshIdToken !== false && {id_token: idToken(issuer, behavior.refreshExp ?? now() + 3600)}),
-                    ...(behavior.refreshToken !== undefined && {refresh_token: behavior.refreshToken}),
+                    ...(behavior.refreshIdToken !== false && { id_token: idToken(issuer, behavior.refreshExp ?? now() + 3600) }),
+                    ...(behavior.refreshToken !== undefined && { refresh_token: behavior.refreshToken }),
                 })
             }
 
@@ -105,7 +105,7 @@ function setup(behavior: Behavior = {}) {
 
     const provider = new IdTokenSubjectTokenProvider("https://app.example/callback", codeProvider, issuerProvider, asProvider, clientProvider, options)
 
-    return {provider, authorizationUrls, tokenRequests, useIssuer(i: string) { issuer = new URL(i) }}
+    return { provider, authorizationUrls, tokenRequests, useIssuer(i: string) { issuer = new URL(i) } }
 }
 
 const request = new Request("https://storage.example/resource")
@@ -145,7 +145,7 @@ describe("IdTokenSubjectTokenProvider", () => {
     })
 
     it("refreshes an expired ID token", async () => {
-        const s = setup({exp: now() + 10})
+        const s = setup({ exp: now() + 10 })
 
         const first = await s.provider.getSubjectToken(request, signal)
         const second = await s.provider.getSubjectToken(request, signal)
@@ -157,7 +157,7 @@ describe("IdTokenSubjectTokenProvider", () => {
     })
 
     it("runs the grant again when the refresh response has no ID token", async () => {
-        const s = setup({exp: now() + 10, refreshIdToken: false})
+        const s = setup({ exp: now() + 10, refreshIdToken: false })
 
         await s.provider.getSubjectToken(request, signal)
         await s.provider.getSubjectToken(request, signal)
@@ -166,7 +166,7 @@ describe("IdTokenSubjectTokenProvider", () => {
     })
 
     it("runs the grant again when the refresh token is rejected", async () => {
-        const s = setup({exp: now() + 10, refreshError: "invalid_grant"})
+        const s = setup({ exp: now() + 10, refreshError: "invalid_grant" })
 
         await s.provider.getSubjectToken(request, signal)
         const second = await s.provider.getSubjectToken(request, signal)
@@ -190,7 +190,7 @@ describe("IdTokenSubjectTokenProvider", () => {
         const s = setup()
 
         const first = await s.provider.getSubjectToken(request, signal)
-        await s.provider.invalidate(request, {token: "something else", type: idTokenType})
+        await s.provider.invalidate(request, { token: "something else", type: idTokenType })
         const second = await s.provider.getSubjectToken(request, signal)
 
         assert.equal(second.token, first.token)
@@ -198,7 +198,7 @@ describe("IdTokenSubjectTokenProvider", () => {
     })
 
     it("sends DPoP when the authorization server advertises algorithms", async () => {
-        const s = setup({dpopAlgs: ["ES256"]})
+        const s = setup({ dpopAlgs: ["ES256"] })
 
         await s.provider.getSubjectToken(request, signal)
 
@@ -206,7 +206,7 @@ describe("IdTokenSubjectTokenProvider", () => {
     })
 
     it("returns the DPoP key that the ID token is bound to", async () => {
-        const s = setup({dpopAlgs: ["ES256"]})
+        const s = setup({ dpopAlgs: ["ES256"] })
 
         const subjectToken = await s.provider.getSubjectToken(request, signal)
 
@@ -225,7 +225,7 @@ describe("IdTokenSubjectTokenProvider", () => {
     })
 
     it("reuses the DPoP key to refresh", async () => {
-        const s = setup({dpopAlgs: ["ES256"], exp: now() + 10})
+        const s = setup({ dpopAlgs: ["ES256"], exp: now() + 10 })
 
         await s.provider.getSubjectToken(request, signal)
         await s.provider.getSubjectToken(request, signal)

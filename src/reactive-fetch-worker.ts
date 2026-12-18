@@ -35,7 +35,7 @@ function upgrade(request: Request, client: Client): Promise<Response> {
 }
 
 function postEventAndWait(client: Client, e: URL): Promise<string> {
-    const {promise, resolve} = Promise.withResolvers<string>()
+    const { promise, resolve } = Promise.withResolvers<string>()
     const channel = new MessageChannel()
 
     channel.port1.onmessage = e => resolve(e.data)

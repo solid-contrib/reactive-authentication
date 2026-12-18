@@ -1,5 +1,5 @@
 import * as oauth from "oauth4webapi"
-import {ReactiveAuthenticationError} from "./ReactiveAuthenticationError.js"
+import { ReactiveAuthenticationError } from "./ReactiveAuthenticationError.js"
 
 const preference = ["ES256", "EdDSA", "PS256", "RS256"]
 

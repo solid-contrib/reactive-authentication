@@ -38,7 +38,7 @@ export class BearerTokenProvider implements TokenProvider {
             return false
         }
 
-        return parseChallenges(response.headers.get("WWW-Authenticate")).some(({scheme}) => scheme === "bearer")
+        return parseChallenges(response.headers.get("WWW-Authenticate")).some(({ scheme }) => scheme === "bearer")
     }
 
     async upgrade(request: Request): Promise<Request> {
@@ -90,7 +90,7 @@ export class BearerTokenProvider implements TokenProvider {
 
         headers.set("Authorization", ["Bearer", tokenResult.access_token].join(" "))
 
-        return new Request(request, {headers})
+        return new Request(request, { headers })
     }
 }
 

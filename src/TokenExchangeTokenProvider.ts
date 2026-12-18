@@ -1,22 +1,22 @@
 import * as oauth from "oauth4webapi"
 import * as DPoP from "dpop"
-import type {AuthorizationServerProvider} from "./AuthorizationServerProvider.js"
-import type {Cache} from "./Cache.js"
-import {withDPoPNonceRetry} from "./dpopNonce.js"
-import {MemoryCache} from "./MemoryCache.js"
-import {ReactiveAuthenticationError} from "./ReactiveAuthenticationError.js"
-import {selectDPoPSigningAlgorithm} from "./selectDPoPSigningAlgorithm.js"
-import type {SubjectToken, SubjectTokenProvider} from "./SubjectTokenProvider.js"
-import type {TokenExchangeTargetProvider} from "./TokenExchangeTargetProvider.js"
-import type {TokenProvider} from "./TokenProvider.js"
-import {matchAudience, toAudience} from "./audience.js"
+import type { AuthorizationServerProvider } from "./AuthorizationServerProvider.js"
+import type { Cache } from "./Cache.js"
+import { withDPoPNonceRetry } from "./dpopNonce.js"
+import { MemoryCache } from "./MemoryCache.js"
+import { ReactiveAuthenticationError } from "./ReactiveAuthenticationError.js"
+import { selectDPoPSigningAlgorithm } from "./selectDPoPSigningAlgorithm.js"
+import type { SubjectToken, SubjectTokenProvider } from "./SubjectTokenProvider.js"
+import type { TokenExchangeTargetProvider } from "./TokenExchangeTargetProvider.js"
+import type { TokenProvider } from "./TokenProvider.js"
+import { matchAudience, toAudience } from "./audience.js"
 
 const tokenExchangeGrantType = "urn:ietf:params:oauth:grant-type:token-exchange"
 
 const headroom = 30_000
 
 // oauth4webapi requires a client, but the request must not identify one, so this placeholder is never sent. The no-op client authentication adds nothing to the request.
-const anonymousClient: oauth.Client = {client_id: "unused"}
+const anonymousClient: oauth.Client = { client_id: "unused" }
 const noClientAuthentication: oauth.ClientAuth = () => {}
 
 /**
@@ -85,11 +85,11 @@ export class TokenExchangeTokenProvider implements TokenProvider {
     }
 
     async upgrade(request: Request, response: Response): Promise<Request> {
-        const {issuer, resource} = await this.#targetProvider.getTarget(request, response, request.signal)
+        const { issuer, resource } = await this.#targetProvider.getTarget(request, response, request.signal)
         const key = `${issuer} ${resource}`
 
         // One queue per authorization server and resource, so that concurrent requests share one token exchange.
-        const {accessToken, tokenType, dpopKey} = await navigator.locks.request(`TokenExchangeTokenProvider.upgrade[${key}]`, async _ =>
+        const { accessToken, tokenType, dpopKey } = await navigator.locks.request(`TokenExchangeTokenProvider.upgrade[${key}]`, async _ =>
             await this.#getCachedEntry(key, issuer, resource, request))
 
         const headers = new Headers(request.headers)
@@ -100,7 +100,7 @@ export class TokenExchangeTokenProvider implements TokenProvider {
             headers.set("Authorization", ["Bearer", accessToken].join(" "))
         }
 
-        return new Request(request, {headers})
+        return new Request(request, { headers })
     }
 
     async #getCachedEntry(key: string, issuer: string, resource: string, request: Request): Promise<TokenExchangeCacheEntry> {
@@ -138,7 +138,7 @@ export class TokenExchangeTokenProvider implements TokenProvider {
         // No key when the authorization server does not advertise DPoP, so that DPoP is not offered to one that cannot handle it.
         const dpopKey = subjectToken.dpopKey ?? (authorizationServer.dpop_signing_alg_values_supported === undefined
             ? undefined
-            : await oauth.generateKeyPair(selectDPoPSigningAlgorithm(authorizationServer), {extractable: false}))
+            : await oauth.generateKeyPair(selectDPoPSigningAlgorithm(authorizationServer), { extractable: false }))
         const dpop = dpopKey && this.#dpopAdapter(oauth.DPoP(anonymousClient, dpopKey), subjectToken)
 
         const result = await withDPoPNonceRetry(async () => {
@@ -146,7 +146,7 @@ export class TokenExchangeTokenProvider implements TokenProvider {
                 resource,
                 subject_token: subjectToken.token,
                 subject_token_type: subjectToken.type,
-            }, {...this.#options, signal, ...(dpop && {DPoP: dpop})})
+            }, { ...this.#options, signal, ...(dpop && { DPoP: dpop }) })
 
             return await oauth.processGenericTokenEndpointResponse(authorizationServer, anonymousClient, response)
         })

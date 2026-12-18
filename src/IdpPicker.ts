@@ -7,7 +7,7 @@ import { IssuerRequestCancelledError } from "./IssuerRequestCancelledError.js"
 import { IssuerProvider } from "./IssuerProvider.js"
 import type { WebIdPicker } from "./WebIdPicker.js"
 
-const onlyOnce = {once: true}
+const onlyOnce = { once: true }
 const html = `
 <dialog>
     <fieldset>
@@ -69,7 +69,7 @@ export class IdpPicker extends HTMLElement implements IssuerProvider {
         const template = this.ownerDocument.createElement("template")
         template.innerHTML = html
 
-        const shadow = this.attachShadow({mode: "closed"})
+        const shadow = this.attachShadow({ mode: "closed" })
         shadow.appendChild(this.ownerDocument.importNode(template.content, true))
 
         this.#dialog = shadow.querySelector("dialog")!
@@ -98,7 +98,7 @@ export class IdpPicker extends HTMLElement implements IssuerProvider {
             this.#dialog.returnValue = ""
             this.#dialog.showModal()
 
-            const {promise, reject, resolve} = Promise.withResolvers<URL>()
+            const { promise, reject, resolve } = Promise.withResolvers<URL>()
 
             const onClose = () => {
                 request.signal.removeEventListener("abort", onAbort)
@@ -141,13 +141,13 @@ class WebIdAgent extends TermWrapper {
 }
 
 async function issuerFromWebId(webId: URL, signal: AbortSignal): Promise<URL> {
-    const response = await fetch(webId, {headers: {accept: "text/turtle"}, signal})
+    const response = await fetch(webId, { headers: { accept: "text/turtle" }, signal })
     if (!response.ok) {
         throw new ReactiveAuthenticationError("WebID profile could not be retrieved")
     }
 
     const text = await response.text()
-    const parser = new Parser({baseIRI: response.url || webId.href}) // Base is from response if redirected, from WebID otherwise
+    const parser = new Parser({ baseIRI: response.url || webId.href }) // Base is from response if redirected, from WebID otherwise
     let quads: Quad[]
     try {
         quads = parser.parse(text)

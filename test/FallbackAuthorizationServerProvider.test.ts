@@ -1,12 +1,12 @@
 import assert from "node:assert/strict"
-import {describe, it} from "node:test"
+import { describe, it } from "node:test"
 import * as oauth from "oauth4webapi"
-import type {AuthorizationServerProvider} from "../src/AuthorizationServerProvider.js"
-import {FallbackAuthorizationServerProvider} from "../src/FallbackAuthorizationServerProvider.js"
+import type { AuthorizationServerProvider } from "../src/AuthorizationServerProvider.js"
+import { FallbackAuthorizationServerProvider } from "../src/FallbackAuthorizationServerProvider.js"
 
 const issuer = new URL("https://as.example")
-const primaryServer: oauth.AuthorizationServer = {issuer: "https://as.example"}
-const fallbackServer: oauth.AuthorizationServer = {issuer: "https://as.example", token_endpoint: "https://as.example/fallback"}
+const primaryServer: oauth.AuthorizationServer = { issuer: "https://as.example" }
+const fallbackServer: oauth.AuthorizationServer = { issuer: "https://as.example", token_endpoint: "https://as.example/fallback" }
 
 function createProvider(result: () => Promise<oauth.AuthorizationServer>, calls: URL[] = []): AuthorizationServerProvider {
     return {
@@ -20,7 +20,7 @@ function createProvider(result: () => Promise<oauth.AuthorizationServer>, calls:
 function notConform(status: number): oauth.OperationProcessingError {
     return new oauth.OperationProcessingError("not conform", {
         code: oauth.RESPONSE_IS_NOT_CONFORM,
-        cause: new Response(null, {status}),
+        cause: new Response(null, { status }),
     })
 }
 
@@ -56,7 +56,7 @@ describe("FallbackAuthorizationServerProvider", () => {
         const signal = new AbortController().signal
         const provider = new FallbackAuthorizationServerProvider(
             createProvider(async () => { throw notConform(404) }),
-            {getAuthorizationServer: async (_, s) => { received = s; return fallbackServer }},
+            { getAuthorizationServer: async (_, s) => { received = s; return fallbackServer } },
         )
 
         await provider.getAuthorizationServer(issuer, signal)

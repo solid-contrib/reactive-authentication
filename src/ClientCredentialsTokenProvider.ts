@@ -33,7 +33,7 @@ export class ClientCredentialsTokenProvider implements TokenProvider {
         }
 
         // Servers (CSS, NSS) advertise only Bearer but accept DPoP-bound tokens, which RFC 9449 §7.1 permits
-        return parseChallenges(response.headers.get("WWW-Authenticate")).some(({scheme}) => scheme === "dpop" || scheme === "bearer")
+        return parseChallenges(response.headers.get("WWW-Authenticate")).some(({ scheme }) => scheme === "dpop" || scheme === "bearer")
     }
 
     async upgrade(request: Request): Promise<Request> {
@@ -41,13 +41,13 @@ export class ClientCredentialsTokenProvider implements TokenProvider {
 
         const authorizationServer = await this.#asProvider.getAuthorizationServer(issuer, request.signal)
 
-        const clientRegistration: oauth.Client = {client_id: this.#clientId, client_secret: this.#clientSecret}
+        const clientRegistration: oauth.Client = { client_id: this.#clientId, client_secret: this.#clientSecret }
 
-        const dpopKey = await oauth.generateKeyPair(selectDPoPSigningAlgorithm(authorizationServer), {extractable: false})
+        const dpopKey = await oauth.generateKeyPair(selectDPoPSigningAlgorithm(authorizationServer), { extractable: false })
         const dpop = oauth.DPoP({}, dpopKey)
 
         const tokenResult = await withDPoPNonceRetry(async () => {
-            const tokenResponse = await oauth.clientCredentialsGrantRequest(authorizationServer, clientRegistration, this.getClientAuth(authorizationServer, clientRegistration), {scope: "webid"}, {
+            const tokenResponse = await oauth.clientCredentialsGrantRequest(authorizationServer, clientRegistration, this.getClientAuth(authorizationServer, clientRegistration), { scope: "webid" }, {
                 ...this.#options,
                 DPoP: dpop,
                 signal: request.signal
@@ -61,7 +61,7 @@ export class ClientCredentialsTokenProvider implements TokenProvider {
         headers.set("DPoP", await DPoP.generateProof(dpopKey, request.url, request.method, undefined, tokenResult.access_token))
         headers.set("Authorization", ["DPoP", tokenResult.access_token].join(" "))
 
-        return new Request(request, {headers})
+        return new Request(request, { headers })
     }
 
     private getClientAuth(authorizationServer: AuthorizationServer, client: oauth.OmitSymbolProperties<oauth.Client>): oauth.ClientAuth {

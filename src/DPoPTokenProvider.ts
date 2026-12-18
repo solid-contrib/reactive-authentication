@@ -61,7 +61,7 @@ export class DPoPTokenProvider implements TokenProvider {
         }
 
         // Servers (CSS, NSS) advertise only Bearer but accept DPoP-bound tokens, which RFC 9449 §7.1 permits
-        return parseChallenges(response.headers.get("WWW-Authenticate")).some(({scheme}) => scheme === "dpop" || scheme === "bearer")
+        return parseChallenges(response.headers.get("WWW-Authenticate")).some(({ scheme }) => scheme === "dpop" || scheme === "bearer")
     }
 
     async upgrade(request: Request): Promise<Request> {
@@ -69,7 +69,7 @@ export class DPoPTokenProvider implements TokenProvider {
         // The token obtained here is reused for every request with the same issuer (see #cache).
         const issuer = await this.#issuerProvider.getIssuer(request)
         const lockName = `DPoPTokenProvider.upgrade[${issuer.href}]`
-        const {dpopKey, tokenResult: {access_token}} = await navigator.locks.request(lockName, async _ =>
+        const { dpopKey, tokenResult: { access_token } } = await navigator.locks.request(lockName, async _ =>
             await this.getCachedToken(request, issuer))
 
         const headers = new Headers(request.headers)
@@ -77,7 +77,7 @@ export class DPoPTokenProvider implements TokenProvider {
         headers.set("DPoP", await DPoP.generateProof(dpopKey, request.url, request.method, undefined, access_token))
         headers.set("Authorization", ["DPoP", access_token].join(" "))
 
-        return new Request(request, {headers})
+        return new Request(request, { headers })
     }
 
     private async getCachedToken(request: Request, issuer: URL): Promise<DPoPTokenCacheEntry> {
@@ -107,7 +107,7 @@ export class DPoPTokenProvider implements TokenProvider {
 
         const clientRegistration = await this.#clientProvider.getClient(authorizationServer, this.#callbackUri, request.signal)
 
-        const dpopKey = await oauth.generateKeyPair(selectDPoPSigningAlgorithm(authorizationServer), {extractable: false})
+        const dpopKey = await oauth.generateKeyPair(selectDPoPSigningAlgorithm(authorizationServer), { extractable: false })
         const dpop = oauth.DPoP({}, dpopKey)
 
         const tokenResult = await runAuthorizationCodeGrant({
@@ -120,7 +120,7 @@ export class DPoPTokenProvider implements TokenProvider {
             signal: request.signal,
         })
 
-        return {created: Date.now(), tokenResult, dpopKey, client: clientRegistration, authorizationServer}
+        return { created: Date.now(), tokenResult, dpopKey, client: clientRegistration, authorizationServer }
     }
 
     private async refreshToken(cached: DPoPTokenCacheEntry, issuer: URL): Promise<DPoPTokenCacheEntry | undefined> {
@@ -154,10 +154,10 @@ export class DPoPTokenProvider implements TokenProvider {
         // Reuse cached refreshed token if it wasn't rotated (token result didn't have one)
         if (tokenResult.refresh_token === undefined) {
             // Leave rest of token result intact
-            tokenResult = {...tokenResult, refresh_token: cached.tokenResult.refresh_token}
+            tokenResult = { ...tokenResult, refresh_token: cached.tokenResult.refresh_token }
         }
 
-        return {created: Date.now(), tokenResult, dpopKey: cached.dpopKey, client: cached.client, authorizationServer: cached.authorizationServer}
+        return { created: Date.now(), tokenResult, dpopKey: cached.dpopKey, client: cached.client, authorizationServer: cached.authorizationServer }
     }
 }
 

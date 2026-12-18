@@ -25,5 +25,5 @@ export function allowInsecureRequests(): oauth.HttpRequestOptions<string, any> {
         console.warn("Insecure (plain HTTP) OAuth requests are allowed. Use for local development only.")
     }
 
-    return {[oauth.allowInsecureRequests]: true}
+    return { [oauth.allowInsecureRequests]: true }
 }

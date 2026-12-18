@@ -2,7 +2,7 @@ import { CodeRequestCancelledError } from "./CodeRequestCancelledError.js"
 import type { CodeProvider } from "./CodeProvider.js"
 
 const authorizationWindowName = "oidcAuthentication"
-const onlyOnce = {once: true}
+const onlyOnce = { once: true }
 const authorizationResponseChannelName = "reactive-authentication-callback"
 
 /**
@@ -153,7 +153,7 @@ export class AuthorizationCodeFlow extends HTMLElement implements CodeProvider {
         const template = this.ownerDocument.createElement("template")
         template.innerHTML = html
 
-        const shadow = this.attachShadow({mode: "closed"})
+        const shadow = this.attachShadow({ mode: "closed" })
         shadow.appendChild(this.ownerDocument.importNode(template.content, true))
 
         this.#newModal = shadow.querySelector("dialog[part *= 'new']")!
@@ -203,7 +203,7 @@ export class AuthorizationCodeFlow extends HTMLElement implements CodeProvider {
 
             this.#authorizationUri = authorizationUri
 
-            const {promise: responseFromPopup, reject: cancelCodeRequest, resolve: respondWithCode} = Promise.withResolvers<string>()
+            const { promise: responseFromPopup, reject: cancelCodeRequest, resolve: respondWithCode } = Promise.withResolvers<string>()
 
             this.#cancelCodeRequest = cancelCodeRequest
 

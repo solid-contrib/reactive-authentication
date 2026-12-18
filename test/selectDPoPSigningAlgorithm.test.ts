@@ -1,13 +1,13 @@
 import assert from "node:assert/strict"
-import {describe, it} from "node:test"
-import type {AuthorizationServer} from "oauth4webapi"
-import {ReactiveAuthenticationError} from "../src/ReactiveAuthenticationError.js"
-import {selectDPoPSigningAlgorithm} from "../src/selectDPoPSigningAlgorithm.js"
+import { describe, it } from "node:test"
+import type { AuthorizationServer } from "oauth4webapi"
+import { ReactiveAuthenticationError } from "../src/ReactiveAuthenticationError.js"
+import { selectDPoPSigningAlgorithm } from "../src/selectDPoPSigningAlgorithm.js"
 
 const server = (algorithms?: string[]): AuthorizationServer =>
     algorithms === undefined
-        ? {issuer: "https://issuer.example"}
-        : {issuer: "https://issuer.example", dpop_signing_alg_values_supported: algorithms}
+        ? { issuer: "https://issuer.example" }
+        : { issuer: "https://issuer.example", dpop_signing_alg_values_supported: algorithms }
 
 describe("selectDPoPSigningAlgorithm", () => {
     it("falls back to ES256 when the server advertises nothing", () => {

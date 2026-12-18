@@ -116,9 +116,9 @@ interface Cache<T> {
 The interface has the same shape as `KeyValueStore` in [Key Value Kit](https://github.com/jeswr/KeyValueKit), which has ready-made stores for browsers (memory, Web Storage, IndexedDB), Node.js, Bun, Deno, VS Code and Electron:
 
 ```js
-import {createIndexedDbStore} from "@key-value-kit/storage/indexeddb"
+import { createIndexedDbStore } from "@key-value-kit/storage/indexeddb"
 
-const clientProvider = new CachingClientProvider(new DynamicRegistrationClientProvider, createIndexedDbStore({namespace: "my-app:clients:v1"}))
+const clientProvider = new CachingClientProvider(new DynamicRegistrationClientProvider, createIndexedDbStore({ namespace: "my-app:clients:v1" }))
 ```
 
 Points to watch:

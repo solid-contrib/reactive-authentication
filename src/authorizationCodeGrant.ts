@@ -30,7 +30,7 @@ export type RefreshGrantParameters = {
  *
  * @internal
  */
-export async function runAuthorizationCodeGrant({authorizationServer, client, codeProvider, dpop, scopes, options, signal}: AuthorizationCodeGrantParameters): Promise<oauth.TokenEndpointResponse> {
+export async function runAuthorizationCodeGrant({ authorizationServer, client, codeProvider, dpop, scopes, options, signal }: AuthorizationCodeGrantParameters): Promise<oauth.TokenEndpointResponse> {
     const redirectUri = redirectUriOf(client)
     const responseType = responseTypeOf(client)
     const clientAuth = getClientAuth(authorizationServer.issuer, client)
@@ -88,17 +88,17 @@ export async function runAuthorizationCodeGrant({authorizationServer, client, co
     }
 
     return await withDPoPNonceRetry(async () => {
-        const tokenResponse = await oauth.authorizationCodeGrantRequest(authorizationServer, client, clientAuth, authorizationCodeParams, redirectUri, authorizationServer.code_challenge_methods_supported !== undefined ? codeVerifier : oauth.nopkce, {...options, ...(dpop && {DPoP: dpop}), signal})
+        const tokenResponse = await oauth.authorizationCodeGrantRequest(authorizationServer, client, clientAuth, authorizationCodeParams, redirectUri, authorizationServer.code_challenge_methods_supported !== undefined ? codeVerifier : oauth.nopkce, { ...options, ...(dpop && { DPoP: dpop }), signal })
 
-        return await oauth.processAuthorizationCodeResponse(authorizationServer, client, tokenResponse, {expectedNonce: nonceVerificationOverride(authorizationServer.issuer, nonce)})
+        return await oauth.processAuthorizationCodeResponse(authorizationServer, client, tokenResponse, { expectedNonce: nonceVerificationOverride(authorizationServer.issuer, nonce) })
     })
 }
 
 /**
  * @internal
  */
-export async function refreshGrant({authorizationServer, client, refreshToken, dpop, options}: RefreshGrantParameters): Promise<oauth.TokenEndpointResponse> {
-    const requestOptions = {...options, ...(dpop && {DPoP: dpop})}
+export async function refreshGrant({ authorizationServer, client, refreshToken, dpop, options }: RefreshGrantParameters): Promise<oauth.TokenEndpointResponse> {
+    const requestOptions = { ...options, ...(dpop && { DPoP: dpop }) }
 
     return await withDPoPNonceRetry(async () => {
         const tokenResponse = await oauth.refreshTokenGrantRequest(authorizationServer, client, getClientAuth(authorizationServer.issuer, client), refreshToken, requestOptions)

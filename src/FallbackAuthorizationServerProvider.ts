@@ -1,5 +1,5 @@
 import * as oauth from "oauth4webapi"
-import type {AuthorizationServerProvider} from "./AuthorizationServerProvider.js"
+import type { AuthorizationServerProvider } from "./AuthorizationServerProvider.js"
 
 /**
  * Uses a fallback provider when the primary provider fails because the metadata resource was not found (HTTP 404).

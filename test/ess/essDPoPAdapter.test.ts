@@ -1,13 +1,13 @@
 import assert from "node:assert/strict"
-import {createHash} from "node:crypto"
-import {describe, it} from "node:test"
+import { createHash } from "node:crypto"
+import { describe, it } from "node:test"
 import * as oauth from "oauth4webapi"
-import {essDPoPAdapter} from "../../src/ess/essDPoPAdapter.js"
+import { essDPoPAdapter } from "../../src/ess/essDPoPAdapter.js"
 
 const tokenEndpoint = "https://authorization.example/token"
-const authorizationServer: oauth.AuthorizationServer = {issuer: "https://authorization.example", token_endpoint: tokenEndpoint}
-const client: oauth.Client = {client_id: "unused"}
-const subjectToken = {token: "subject-1", type: "urn:ietf:params:oauth:token-type:id_token"}
+const authorizationServer: oauth.AuthorizationServer = { issuer: "https://authorization.example", token_endpoint: tokenEndpoint }
+const client: oauth.Client = { client_id: "unused" }
+const subjectToken = { token: "subject-1", type: "urn:ietf:params:oauth:token-type:id_token" }
 
 const decode = (jwt: string) => JSON.parse(Buffer.from(jwt.split(".")[1]!, "base64url").toString())
 
@@ -40,7 +40,7 @@ describe("essDPoPAdapter", () => {
     it("keeps the nonce handling of oauth4webapi", async () => {
         const handle = essDPoPAdapter(oauth.DPoP(client, await oauth.generateKeyPair("ES256")), subjectToken)
 
-        await sendTokenRequest(handle, () => Response.json({}, {headers: {"DPoP-Nonce": "nonce-1"}}))
+        await sendTokenRequest(handle, () => Response.json({}, { headers: { "DPoP-Nonce": "nonce-1" } }))
         const [proof] = await sendTokenRequest(handle)
 
         const payload = decode(proof!)

@@ -1,7 +1,7 @@
 import * as oauth from "oauth4webapi"
-import type {Cache} from "../Cache.js"
-import {MemoryCache} from "../MemoryCache.js"
-import {ReactiveAuthenticationError} from "../ReactiveAuthenticationError.js"
+import type { Cache } from "../Cache.js"
+import { MemoryCache } from "../MemoryCache.js"
+import { ReactiveAuthenticationError } from "../ReactiveAuthenticationError.js"
 
 const cidContext = "https://www.w3.org/ns/cid/v1"
 const lwsContext = "https://www.w3.org/ns/lws/v1"
@@ -34,7 +34,7 @@ export async function fetchStorageRoot(storageUri: string, signal: AbortSignal, 
         response = await fetchImplementation(storageUri, {
             // The custom fetch type requires a body property.
             body: null,
-            headers: {accept: "application/cid"},
+            headers: { accept: "application/cid" },
             method: "GET",
             // The custom fetch type requires manual. The id of a storage description is its canonical URI, so a redirect is an error.
             redirect: "manual",

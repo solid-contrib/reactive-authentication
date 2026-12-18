@@ -6,7 +6,7 @@ export class ClientIdClientProvider implements ClientProvider {
     }
 
     async getClient(_: oauth.AuthorizationServer, __: string, signal: AbortSignal): Promise<oauth.Client> {
-        const response = await fetch(this.clientIdDocUri, {signal})
+        const response = await fetch(this.clientIdDocUri, { signal })
         return await response.json()
     }
 }

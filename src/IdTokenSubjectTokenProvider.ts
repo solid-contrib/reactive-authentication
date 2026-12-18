@@ -1,14 +1,14 @@
 import * as oauth from "oauth4webapi"
-import type {AuthorizationServerProvider} from "./AuthorizationServerProvider.js"
-import type {Cache} from "./Cache.js"
-import type {ClientProvider} from "./ClientProvider.js"
-import type {CodeProvider} from "./CodeProvider.js"
-import type {IssuerProvider} from "./IssuerProvider.js"
-import {MemoryCache} from "./MemoryCache.js"
-import {ReactiveAuthenticationError} from "./ReactiveAuthenticationError.js"
-import {refreshGrant, runAuthorizationCodeGrant} from "./authorizationCodeGrant.js"
-import {selectDPoPSigningAlgorithm} from "./selectDPoPSigningAlgorithm.js"
-import type {SubjectToken, SubjectTokenProvider} from "./SubjectTokenProvider.js"
+import type { AuthorizationServerProvider } from "./AuthorizationServerProvider.js"
+import type { Cache } from "./Cache.js"
+import type { ClientProvider } from "./ClientProvider.js"
+import type { CodeProvider } from "./CodeProvider.js"
+import type { IssuerProvider } from "./IssuerProvider.js"
+import { MemoryCache } from "./MemoryCache.js"
+import { ReactiveAuthenticationError } from "./ReactiveAuthenticationError.js"
+import { refreshGrant, runAuthorizationCodeGrant } from "./authorizationCodeGrant.js"
+import { selectDPoPSigningAlgorithm } from "./selectDPoPSigningAlgorithm.js"
+import type { SubjectToken, SubjectTokenProvider } from "./SubjectTokenProvider.js"
 
 /**
  * The token type URI of an ID token, as defined in {@link https://www.rfc-editor.org/rfc/rfc8693#section-3 RFC 8693 § 3 Token Type Identifiers}.
@@ -70,10 +70,10 @@ export class IdTokenSubjectTokenProvider implements SubjectTokenProvider {
         const issuer = await this.#issuerProvider.getIssuer(request)
 
         // One queue per issuer, so that a refresh token is never used twice.
-        const {idToken, dpopKey} = await navigator.locks.request(lockName(issuer), async _ =>
+        const { idToken, dpopKey } = await navigator.locks.request(lockName(issuer), async _ =>
             await this.getCachedEntry(issuer, signal))
 
-        return {token: idToken, type: idTokenType, ...(dpopKey === undefined ? {} : {dpopKey})}
+        return { token: idToken, type: idTokenType, ...(dpopKey === undefined ? {} : { dpopKey }) }
     }
 
     async invalidate(request: Request, subjectToken: SubjectToken): Promise<void> {
@@ -117,13 +117,13 @@ export class IdTokenSubjectTokenProvider implements SubjectTokenProvider {
         // No key when the OpenID Provider does not advertise DPoP, so that DPoP is not offered to one that cannot handle it.
         const dpopKey = authorizationServer.dpop_signing_alg_values_supported === undefined
             ? undefined
-            : await oauth.generateKeyPair(selectDPoPSigningAlgorithm(authorizationServer), {extractable: false})
+            : await oauth.generateKeyPair(selectDPoPSigningAlgorithm(authorizationServer), { extractable: false })
 
         const tokenResult = await runAuthorizationCodeGrant({
             authorizationServer,
             client,
             codeProvider: this.#codeProvider,
-            ...(dpopKey && {dpop: oauth.DPoP({}, dpopKey)}),
+            ...(dpopKey && { dpop: oauth.DPoP({}, dpopKey) }),
             scopes: ["openid", "webid"], // TODO: The webid scope is specific to Solid-OIDC. Make it configurable.
             options: this.#options,
             signal,
@@ -148,8 +148,8 @@ export class IdTokenSubjectTokenProvider implements SubjectTokenProvider {
                 authorizationServer: cached.authorizationServer,
                 client: cached.client,
                 refreshToken: cached.refreshToken,
-                ...(cached.dpopKey && {dpop: oauth.DPoP({}, cached.dpopKey)}),
-                options: {...this.#options, signal},
+                ...(cached.dpopKey && { dpop: oauth.DPoP({}, cached.dpopKey) }),
+                options: { ...this.#options, signal },
             })
         } catch (e) {
             await this.#cache.removeItem(issuer.href)

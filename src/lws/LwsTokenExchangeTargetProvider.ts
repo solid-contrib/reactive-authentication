@@ -1,10 +1,10 @@
 import * as oauth from "oauth4webapi"
-import {parseChallenges} from "../parseChallenges.js"
-import {ReactiveAuthenticationError} from "../ReactiveAuthenticationError.js"
-import type {TokenExchangeTarget, TokenExchangeTargetProvider} from "../TokenExchangeTargetProvider.js"
-import {findLegacyLwsChallenge, isWithinRealm} from "./legacyLwsChallenge.js"
-import {discoverProtectedResource} from "./protectedResourceDiscovery.js"
-import type {StorageRootProvider} from "./storageDescription.js"
+import { parseChallenges } from "../parseChallenges.js"
+import { ReactiveAuthenticationError } from "../ReactiveAuthenticationError.js"
+import type { TokenExchangeTarget, TokenExchangeTargetProvider } from "../TokenExchangeTargetProvider.js"
+import { findLegacyLwsChallenge, isWithinRealm } from "./legacyLwsChallenge.js"
+import { discoverProtectedResource } from "./protectedResourceDiscovery.js"
+import type { StorageRootProvider } from "./storageDescription.js"
 
 /**
  * Finds the authorization server and the storage of a request from its 401 response, as defined in {@link https://w3c.github.io/lws-protocol/lws10-oauth/#authorization-server-discovery LWS10-OAUTH Authorization Server Discovery}.
@@ -27,7 +27,7 @@ export class LwsTokenExchangeTargetProvider implements TokenExchangeTargetProvid
     matches(request: Request, response: Response): boolean {
         const challenges = parseChallenges(response.headers.get("WWW-Authenticate"))
 
-        const hasResourceMetadata = challenges.some(({scheme, parameters}) =>
+        const hasResourceMetadata = challenges.some(({ scheme, parameters }) =>
             (scheme === "bearer" || scheme === "dpop") && parameters.resource_metadata !== undefined)
         if (hasResourceMetadata) {
             return true
@@ -49,6 +49,6 @@ export class LwsTokenExchangeTargetProvider implements TokenExchangeTargetProvid
             throw new ReactiveAuthenticationError(`The response for ${request.url} does not identify an authorization server and a storage`)
         }
 
-        return {issuer: legacy.asUri, resource: legacy.realm}
+        return { issuer: legacy.asUri, resource: legacy.realm }
     }
 }
