@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 import * as oauth from "oauth4webapi"
-import type { CodeProvider } from "../src/CodeProvider.js"
+import { type CodeProvider } from "../src/CodeProvider.js"
 import { refreshGrant, runAuthorizationCodeGrant } from "../src/authorizationCodeGrant.js"
 import { ReactiveAuthenticationError } from "../src/ReactiveAuthenticationError.js"
 

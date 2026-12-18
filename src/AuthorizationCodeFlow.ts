@@ -1,5 +1,5 @@
 import { CodeRequestCancelledError } from "./CodeRequestCancelledError.js"
-import type { CodeProvider } from "./CodeProvider.js"
+import { type CodeProvider } from "./CodeProvider.js"
 
 const authorizationWindowName = "oidcAuthentication"
 const onlyOnce = { once: true }

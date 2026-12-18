@@ -1,6 +1,6 @@
-import type { Cache } from "./Cache.js"
+import { type Cache } from "./Cache.js"
 import { MemoryCache } from "./MemoryCache.js"
-import type { AuthorizationServerProvider } from "./AuthorizationServerProvider.js"
+import { type AuthorizationServerProvider } from "./AuthorizationServerProvider.js"
 import type * as oauth from "oauth4webapi"
 
 export class CachingAuthorizationServerProvider implements AuthorizationServerProvider {

@@ -1,4 +1,4 @@
-import type { ClientProvider } from "./ClientProvider.js"
+import { type ClientProvider } from "./ClientProvider.js"
 import * as oauth from "oauth4webapi"
 import { supportsOfflineAccess } from "./supportsOfflineAccess.js"
 

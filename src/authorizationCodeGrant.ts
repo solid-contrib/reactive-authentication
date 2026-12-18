@@ -1,5 +1,5 @@
 import * as oauth from "oauth4webapi"
-import type { CodeProvider } from "./CodeProvider.js"
+import { type CodeProvider } from "./CodeProvider.js"
 import { supportsOfflineAccess } from "./supportsOfflineAccess.js"
 import { withDPoPNonceRetry } from "./dpopNonce.js"
 import { redirectUriOf, responseTypeOf, clientSecretOf } from "./clientValues.js"

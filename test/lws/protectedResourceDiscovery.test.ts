@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 import * as oauth from "oauth4webapi"
 import { discoverProtectedResource } from "../../src/lws/protectedResourceDiscovery.js"
-import type { StorageRootProvider } from "../../src/lws/storageDescription.js"
+import { type StorageRootProvider } from "../../src/lws/storageDescription.js"
 import { ReactiveAuthenticationError } from "../../src/ReactiveAuthenticationError.js"
 
 type Call = { url: string, init: RequestInit | undefined }

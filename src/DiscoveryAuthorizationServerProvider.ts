@@ -1,5 +1,5 @@
 import * as oauth from "oauth4webapi"
-import type { AuthorizationServerProvider } from "./AuthorizationServerProvider.js"
+import { type AuthorizationServerProvider } from "./AuthorizationServerProvider.js"
 
 export class DiscoveryAuthorizationServerProvider implements AuthorizationServerProvider {
     readonly #options: oauth.HttpRequestOptions<string, any> | undefined

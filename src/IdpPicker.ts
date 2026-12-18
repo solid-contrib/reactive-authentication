@@ -1,11 +1,11 @@
 import { SimpleDataset } from "./SimpleDataset.js"
 import { NamedNodeAs, OptionalFrom, TermWrapper } from "@rdfjs/wrapper"
 import { DataFactory, Parser } from "n3"
-import type { Quad } from "@rdfjs/types"
+import { type Quad } from "@rdfjs/types"
 import { ReactiveAuthenticationError } from "./ReactiveAuthenticationError.js"
 import { IssuerRequestCancelledError } from "./IssuerRequestCancelledError.js"
 import { IssuerProvider } from "./IssuerProvider.js"
-import type { WebIdPicker } from "./WebIdPicker.js"
+import { type WebIdPicker } from "./WebIdPicker.js"
 
 const onlyOnce = { once: true }
 const html = `

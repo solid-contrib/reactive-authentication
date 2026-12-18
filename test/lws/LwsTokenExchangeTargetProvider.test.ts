@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 import * as oauth from "oauth4webapi"
 import { LwsTokenExchangeTargetProvider } from "../../src/lws/LwsTokenExchangeTargetProvider.js"
-import type { StorageRootProvider } from "../../src/lws/storageDescription.js"
+import { type StorageRootProvider } from "../../src/lws/storageDescription.js"
 import { ReactiveAuthenticationError } from "../../src/ReactiveAuthenticationError.js"
 
 const requested = "https://storage.example/storage_1/photos/img.jpg"

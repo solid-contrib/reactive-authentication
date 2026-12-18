@@ -1,10 +1,10 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 import * as oauth from "oauth4webapi"
-import type { AuthorizationServerProvider } from "../src/AuthorizationServerProvider.js"
-import type { ClientProvider } from "../src/ClientProvider.js"
-import type { CodeProvider } from "../src/CodeProvider.js"
-import type { IssuerProvider } from "../src/IssuerProvider.js"
+import { type AuthorizationServerProvider } from "../src/AuthorizationServerProvider.js"
+import { type ClientProvider } from "../src/ClientProvider.js"
+import { type CodeProvider } from "../src/CodeProvider.js"
+import { type IssuerProvider } from "../src/IssuerProvider.js"
 import { IdTokenSubjectTokenProvider, idTokenType } from "../src/IdTokenSubjectTokenProvider.js"
 
 const client: oauth.Client = {

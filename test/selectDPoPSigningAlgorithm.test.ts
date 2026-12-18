@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
-import type { AuthorizationServer } from "oauth4webapi"
+import { type AuthorizationServer } from "oauth4webapi"
 import { ReactiveAuthenticationError } from "../src/ReactiveAuthenticationError.js"
 import { selectDPoPSigningAlgorithm } from "../src/selectDPoPSigningAlgorithm.js"
 

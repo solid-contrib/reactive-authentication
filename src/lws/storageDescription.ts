@@ -1,5 +1,5 @@
 import * as oauth from "oauth4webapi"
-import type { Cache } from "../Cache.js"
+import { type Cache } from "../Cache.js"
 import { MemoryCache } from "../MemoryCache.js"
 import { ReactiveAuthenticationError } from "../ReactiveAuthenticationError.js"
 

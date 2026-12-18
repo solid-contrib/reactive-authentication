@@ -2,7 +2,7 @@ import * as oauth from "oauth4webapi"
 import { findLinkTarget } from "../linkHeader.js"
 import { parseChallenges } from "../parseChallenges.js"
 import { ReactiveAuthenticationError } from "../ReactiveAuthenticationError.js"
-import type { StorageRootProvider } from "./storageDescription.js"
+import { type StorageRootProvider } from "./storageDescription.js"
 
 const storageRel = "https://www.w3.org/ns/lws#storage"
 

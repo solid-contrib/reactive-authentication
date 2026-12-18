@@ -1,6 +1,6 @@
 import type * as oauth from "oauth4webapi"
-import type { SubjectToken } from "../SubjectTokenProvider.js"
-import type { TokenExchangeDPoPAdapter } from "../TokenExchangeTokenProvider.js"
+import { type SubjectToken } from "../SubjectTokenProvider.js"
+import { type TokenExchangeDPoPAdapter } from "../TokenExchangeTokenProvider.js"
 
 type ProofHandle = oauth.DPoPHandle & {
     addProof(url: URL, headers: Headers, htm: string, accessToken?: string): Promise<void>

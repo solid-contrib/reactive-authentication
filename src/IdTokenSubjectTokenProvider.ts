@@ -1,14 +1,14 @@
 import * as oauth from "oauth4webapi"
-import type { AuthorizationServerProvider } from "./AuthorizationServerProvider.js"
-import type { Cache } from "./Cache.js"
-import type { ClientProvider } from "./ClientProvider.js"
-import type { CodeProvider } from "./CodeProvider.js"
-import type { IssuerProvider } from "./IssuerProvider.js"
+import { type AuthorizationServerProvider } from "./AuthorizationServerProvider.js"
+import { type Cache } from "./Cache.js"
+import { type ClientProvider } from "./ClientProvider.js"
+import { type CodeProvider } from "./CodeProvider.js"
+import { type IssuerProvider } from "./IssuerProvider.js"
 import { MemoryCache } from "./MemoryCache.js"
 import { ReactiveAuthenticationError } from "./ReactiveAuthenticationError.js"
 import { refreshGrant, runAuthorizationCodeGrant } from "./authorizationCodeGrant.js"
 import { selectDPoPSigningAlgorithm } from "./selectDPoPSigningAlgorithm.js"
-import type { SubjectToken, SubjectTokenProvider } from "./SubjectTokenProvider.js"
+import { type SubjectToken, type SubjectTokenProvider } from "./SubjectTokenProvider.js"
 
 /**
  * The token type URI of an ID token, as defined in {@link https://www.rfc-editor.org/rfc/rfc8693#section-3 RFC 8693 § 3 Token Type Identifiers}.

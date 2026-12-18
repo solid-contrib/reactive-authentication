@@ -1,4 +1,4 @@
-import type { CacheKeyProvider } from "./CacheKeyProvider.js"
+import { type CacheKeyProvider } from "./CacheKeyProvider.js"
 import { UnrecognizedRequestUri } from "./UnrecognizedRequestUri.js"
 
 export class PatternCacheKeyProvider implements CacheKeyProvider {

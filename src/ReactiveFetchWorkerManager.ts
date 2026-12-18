@@ -1,4 +1,4 @@
-import type { CodeProvider } from "./CodeProvider.js"
+import { type CodeProvider } from "./CodeProvider.js"
 
 export class ReactiveFetchWorkerManager {
     readonly #codeProvider: CodeProvider

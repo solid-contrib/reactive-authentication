@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, it } from "node:test"
 import { BearerTokenProvider } from "../src/BearerTokenProvider.js"
 import { parseChallenges } from "../src/parseChallenges.js"
 import { ReactiveFetchManager } from "../src/ReactiveFetchManager.js"
-import type { TokenProvider } from "../src/TokenProvider.js"
+import { type TokenProvider } from "../src/TokenProvider.js"
 
 describe("ReactiveFetchManager", () => {
     const originalFetch = globalThis.fetch
