@@ -18,7 +18,7 @@ function challengeFrom(url: string): Response {
 
 const providers: Record<string, (audience: Iterable<URLPattern>) => TokenProvider> = {
     DPoPTokenProvider: audience => new DPoPTokenProvider(undefined!, undefined!, undefined!, undefined!, undefined!, audience),
-    BearerTokenProvider: audience => new BearerTokenProvider(undefined!, undefined!, undefined!, undefined!, undefined!, audience),
+    BearerTokenProvider: audience => new BearerTokenProvider({ callbackUri: undefined!, codeProvider: undefined!, issuerProvider: undefined!, authorizationServerProvider: undefined!, clientProvider: undefined!, audience }),
     ClientCredentialsTokenProvider: audience => new ClientCredentialsTokenProvider("id", "secret", undefined!, undefined!, audience),
 }
 
