@@ -28,10 +28,10 @@ async function onFetch(e: FetchEvent): Promise<void> {
 }
 
 function upgrade(request: Request, client: Client): Promise<Response> {
-    const dPoPTokenProvider = new DPoPTokenProvider(undefined!, undefined!, undefined!, undefined!, undefined!, undefined!) // TODO: Callback, getIssuer, getClient, audience
+    const dpopTokenProvider = new DPoPTokenProvider(undefined!, undefined!, undefined!, undefined!, undefined!, undefined!) // TODO: Callback, getIssuer, getClient, audience
     const bearerProvider = new BearerTokenProvider(undefined!, undefined!, undefined!, undefined!, undefined!, undefined!)
 
-    return new ReactiveAuthenticationClient(self.fetch, [bearerProvider, dPoPTokenProvider]).fetch(request)
+    return new ReactiveAuthenticationClient(self.fetch, [bearerProvider, dpopTokenProvider]).fetch(request)
 }
 
 function postEventAndWait(client: Client, e: URL): Promise<string> {
