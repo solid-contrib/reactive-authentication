@@ -9,16 +9,17 @@ export class PatternCacheKeyProvider implements CacheKeyProvider {
     readonly #patterns: readonly URLPattern[]
 
     constructor(options: PatternCacheKeyProviderOptions) {
-        const patterns = Array.from(options.patterns)
+        const { patterns } = options
+        const copy = Array.from(patterns)
 
-        for (const pattern of patterns) {
+        for (const pattern of copy) {
             if (pattern.pathname !== "*" && !pattern.pathname.endsWith("/*")) {
                 // TODO: Throw a specific error type, like elsewhere in the codebase
                 throw new TypeError(`Pattern pathname must end in "/*": ${pattern.pathname}`)
             }
         }
 
-        this.#patterns = patterns
+        this.#patterns = copy
     }
 
     async getKey(request: Request): Promise<string> {

@@ -138,7 +138,7 @@ describe("IdTokenSubjectTokenProvider", () => {
 
     it("uses the cache given in the options", async () => {
         const s = setup()
-        const cache = new MemoryCache<IdTokenSubjectTokenCacheEntry>()
+        const cache = new MemoryCache<IdTokenSubjectTokenCacheEntry>
         const provider = s.create(cache)
 
         const first = await provider.getSubjectToken(request, signal)
