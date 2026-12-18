@@ -16,16 +16,16 @@ let requestUri: string
 // The address of a page that users return to after Authoentication Code flow
 let callbackUri: string
 
-// A function that initiates Authorization Code flow and returns an Authorization Code
-let getCode: (authorizationUri: URL, signal: AbortSignal) => Promise<string>
+// An object whose `getCode` method initiates Authorization Code flow and returns an Authorization Code
+let codeProvider: CodeProvider
 
-// A function that provides an Authorization Server URI based on the original request
-let getIssuer: (request: Request) => Promise<URL>
+// An object whose `getIssuer` method provides an Authorization Server URI based on the original request
+let issuerProvider: IssuerProvider
 ```
 
 ### Wiring up UI
 
-`getCode` and `getIssuer` above can implemented arbitrarily.
+`codeProvider` and `issuerProvider` above can be implemented arbitrarily.
 
 But they can also be hooked up to UI elements provided by this library.
 
@@ -35,23 +35,29 @@ If the DOM contains
 <idp-picker></idp-picker>
 ```
 
-then the elements provide the required lambdas:
+then the elements are the required providers:
 
 ```js
-const codeUi = document.querySelector("authorization-code-flow")
-const issuerUi = document.querySelector("idp-picker")
-
-getCode = codeUi.getCode.bind(codeUi)
-getIssuer = issuerUi.getIssuer.bind(issuerUi)
+codeProvider = document.querySelector("authorization-code-flow")
+issuerProvider = document.querySelector("idp-picker")
 ```
 
 ### Setup
 
 ```js
-import { DPoPTokenProvider, ReactiveFetchManager } from "@solid/reactive-authentication"
+import {
+    CachingAuthorizationServerProvider,
+    CachingClientProvider,
+    DiscoveryAuthorizationServerProvider,
+    DPoPTokenProvider,
+    DynamicRegistrationClientProvider,
+    ReactiveFetchManager,
+} from "@solid/reactive-authentication"
 
-const provider = new DPoPTokenProvider({ callbackUri, codeProvider: getCode, issuerProvider: getIssuer, authorizationServerProvider: getAuthorizationServer, clientProvider: getClient, audience })
-const manager = new ReactiveFetchManager([provider])
+const authorizationServerProvider = new CachingAuthorizationServerProvider({ original: new DiscoveryAuthorizationServerProvider })
+const clientProvider = new CachingClientProvider({ original: new DynamicRegistrationClientProvider })
+const dpopTokenProvider = new DPoPTokenProvider({ callbackUri, codeProvider, issuerProvider, authorizationServerProvider, clientProvider, audience })
+const manager = new ReactiveFetchManager([dpopTokenProvider])
 ```
 
 ### Use an authenticated `fetch`
@@ -101,9 +107,19 @@ A pattern that matches a shared host, or a wildcard such as `"https://*.pods.exa
 
 ### Caches
 
-`CachingIssuerProvider`, `CachingAuthorizationServerProvider`, `CachingClientProvider` and `DPoPTokenProvider` keep what they learn in a `Cache`.
-`CachingIssuerProvider`, `CachingAuthorizationServerProvider`, `CachingClientProvider` and `DPoPTokenProvider` take a cache as their `cache` option. Without one, each instance uses its own `MemoryCache`, as before.
-`CachingIssuerProvider` stores entries under the key its `CacheKeyProvider` gives. The other three store entries under the issuer URL.
+`CachingIssuerProvider`, `CachingAuthorizationServerProvider`, `CachingClientProvider`, `CachingStorageRootProvider`, `IdTokenSubjectTokenProvider`, `TokenExchangeTokenProvider` and `DPoPTokenProvider` keep what they learn in a `Cache`. Each takes a cache as its `cache` option. Without one, each instance uses its own `MemoryCache`.
+
+Each class stores entries under this key:
+
+| Class                                | Key                                                  |
+|--------------------------------------|------------------------------------------------------|
+| `CachingIssuerProvider`              | the key that its `CacheKeyProvider` gives            |
+| `CachingAuthorizationServerProvider` | the issuer URL                                       |
+| `CachingClientProvider`              | the issuer of the authorization server               |
+| `CachingStorageRootProvider`         | the storage URI                                      |
+| `IdTokenSubjectTokenProvider`        | the issuer URL                                       |
+| `DPoPTokenProvider`                  | the issuer URL                                       |
+| `TokenExchangeTokenProvider`         | the issuer and the resource, separated by a space    |
 
 ```ts
 interface Cache<T> {
