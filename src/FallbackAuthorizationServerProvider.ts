@@ -1,6 +1,11 @@
 import * as oauth from "oauth4webapi"
 import { type AuthorizationServerProvider } from "./AuthorizationServerProvider.js"
 
+export type FallbackAuthorizationServerProviderOptions = {
+    primary: AuthorizationServerProvider,
+    fallback: AuthorizationServerProvider,
+}
+
 /**
  * Uses a fallback provider when the primary provider fails because the metadata resource was not found (HTTP 404).
  *
@@ -12,7 +17,8 @@ export class FallbackAuthorizationServerProvider implements AuthorizationServerP
     readonly #primary: AuthorizationServerProvider
     readonly #fallback: AuthorizationServerProvider
 
-    constructor(primary: AuthorizationServerProvider, fallback: AuthorizationServerProvider) {
+    constructor(options: FallbackAuthorizationServerProviderOptions) {
+        const { primary, fallback } = options
         this.#primary = primary
         this.#fallback = fallback
     }

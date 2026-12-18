@@ -155,7 +155,7 @@ import {
     TokenExchangeTokenProvider,
 } from "@solid/reactive-authentication"
 
-const asProvider = new CachingAuthorizationServerProvider(new FallbackAuthorizationServerProvider(new LwsDiscoveryAuthorizationServerProvider(), new DiscoveryAuthorizationServerProvider(undefined, "oauth2")))
+const asProvider = new CachingAuthorizationServerProvider(new FallbackAuthorizationServerProvider({ primary: new LwsDiscoveryAuthorizationServerProvider(), fallback: new DiscoveryAuthorizationServerProvider(undefined, "oauth2") }))
 const idTokens = new IdTokenSubjectTokenProvider(callbackUri, codeProvider, issuerProvider, opProvider, clientProvider)
 const audience = [new URLPattern("https://storage.example/*"), new URLPattern("https://storage.example.org/*")]
 const lws = new TokenExchangeTokenProvider(new LwsTokenExchangeTargetProvider(new CachingStorageRootProvider(new LwsStorageRootProvider())), idTokens, asProvider, audience)
