@@ -1,5 +1,5 @@
 import { IssuerProvider } from "./IssuerProvider.js"
-import { UnrecognizedRequestUri } from "./UnrecognizedRequestUri.js"
+import { UnrecognizedRequestUriError } from "./UnrecognizedRequestUriError.js"
 
 export type PatternMapping = {
     pattern: RegExp,
@@ -15,6 +15,6 @@ export class PatternIssuerProvider implements IssuerProvider {
             if (item.pattern.test(request.url))
                 return new URL(item.result)
 
-        throw new UnrecognizedRequestUri(request)
+        throw new UnrecognizedRequestUriError(request)
     }
 }
