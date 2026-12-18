@@ -50,7 +50,7 @@ getIssuer = issuerUi.getIssuer.bind(issuerUi)
 ```js
 import { DPoPTokenProvider, ReactiveFetchManager } from "@solid/reactive-authentication"
 
-const provider = new DPoPTokenProvider(callbackUri, getCode, getIssuer, getAuthorizationServer, getClient, audience)
+const provider = new DPoPTokenProvider({ callbackUri, codeProvider: getCode, issuerProvider: getIssuer, authorizationServerProvider: getAuthorizationServer, clientProvider: getClient, audience })
 const manager = new ReactiveFetchManager([provider])
 ```
 
@@ -102,7 +102,7 @@ A pattern that matches a shared host, or a wildcard such as `"https://*.pods.exa
 ### Caches
 
 `CachingIssuerProvider`, `CachingAuthorizationServerProvider`, `CachingClientProvider` and `DPoPTokenProvider` keep what they learn in a `Cache`.
-`CachingIssuerProvider`, `CachingAuthorizationServerProvider` and `CachingClientProvider` take a cache as their `cache` option. `DPoPTokenProvider` takes a cache as its last constructor argument, after `options`, which can be `undefined`. Without one, each instance uses its own `MemoryCache`, as before.
+`CachingIssuerProvider`, `CachingAuthorizationServerProvider`, `CachingClientProvider` and `DPoPTokenProvider` take a cache as their `cache` option. Without one, each instance uses its own `MemoryCache`, as before.
 `CachingIssuerProvider` stores entries under the key its `CacheKeyProvider` gives. The other three store entries under the issuer URL.
 
 ```ts
