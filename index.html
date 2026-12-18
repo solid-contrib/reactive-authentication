@@ -55,7 +55,7 @@
             })
             const issuerProvider = new CachingIssuerProvider({ original: issuerUi, cacheKeyProvider })
             const asProvider = new DiscoveryAuthorizationServerProvider
-            const cachingASProvider = new CachingAuthorizationServerProvider(asProvider)
+            const cachingASProvider = new CachingAuthorizationServerProvider({ original: asProvider })
             const callbackUri = new URL("/callback.html", location.href).toString()
             const clientProvider = new DynamicRegistrationClientProvider
             // const clientProvider = new ClientIdClientProvider(new URL("./id.jsonld", location.href))
@@ -82,7 +82,7 @@
                     return await issuerProvider.getIssuer(request)
                 },
             }
-            const lwsASProvider = new CachingAuthorizationServerProvider(new FallbackAuthorizationServerProvider({ primary: new LwsDiscoveryAuthorizationServerProvider, fallback: new DiscoveryAuthorizationServerProvider({ algorithm: "oauth2" }) }))
+            const lwsASProvider = new CachingAuthorizationServerProvider({ original: new FallbackAuthorizationServerProvider({ primary: new LwsDiscoveryAuthorizationServerProvider, fallback: new DiscoveryAuthorizationServerProvider({ algorithm: "oauth2" }) }) })
             const idTokenProvider = new IdTokenSubjectTokenProvider(callbackUri, ui, lwsIssuerProvider, cachingASProvider, cachingClientProvider)
             const lwsTokenProvider = new TokenExchangeTokenProvider(new LwsTokenExchangeTargetProvider({ storageRootProvider: new CachingStorageRootProvider({ original: new LwsStorageRootProvider }) }), idTokenProvider, lwsASProvider, [new URLPattern("https://storage.odi.ess.solid-experiments.org/*")], undefined, undefined, essDPoPAdapter)
 

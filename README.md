@@ -102,7 +102,7 @@ A pattern that matches a shared host, or a wildcard such as `"https://*.pods.exa
 ### Caches
 
 `CachingIssuerProvider`, `CachingAuthorizationServerProvider`, `CachingClientProvider` and `DPoPTokenProvider` keep what they learn in a `Cache`.
-`CachingIssuerProvider` takes a cache as its `cache` option. The other three take a cache as their last constructor argument (for `DPoPTokenProvider` it comes after `options`, which can be `undefined`). Without one, each instance uses its own `MemoryCache`, as before.
+`CachingIssuerProvider` and `CachingAuthorizationServerProvider` take a cache as their `cache` option. The other two take a cache as their last constructor argument (for `DPoPTokenProvider` it comes after `options`, which can be `undefined`). Without one, each instance uses its own `MemoryCache`, as before.
 `CachingIssuerProvider` stores entries under the key its `CacheKeyProvider` gives. The other three store entries under the issuer URL.
 
 ```ts
@@ -155,7 +155,7 @@ import {
     TokenExchangeTokenProvider,
 } from "@solid/reactive-authentication"
 
-const asProvider = new CachingAuthorizationServerProvider(new FallbackAuthorizationServerProvider({ primary: new LwsDiscoveryAuthorizationServerProvider(), fallback: new DiscoveryAuthorizationServerProvider({ algorithm: "oauth2" }) }))
+const asProvider = new CachingAuthorizationServerProvider({ original: new FallbackAuthorizationServerProvider({ primary: new LwsDiscoveryAuthorizationServerProvider(), fallback: new DiscoveryAuthorizationServerProvider({ algorithm: "oauth2" }) }) })
 const idTokens = new IdTokenSubjectTokenProvider(callbackUri, codeProvider, issuerProvider, opProvider, clientProvider)
 const audience = [new URLPattern("https://storage.example/*"), new URLPattern("https://storage.example.org/*")]
 const lws = new TokenExchangeTokenProvider(new LwsTokenExchangeTargetProvider({ storageRootProvider: new CachingStorageRootProvider({ original: new LwsStorageRootProvider() }) }), idTokens, asProvider, audience)
