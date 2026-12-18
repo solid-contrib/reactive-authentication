@@ -83,7 +83,7 @@
                 },
             }
             const lwsASProvider = new CachingAuthorizationServerProvider({ original: new FallbackAuthorizationServerProvider({ primary: new LwsDiscoveryAuthorizationServerProvider, fallback: new DiscoveryAuthorizationServerProvider({ algorithm: "oauth2" }) }) })
-            const idTokenProvider = new IdTokenSubjectTokenProvider(callbackUri, ui, lwsIssuerProvider, cachingASProvider, cachingClientProvider)
+            const idTokenProvider = new IdTokenSubjectTokenProvider({ callbackUri, codeProvider: ui, issuerProvider: lwsIssuerProvider, authorizationServerProvider: cachingASProvider, clientProvider: cachingClientProvider })
             const lwsTokenProvider = new TokenExchangeTokenProvider(new LwsTokenExchangeTargetProvider({ storageRootProvider: new CachingStorageRootProvider({ original: new LwsStorageRootProvider }) }), idTokenProvider, lwsASProvider, [new URLPattern("https://storage.odi.ess.solid-experiments.org/*")], undefined, undefined, essDPoPAdapter)
 
             const fetch = new ReactiveFetchManager([lwsTokenProvider, dPoPTokenProvider]).fetch

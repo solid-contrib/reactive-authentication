@@ -156,7 +156,7 @@ import {
 } from "@solid/reactive-authentication"
 
 const asProvider = new CachingAuthorizationServerProvider({ original: new FallbackAuthorizationServerProvider({ primary: new LwsDiscoveryAuthorizationServerProvider(), fallback: new DiscoveryAuthorizationServerProvider({ algorithm: "oauth2" }) }) })
-const idTokens = new IdTokenSubjectTokenProvider(callbackUri, codeProvider, issuerProvider, opProvider, clientProvider)
+const idTokens = new IdTokenSubjectTokenProvider({ callbackUri, codeProvider, issuerProvider, authorizationServerProvider: opProvider, clientProvider })
 const audience = [new URLPattern("https://storage.example/*"), new URLPattern("https://storage.example.org/*")]
 const lws = new TokenExchangeTokenProvider(new LwsTokenExchangeTargetProvider({ storageRootProvider: new CachingStorageRootProvider({ original: new LwsStorageRootProvider() }) }), idTokens, asProvider, audience)
 const manager = new ReactiveFetchManager([lws, dpopTokenProvider])
