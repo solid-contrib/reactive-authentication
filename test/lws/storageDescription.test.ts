@@ -127,7 +127,7 @@ describe("fetchStorageRoot", () => {
 describe("CachingStorageRootProvider", () => {
     it("requests the storage description once", async () => {
         const calls: Call[] = []
-        const provider = new CachingStorageRootProvider(new LwsStorageRootProvider(options(json(description()), calls)))
+        const provider = new CachingStorageRootProvider(new LwsStorageRootProvider({ httpRequestOptions: options(json(description()), calls) }))
 
         const first = await provider.getStorageRoot(storage, signal)
         const second = await provider.getStorageRoot(storage, signal)
@@ -140,7 +140,7 @@ describe("CachingStorageRootProvider", () => {
     it("does not cache a failure", async () => {
         const calls: Call[] = []
         let status = 500
-        const provider = new CachingStorageRootProvider(new LwsStorageRootProvider(options(() => Response.json(description(), { status }), calls)))
+        const provider = new CachingStorageRootProvider(new LwsStorageRootProvider({ httpRequestOptions: options(() => Response.json(description(), { status }), calls) }))
 
         await assert.rejects(provider.getStorageRoot(storage, signal))
         status = 200

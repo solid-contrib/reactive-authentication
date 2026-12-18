@@ -90,18 +90,24 @@ function isStorageRootService(value: unknown): value is Record<string, unknown> 
     return type === "StorageRoot" || Array.isArray(type) && type.includes("StorageRoot")
 }
 
+export type LwsStorageRootProviderOptions = {
+    httpRequestOptions?: oauth.HttpRequestOptions<string, any> | undefined,
+}
+
 /**
  * Requests the storage description with `fetchStorageRoot`.
  */
 export class LwsStorageRootProvider implements StorageRootProvider {
-    readonly #options: oauth.HttpRequestOptions<string, any> | undefined
+    readonly #httpRequestOptions: oauth.HttpRequestOptions<string, any> | undefined
 
-    constructor(options?: oauth.HttpRequestOptions<string, any>) {
-        this.#options = options
+    constructor(options: LwsStorageRootProviderOptions = {}) {
+        const { httpRequestOptions } = options
+
+        this.#httpRequestOptions = httpRequestOptions
     }
 
     getStorageRoot(storageUri: string, signal: AbortSignal): Promise<string> {
-        return fetchStorageRoot(storageUri, signal, this.#options)
+        return fetchStorageRoot(storageUri, signal, this.#httpRequestOptions)
     }
 }
 
