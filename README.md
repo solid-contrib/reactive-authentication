@@ -102,7 +102,7 @@ A pattern that matches a shared host, or a wildcard such as `"https://*.pods.exa
 ### Caches
 
 `CachingIssuerProvider`, `CachingAuthorizationServerProvider`, `CachingClientProvider` and `DPoPTokenProvider` keep what they learn in a `Cache`.
-Each one takes a cache as its last constructor argument (for `DPoPTokenProvider` it comes after `options`, which can be `undefined`). Without one, each instance uses its own `MemoryCache`, as before.
+`CachingIssuerProvider` takes a cache as its `cache` option. The other three take a cache as their last constructor argument (for `DPoPTokenProvider` it comes after `options`, which can be `undefined`). Without one, each instance uses its own `MemoryCache`, as before.
 `CachingIssuerProvider` stores entries under the key its `CacheKeyProvider` gives. The other three store entries under the issuer URL.
 
 ```ts
