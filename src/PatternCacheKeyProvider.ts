@@ -1,10 +1,16 @@
 import { type CacheKeyProvider } from "./CacheKeyProvider.js"
 import { UnrecognizedRequestUriError } from "./UnrecognizedRequestUriError.js"
 
-export class PatternCacheKeyProvider implements CacheKeyProvider {
-    private readonly patterns: URLPattern[]
+export type PatternCacheKeyProviderOptions = {
+    patterns: Iterable<URLPattern>,
+}
 
-    constructor(...patterns: URLPattern[]) {
+export class PatternCacheKeyProvider implements CacheKeyProvider {
+    readonly #patterns: readonly URLPattern[]
+
+    constructor(options: PatternCacheKeyProviderOptions) {
+        const patterns = Array.from(options.patterns)
+
         for (const pattern of patterns) {
             if (pattern.pathname !== "*" && !pattern.pathname.endsWith("/*")) {
                 // TODO: Throw a specific error type, like elsewhere in the codebase
@@ -12,11 +18,11 @@ export class PatternCacheKeyProvider implements CacheKeyProvider {
             }
         }
 
-        this.patterns = patterns
+        this.#patterns = patterns
     }
 
     async getKey(request: Request): Promise<string> {
-        for (const pattern of this.patterns) {
+        for (const pattern of this.#patterns) {
             const result = pattern.exec(request.url)
 
             if (result === null) {
