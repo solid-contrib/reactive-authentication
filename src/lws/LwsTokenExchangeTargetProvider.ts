@@ -6,6 +6,17 @@ import { findLegacyLwsChallenge, isWithinRealm } from "./legacyLwsChallenge.js"
 import { discoverProtectedResource } from "./protectedResourceDiscovery.js"
 import { type StorageRootProvider } from "./storageDescription.js"
 
+export type LwsTokenExchangeTargetProviderOptions = {
+    /**
+     * Finds the storage root, for the validation of the discovered storage.
+     */
+    storageRootProvider: StorageRootProvider,
+    /**
+     * HTTP options for the discovery requests, for example to allow plain HTTP (see `allowInsecureRequests`).
+     */
+    httpRequestOptions?: oauth.HttpRequestOptions<string, any> | undefined,
+}
+
 /**
  * Finds the authorization server and the storage of a request from its 401 response, as defined in {@link https://w3c.github.io/lws-protocol/lws10-oauth/#authorization-server-discovery LWS10-OAUTH Authorization Server Discovery}.
  *
@@ -13,15 +24,13 @@ import { type StorageRootProvider } from "./storageDescription.js"
  */
 export class LwsTokenExchangeTargetProvider implements TokenExchangeTargetProvider {
     readonly #storageRootProvider: StorageRootProvider
-    readonly #options: oauth.HttpRequestOptions<string, any> | undefined
+    readonly #httpRequestOptions: oauth.HttpRequestOptions<string, any> | undefined
 
-    /**
-     * @param storageRootProvider Finds the storage root, for the validation of the discovered storage.
-     * @param options HTTP options for the discovery requests, for example to allow plain HTTP (see `allowInsecureRequests`).
-     */
-    constructor(storageRootProvider: StorageRootProvider, options?: oauth.HttpRequestOptions<string, any>) {
+    constructor(options: LwsTokenExchangeTargetProviderOptions) {
+        const { storageRootProvider, httpRequestOptions } = options
+
         this.#storageRootProvider = storageRootProvider
-        this.#options = options
+        this.#httpRequestOptions = httpRequestOptions
     }
 
     matches(request: Request, response: Response): boolean {
@@ -39,7 +48,7 @@ export class LwsTokenExchangeTargetProvider implements TokenExchangeTargetProvid
     }
 
     async getTarget(request: Request, response: Response, signal: AbortSignal): Promise<TokenExchangeTarget> {
-        const discovered = await discoverProtectedResource(response, this.#storageRootProvider, signal, this.#options)
+        const discovered = await discoverProtectedResource(response, this.#storageRootProvider, signal, this.#httpRequestOptions)
         if (discovered !== undefined) {
             return discovered
         }

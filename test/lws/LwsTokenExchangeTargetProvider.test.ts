@@ -36,7 +36,7 @@ function setup(metadataResource = requested) {
     }
     const storageRootProvider: StorageRootProvider = { getStorageRoot: async () => storage }
 
-    return { provider: new LwsTokenExchangeTargetProvider(storageRootProvider, options), fetched }
+    return { provider: new LwsTokenExchangeTargetProvider({ storageRootProvider, httpRequestOptions: options }), fetched }
 }
 
 const request = (url = requested) => new Request(url)
