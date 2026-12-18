@@ -158,7 +158,7 @@ import {
 const asProvider = new CachingAuthorizationServerProvider({ original: new FallbackAuthorizationServerProvider({ primary: new LwsDiscoveryAuthorizationServerProvider(), fallback: new DiscoveryAuthorizationServerProvider({ algorithm: "oauth2" }) }) })
 const idTokens = new IdTokenSubjectTokenProvider({ callbackUri, codeProvider, issuerProvider, authorizationServerProvider: opProvider, clientProvider })
 const audience = [new URLPattern("https://storage.example/*"), new URLPattern("https://storage.example.org/*")]
-const lws = new TokenExchangeTokenProvider(new LwsTokenExchangeTargetProvider({ storageRootProvider: new CachingStorageRootProvider({ original: new LwsStorageRootProvider() }) }), idTokens, asProvider, audience)
+const lws = new TokenExchangeTokenProvider({ targetProvider: new LwsTokenExchangeTargetProvider({ storageRootProvider: new CachingStorageRootProvider({ original: new LwsStorageRootProvider() }) }), subjectTokenProvider: idTokens, authorizationServerProvider: asProvider, audience })
 const manager = new ReactiveFetchManager([lws, dpopTokenProvider])
 ```
 
@@ -170,10 +170,10 @@ const manager = new ReactiveFetchManager([lws, dpopTokenProvider])
 
 The LWS code uses the runtime dependency `http-link-header`. In a browser without a bundler, add it to the import map, for example `"http-link-header": "https://esm.sh/http-link-header@1.1.4"`.
 
-When the ID token is bound to a DPoP key (a `cnf` claim), the token exchange request is signed with that key. Inrupt ESS also requires an `ath` claim with the hash of the subject token in that proof, which no specification defines. Pass `essDPoPAdapter` as the last argument for ESS:
+When the ID token is bound to a DPoP key (a `cnf` claim), the token exchange request is signed with that key. Inrupt ESS also requires an `ath` claim with the hash of the subject token in that proof, which no specification defines. Pass `essDPoPAdapter` as `dpopAdapter` for ESS:
 
 ```js
-const lws = new TokenExchangeTokenProvider(targetProvider, idTokens, asProvider, audience, undefined, undefined, essDPoPAdapter)
+const lws = new TokenExchangeTokenProvider({ targetProvider, subjectTokenProvider: idTokens, authorizationServerProvider: asProvider, audience, dpopAdapter: essDPoPAdapter })
 ```
 
 ## Run the demo
