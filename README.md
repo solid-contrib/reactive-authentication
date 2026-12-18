@@ -158,7 +158,7 @@ import {
 const asProvider = new CachingAuthorizationServerProvider(new FallbackAuthorizationServerProvider({ primary: new LwsDiscoveryAuthorizationServerProvider(), fallback: new DiscoveryAuthorizationServerProvider({ algorithm: "oauth2" }) }))
 const idTokens = new IdTokenSubjectTokenProvider(callbackUri, codeProvider, issuerProvider, opProvider, clientProvider)
 const audience = [new URLPattern("https://storage.example/*"), new URLPattern("https://storage.example.org/*")]
-const lws = new TokenExchangeTokenProvider(new LwsTokenExchangeTargetProvider(new CachingStorageRootProvider(new LwsStorageRootProvider())), idTokens, asProvider, audience)
+const lws = new TokenExchangeTokenProvider(new LwsTokenExchangeTargetProvider(new CachingStorageRootProvider({ original: new LwsStorageRootProvider() })), idTokens, asProvider, audience)
 const manager = new ReactiveFetchManager([lws, dpopTokenProvider])
 ```
 
