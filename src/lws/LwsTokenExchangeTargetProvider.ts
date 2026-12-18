@@ -49,6 +49,6 @@ export class LwsTokenExchangeTargetProvider implements TokenExchangeTargetProvid
             throw new ReactiveAuthenticationError(`The response for ${request.url} does not identify an authorization server and a storage`)
         }
 
-        return { issuer: legacy.asUri, resource: legacy.realm }
+        return { issuer: legacy.authorizationServerUri, resource: legacy.realm }
     }
 }
