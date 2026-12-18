@@ -11,12 +11,12 @@ export type PatternIssuerProviderOptions = {
 }
 
 export class PatternIssuerProvider implements IssuerProvider {
-    readonly #mappings: Iterable<PatternMapping>
+    readonly #mappings: readonly PatternMapping[]
 
     constructor(options: PatternIssuerProviderOptions) {
         const { mappings } = options
 
-        this.#mappings = mappings
+        this.#mappings = Array.from(mappings)
     }
 
     async getIssuer(request: Request): Promise<URL> {
