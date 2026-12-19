@@ -1,6 +1,6 @@
+import { allowInsecureRequests, type HttpRequestOptions } from "../src/model/HttpRequestOptions.js"
 import assert from "node:assert/strict"
 import { afterEach, beforeEach, describe, it } from "node:test"
-import * as oauth from "oauth4webapi"
 import { BearerTokenProvider } from "../src/BearerTokenProvider.js"
 import { parseChallenges } from "../src/parseChallenges.js"
 import { ReactiveFetchManager } from "../src/ReactiveFetchManager.js"
@@ -63,8 +63,8 @@ describe("ReactiveFetchManager with options", () => {
     it("passes the constructor options to upgrade", async () => {
         let calls = 0
         globalThis.fetch = async () => calls++ === 0 ? new Response(null, { status: 401 }) : new Response(null, { status: 200 })
-        let received: oauth.HttpRequestOptions<string, any> | undefined
-        const options = { [oauth.allowInsecureRequests]: true } as oauth.HttpRequestOptions<string, any>
+        let received: HttpRequestOptions | undefined
+        const options = { [allowInsecureRequests]: true } as HttpRequestOptions
         const provider: TokenProvider = {
             matches: async () => true,
             upgrade: async (request, _, o) => {
@@ -75,13 +75,13 @@ describe("ReactiveFetchManager with options", () => {
 
         await new ReactiveFetchManager([provider], options).fetch("https://storage.example/resource")
 
-        assert.equal(received?.[oauth.allowInsecureRequests], true)
+        assert.equal(received?.[allowInsecureRequests], true)
     })
 
     it("passes the request signal in the options to upgrade", async () => {
         let calls = 0
         globalThis.fetch = async () => calls++ === 0 ? new Response(null, { status: 401 }) : new Response(null, { status: 200 })
-        let received: oauth.HttpRequestOptions<string, any> | undefined
+        let received: HttpRequestOptions | undefined
         let requestSignal: AbortSignal | undefined
         const provider: TokenProvider = {
             matches: async () => true,

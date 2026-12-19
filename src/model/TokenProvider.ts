@@ -1,7 +1,7 @@
-import type * as oauth from "oauth4webapi"
+import { type HttpRequestOptions } from "./HttpRequestOptions.js"
 
 export interface TokenProvider {
     matches(request: Request, response: Response): Promise<boolean>,
 
-    upgrade(request: Request, response: Response, options?: oauth.HttpRequestOptions<string, any>): Promise<Request>,
+    upgrade(request: Request, response: Response, options?: HttpRequestOptions): Promise<Request>,
 }

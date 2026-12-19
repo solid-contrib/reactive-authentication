@@ -1,4 +1,4 @@
-import * as oauth from "oauth4webapi"
+import { type HttpRequestOptions } from "../model/HttpRequestOptions.js"
 import { parseChallenges } from "../parseChallenges.js"
 import { ReactiveAuthenticationError } from "../ReactiveAuthenticationError.js"
 import { type TokenExchangeTarget } from "../model/TokenExchangeTarget.js"
@@ -36,7 +36,7 @@ export class LwsTokenExchangeTargetProvider implements TokenExchangeTargetProvid
         return legacy !== undefined && isWithinRealm(new URL(request.url), legacy.realm)
     }
 
-    async getTarget(request: Request, response: Response, options?: oauth.HttpRequestOptions<string, any>): Promise<TokenExchangeTarget> {
+    async getTarget(request: Request, response: Response, options?: HttpRequestOptions): Promise<TokenExchangeTarget> {
         const discovered = await discoverProtectedResource(response, this.#storageRootProvider, options)
         if (discovered !== undefined) {
             return discovered

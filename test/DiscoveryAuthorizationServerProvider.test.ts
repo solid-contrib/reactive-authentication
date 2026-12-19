@@ -1,12 +1,12 @@
+import { customFetch } from "../src/model/HttpRequestOptions.js"
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
-import * as oauth from "oauth4webapi"
 import { DiscoveryAuthorizationServerProvider } from "../src/DiscoveryAuthorizationServerProvider.js"
 
 function requestedUris(algorithm?: "oidc" | "oauth2", issuer = "https://as.example/tenant"): Promise<string[]> {
     const urls: string[] = []
     const httpRequestOptions = {
-        [oauth.customFetch]: async (url: string) => {
+        [customFetch]: async (url: string) => {
             urls.push(url)
             return Response.json({ issuer })
         },

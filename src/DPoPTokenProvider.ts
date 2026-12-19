@@ -1,3 +1,4 @@
+import { type HttpRequestOptions } from "./model/HttpRequestOptions.js"
 import * as oauth from "oauth4webapi"
 import { parseChallenges } from "./parseChallenges.js"
 import * as DPoP from "dpop"
@@ -47,7 +48,7 @@ export class DPoPTokenProvider implements TokenProvider {
         return parseChallenges(response.headers.get("WWW-Authenticate")).some(({ scheme }) => scheme === "dpop" || scheme === "bearer")
     }
 
-    async upgrade(request: Request, _: Response, options?: oauth.HttpRequestOptions<string, any>): Promise<Request> {
+    async upgrade(request: Request, _: Response, options?: HttpRequestOptions): Promise<Request> {
         // Form a queue per issuer to never reuse refresh tokens.
         // The token obtained here is reused for every request with the same issuer (see #cache).
         const issuer = await this.#issuerProvider.getIssuer(request)
@@ -63,7 +64,7 @@ export class DPoPTokenProvider implements TokenProvider {
         return new Request(request, { headers })
     }
 
-    async #getCachedToken(request: Request, issuer: URL, options?: oauth.HttpRequestOptions<string, any>): Promise<DPoPTokenCacheEntry> {
+    async #getCachedToken(request: Request, issuer: URL, options?: HttpRequestOptions): Promise<DPoPTokenCacheEntry> {
         const cached = await this.#cache.getItem(issuer.href)
 
         // TODO: Support actively refreshing the token
@@ -85,7 +86,7 @@ export class DPoPTokenProvider implements TokenProvider {
         return fresh
     }
 
-    async #obtainToken(request: Request, issuer: URL, options?: oauth.HttpRequestOptions<string, any>): Promise<DPoPTokenCacheEntry> {
+    async #obtainToken(request: Request, issuer: URL, options?: HttpRequestOptions): Promise<DPoPTokenCacheEntry> {
         const authorizationServer = await this.#authorizationServerProvider.getAuthorizationServer(issuer, options)
 
         const clientRegistration = await this.#clientProvider.getClient(authorizationServer, this.#callbackUri, options)
@@ -105,7 +106,7 @@ export class DPoPTokenProvider implements TokenProvider {
         return { created: Date.now(), tokenResult, dpopKey, client: clientRegistration, authorizationServer }
     }
 
-    async #refreshToken(cached: DPoPTokenCacheEntry, issuer: URL, options?: oauth.HttpRequestOptions<string, any>): Promise<DPoPTokenCacheEntry | undefined> {
+    async #refreshToken(cached: DPoPTokenCacheEntry, issuer: URL, options?: HttpRequestOptions): Promise<DPoPTokenCacheEntry | undefined> {
         if (cached.tokenResult.refresh_token === undefined) {
             return undefined
         }

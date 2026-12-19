@@ -1,4 +1,4 @@
-import type * as oauth from "oauth4webapi"
+import { type HttpRequestOptions } from "./HttpRequestOptions.js"
 import { type SubjectToken } from "./SubjectToken.js"
 
 /**
@@ -8,7 +8,7 @@ export interface SubjectTokenProvider {
     /**
      * Gets a subject token, reusing a cached one while it is valid.
      */
-    getSubjectToken(request: Request, options?: oauth.HttpRequestOptions<string, any>): Promise<SubjectToken>,
+    getSubjectToken(request: Request, options?: HttpRequestOptions): Promise<SubjectToken>,
 
     /**
      * Discards a subject token that an authorization server rejected, so that the next call to {@link getSubjectToken} for the same request obtains a new one. A subject token that is no longer the cached one is ignored.

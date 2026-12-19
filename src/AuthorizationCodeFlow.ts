@@ -1,7 +1,6 @@
+import { type HttpRequestOptions } from "./model/HttpRequestOptions.js"
 import { CodeRequestCancelledError } from "./CodeRequestCancelledError.js"
 import { type CodeProvider } from "./model/CodeProvider.js"
-import type * as oauth from "oauth4webapi"
-import { signalOf } from "./signalOf.js"
 import { ValueWithCleanup } from "./ValueWithCleanup.js"
 
 const authorizationWindowName = "oidcAuthentication"
@@ -171,7 +170,7 @@ export class AuthorizationCodeFlow extends HTMLElement implements CodeProvider {
      * @remarks Only one flow runs at a time. Any number of calls
      *
      * @param {URL} authorizationUri - The endpoint that the user should be directed to for authorization.
-     * @param {oauth.HttpRequestOptions} [options] - Request options. Its `signal` can be used to cancel the authorization flow.
+     * @param {HttpRequestOptions} [options] - Request options. Its `signal` can be used to cancel the authorization flow.
      *
      * @return {Promise<string>} A promise that resolves with the authorization code received from the popup window.
      *
@@ -199,10 +198,10 @@ export class AuthorizationCodeFlow extends HTMLElement implements CodeProvider {
      * </script>
      * ```
      */
-    async getCode(authorizationUri: URL, options?: oauth.HttpRequestOptions<string, any>): Promise<Disposable & { readonly value: string }> {
+    async getCode(authorizationUri: URL, options?: HttpRequestOptions): Promise<Disposable & { readonly value: string }> {
         // One flow at a time, fellas
         return await navigator.locks.request("AuthorizationCodeFlow.getCode", async _ => {
-            const signal = signalOf(options, authorizationUri)
+            const signal = options?.signal ?? new AbortController().signal
             signal.throwIfAborted()
 
             this.#authorizationUri = authorizationUri

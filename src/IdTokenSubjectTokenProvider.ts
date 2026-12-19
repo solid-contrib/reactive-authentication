@@ -1,3 +1,4 @@
+import { type HttpRequestOptions } from "./model/HttpRequestOptions.js"
 import * as oauth from "oauth4webapi"
 import { type AuthorizationServerProvider } from "./model/AuthorizationServerProvider.js"
 import { type Cache } from "./model/Cache.js"
@@ -52,7 +53,7 @@ export class IdTokenSubjectTokenProvider implements SubjectTokenProvider {
         this.#cache = cache
     }
 
-    async getSubjectToken(request: Request, options?: oauth.HttpRequestOptions<string, any>): Promise<SubjectToken> {
+    async getSubjectToken(request: Request, options?: HttpRequestOptions): Promise<SubjectToken> {
         const issuer = await this.#issuerProvider.getIssuer(request)
 
         // One queue per issuer, so that a refresh token is never used twice.
@@ -75,7 +76,7 @@ export class IdTokenSubjectTokenProvider implements SubjectTokenProvider {
         })
     }
 
-    async #getCachedEntry(issuer: URL, options?: oauth.HttpRequestOptions<string, any>): Promise<IdTokenSubjectTokenCacheEntry> {
+    async #getCachedEntry(issuer: URL, options?: HttpRequestOptions): Promise<IdTokenSubjectTokenCacheEntry> {
         const cached = await this.#cache.getItem(issuer.href)
 
         if (cached !== null) {
@@ -96,7 +97,7 @@ export class IdTokenSubjectTokenProvider implements SubjectTokenProvider {
         return fresh
     }
 
-    async #obtain(issuer: URL, options?: oauth.HttpRequestOptions<string, any>): Promise<IdTokenSubjectTokenCacheEntry> {
+    async #obtain(issuer: URL, options?: HttpRequestOptions): Promise<IdTokenSubjectTokenCacheEntry> {
         const authorizationServer = await this.#authorizationServerProvider.getAuthorizationServer(issuer, options)
         const client = await this.#clientProvider.getClient(authorizationServer, this.#callbackUri, options)
 
@@ -122,7 +123,7 @@ export class IdTokenSubjectTokenProvider implements SubjectTokenProvider {
         return entry
     }
 
-    async #refresh(cached: IdTokenSubjectTokenCacheEntry, issuer: URL, options?: oauth.HttpRequestOptions<string, any>): Promise<IdTokenSubjectTokenCacheEntry | undefined> {
+    async #refresh(cached: IdTokenSubjectTokenCacheEntry, issuer: URL, options?: HttpRequestOptions): Promise<IdTokenSubjectTokenCacheEntry | undefined> {
         if (cached.refreshToken === undefined) {
             return undefined
         }

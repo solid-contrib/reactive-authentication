@@ -1,3 +1,4 @@
+import { type HttpRequestOptions } from "../src/model/HttpRequestOptions.js"
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 import type * as oauth from "oauth4webapi"
@@ -20,8 +21,8 @@ function countingProvider() {
 
 describe("CachingAuthorizationServerProvider", () => {
     it("passes the options to the original", async () => {
-        let received: oauth.HttpRequestOptions<string, any> | undefined
-        const requestOptions = {} as oauth.HttpRequestOptions<string, any>
+        let received: HttpRequestOptions | undefined
+        const requestOptions = {} as HttpRequestOptions
         const provider = new CachingAuthorizationServerProvider({ original: { async getAuthorizationServer(i, o) { received = o; return { issuer: i.href } } } })
 
         await provider.getAuthorizationServer(issuer, requestOptions)

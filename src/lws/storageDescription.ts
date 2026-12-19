@@ -1,6 +1,6 @@
+import { allowInsecureRequests, customFetch, type HttpRequestOptions } from "../model/HttpRequestOptions.js"
 import * as oauth from "oauth4webapi"
 import { ReactiveAuthenticationError } from "../ReactiveAuthenticationError.js"
-import { signalOf } from "../signalOf.js"
 
 const cidContext = "https://www.w3.org/ns/cid/v1"
 const lwsContext = "https://www.w3.org/ns/lws/v1"
@@ -16,10 +16,10 @@ const lwsContext = "https://www.w3.org/ns/lws/v1"
  *
  * @throws {ReactiveAuthenticationError} If the request fails, the response is not successful, is not valid JSON, has an unexpected `@context`, or has no `StorageRoot` service with a `serviceEndpoint`.
  */
-export async function fetchStorageRoot(storageUri: string, options?: oauth.HttpRequestOptions<string, any>): Promise<string> {
-    oauth.checkProtocol(new URL(storageUri), options?.[oauth.allowInsecureRequests] !== true)
+export async function fetchStorageRoot(storageUri: string, options?: HttpRequestOptions): Promise<string> {
+    oauth.checkProtocol(new URL(storageUri), options?.[allowInsecureRequests] !== true)
 
-    const fetchImplementation = options?.[oauth.customFetch] ?? fetch
+    const fetchImplementation = options?.[customFetch] ?? fetch
 
     let response: Response
     try {
@@ -30,7 +30,7 @@ export async function fetchStorageRoot(storageUri: string, options?: oauth.HttpR
             method: "GET",
             // The custom fetch type requires manual. The id of a storage description is its canonical URI, so a redirect is an error.
             redirect: "manual",
-            signal: signalOf(options, storageUri),
+            ...(options?.signal && { signal: options.signal }),
         })
     } catch (error) {
         throw new ReactiveAuthenticationError(`Storage description of ${storageUri} could not be retrieved`, error)

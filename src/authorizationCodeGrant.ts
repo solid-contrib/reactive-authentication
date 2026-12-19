@@ -1,3 +1,4 @@
+import { toOAuthOptions } from "./toOAuthOptions.js"
 import * as oauth from "oauth4webapi"
 import { supportsOfflineAccess } from "./supportsOfflineAccess.js"
 import { withDPoPNonceRetry } from "./dpopNonce.js"
@@ -74,7 +75,7 @@ export async function runAuthorizationCodeGrant({ authorizationServer, client, c
     }
 
     return await withDPoPNonceRetry(async () => {
-        const tokenResponse = await oauth.authorizationCodeGrantRequest(authorizationServer, client, clientAuth, authorizationCodeParams, redirectUri, authorizationServer.code_challenge_methods_supported !== undefined ? codeVerifier : oauth.nopkce, { ...options, ...(dpop && { DPoP: dpop }) })
+        const tokenResponse = await oauth.authorizationCodeGrantRequest(authorizationServer, client, clientAuth, authorizationCodeParams, redirectUri, authorizationServer.code_challenge_methods_supported !== undefined ? codeVerifier : oauth.nopkce, { ...toOAuthOptions(options), ...(dpop && { DPoP: dpop }) })
 
         return await oauth.processAuthorizationCodeResponse(authorizationServer, client, tokenResponse, { expectedNonce: nssExpectedNonce(authorizationServer.issuer, nonce) })
     })
@@ -84,7 +85,7 @@ export async function runAuthorizationCodeGrant({ authorizationServer, client, c
  * @internal
  */
 export async function refreshGrant({ authorizationServer, client, refreshToken, dpop, options }: RefreshGrantParameters): Promise<oauth.TokenEndpointResponse> {
-    const requestOptions = { ...options, ...(dpop && { DPoP: dpop }) }
+    const requestOptions = { ...toOAuthOptions(options), ...(dpop && { DPoP: dpop }) }
 
     return await withDPoPNonceRetry(async () => {
         const tokenResponse = await oauth.refreshTokenGrantRequest(authorizationServer, client, getClientAuth(authorizationServer.issuer, client), refreshToken, requestOptions)

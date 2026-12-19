@@ -1,3 +1,5 @@
+import { toOAuthOptions } from "./toOAuthOptions.js"
+import { type HttpRequestOptions } from "./model/HttpRequestOptions.js"
 import * as oauth from "oauth4webapi"
 import { parseChallenges } from "./parseChallenges.js"
 import { AuthorizationServer } from "oauth4webapi"
@@ -38,7 +40,7 @@ export class ClientCredentialsTokenProvider implements TokenProvider {
         return parseChallenges(response.headers.get("WWW-Authenticate")).some(({ scheme }) => scheme === "dpop" || scheme === "bearer")
     }
 
-    async upgrade(request: Request, _: Response, options?: oauth.HttpRequestOptions<string, any>): Promise<Request> {
+    async upgrade(request: Request, _: Response, options?: HttpRequestOptions): Promise<Request> {
         const issuer = await this.#issuerProvider.getIssuer(request)
 
         const authorizationServer = await this.#authorizationServerProvider.getAuthorizationServer(issuer, options)
@@ -50,7 +52,7 @@ export class ClientCredentialsTokenProvider implements TokenProvider {
 
         const tokenResult = await withDPoPNonceRetry(async () => {
             const tokenResponse = await oauth.clientCredentialsGrantRequest(authorizationServer, clientRegistration, this.#getClientAuth(authorizationServer, clientRegistration), { scope: "webid" }, {
-                ...options,
+                ...toOAuthOptions(options),
                 DPoP: dpop,
             })
 

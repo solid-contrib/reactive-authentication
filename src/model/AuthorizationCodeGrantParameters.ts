@@ -1,3 +1,4 @@
+import { type HttpRequestOptions } from "./HttpRequestOptions.js"
 import type * as oauth from "oauth4webapi"
 import { type CodeProvider } from "./CodeProvider.js"
 
@@ -7,5 +8,5 @@ export type AuthorizationCodeGrantParameters = {
     codeProvider: CodeProvider,
     dpop?: oauth.DPoPHandle,
     scopes: string[],
-    options?: oauth.HttpRequestOptions<string, any> | undefined,
+    options?: HttpRequestOptions | undefined,
 }

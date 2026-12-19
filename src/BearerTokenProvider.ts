@@ -1,3 +1,5 @@
+import { toOAuthOptions } from "./toOAuthOptions.js"
+import { type HttpRequestOptions } from "./model/HttpRequestOptions.js"
 import * as oauth from "oauth4webapi"
 import { parseChallenges } from "./parseChallenges.js"
 import { type CodeProvider } from "./model/CodeProvider.js"
@@ -43,7 +45,7 @@ export class BearerTokenProvider implements TokenProvider {
         return parseChallenges(response.headers.get("WWW-Authenticate")).some(({ scheme }) => scheme === "bearer")
     }
 
-    async upgrade(request: Request, _: Response, options?: oauth.HttpRequestOptions<string, any>): Promise<Request> {
+    async upgrade(request: Request, _: Response, options?: HttpRequestOptions): Promise<Request> {
         const issuer = await this.#issuerProvider.getIssuer(request)
 
         const authorizationServer = await this.#authorizationServerProvider.getAuthorizationServer(issuer, options)
@@ -75,7 +77,7 @@ export class BearerTokenProvider implements TokenProvider {
         using authorizationCodeResponse = await this.#codeProvider.getCode(authorizationUri, options)
         const authorizationCodeParams = oauth.validateAuthResponse(authorizationServer, clientRegistration, new URL(authorizationCodeResponse.value))
 
-        const tokenResponse = await oauth.authorizationCodeGrantRequest(authorizationServer, clientRegistration, clientAuth, authorizationCodeParams, this.#callbackUri, codeVerifier, options)
+        const tokenResponse = await oauth.authorizationCodeGrantRequest(authorizationServer, clientRegistration, clientAuth, authorizationCodeParams, this.#callbackUri, codeVerifier, toOAuthOptions(options))
 
         const tokenResult = await oauth.processAuthorizationCodeResponse(authorizationServer, clientRegistration, tokenResponse)
 

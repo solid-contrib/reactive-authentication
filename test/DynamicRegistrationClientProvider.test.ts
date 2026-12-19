@@ -1,6 +1,6 @@
+import { customFetch } from "../src/model/HttpRequestOptions.js"
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
-import * as oauth from "oauth4webapi"
 import { DynamicRegistrationClientProvider } from "../src/DynamicRegistrationClientProvider.js"
 
 describe("DynamicRegistrationClientProvider", () => {
@@ -8,7 +8,7 @@ describe("DynamicRegistrationClientProvider", () => {
         const urls: string[] = []
         const provider = new DynamicRegistrationClientProvider()
         const options = {
-            [oauth.customFetch]: async (url: string) => {
+            [customFetch]: async (url: string) => {
                 urls.push(url)
                 return Response.json({ client_id: "registered" }, { status: 201 })
             },
