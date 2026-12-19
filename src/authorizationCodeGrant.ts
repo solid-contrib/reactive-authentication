@@ -16,7 +16,7 @@ import { type RefreshGrantParameters } from "./model/RefreshGrantParameters.js"
  *
  * @internal
  */
-export async function runAuthorizationCodeGrant({ authorizationServer, client, codeProvider, dpop, scopes, options, signal }: AuthorizationCodeGrantParameters): Promise<oauth.TokenEndpointResponse> {
+export async function runAuthorizationCodeGrant({ authorizationServer, client, codeProvider, dpop, scopes, options }: AuthorizationCodeGrantParameters): Promise<oauth.TokenEndpointResponse> {
     const redirectUri = redirectUriOf(client)
     const responseType = responseTypeOf(client)
     const clientAuth = getClientAuth(authorizationServer.issuer, client)
@@ -49,7 +49,7 @@ export async function runAuthorizationCodeGrant({ authorizationServer, client, c
         }
     }
 
-    using authorizationCodeResponse = await codeProvider.getCode(authorizationUri, signal)
+    using authorizationCodeResponse = await codeProvider.getCode(authorizationUri, options)
 
     let authorizationCodeParams
     try {
@@ -66,7 +66,7 @@ export async function runAuthorizationCodeGrant({ authorizationServer, client, c
             console.debug("Authorization server requires user interaction, retrying without prompt")
 
             authorizationUri.searchParams.delete("prompt")
-            using authorizationCodeResponse = await codeProvider.getCode(authorizationUri, signal)
+            using authorizationCodeResponse = await codeProvider.getCode(authorizationUri, options)
             authorizationCodeParams = oauth.validateAuthResponse(authorizationServer, client, new URL(authorizationCodeResponse.value), state)
         } else {
             throw e
@@ -74,7 +74,7 @@ export async function runAuthorizationCodeGrant({ authorizationServer, client, c
     }
 
     return await withDPoPNonceRetry(async () => {
-        const tokenResponse = await oauth.authorizationCodeGrantRequest(authorizationServer, client, clientAuth, authorizationCodeParams, redirectUri, authorizationServer.code_challenge_methods_supported !== undefined ? codeVerifier : oauth.nopkce, { ...options, ...(dpop && { DPoP: dpop }), signal })
+        const tokenResponse = await oauth.authorizationCodeGrantRequest(authorizationServer, client, clientAuth, authorizationCodeParams, redirectUri, authorizationServer.code_challenge_methods_supported !== undefined ? codeVerifier : oauth.nopkce, { ...options, ...(dpop && { DPoP: dpop }) })
 
         return await oauth.processAuthorizationCodeResponse(authorizationServer, client, tokenResponse, { expectedNonce: nssExpectedNonce(authorizationServer.issuer, nonce) })
     })

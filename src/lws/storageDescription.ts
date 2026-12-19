@@ -1,5 +1,6 @@
 import * as oauth from "oauth4webapi"
 import { ReactiveAuthenticationError } from "../ReactiveAuthenticationError.js"
+import { signalOf } from "../signalOf.js"
 
 const cidContext = "https://www.w3.org/ns/cid/v1"
 const lwsContext = "https://www.w3.org/ns/lws/v1"
@@ -15,7 +16,7 @@ const lwsContext = "https://www.w3.org/ns/lws/v1"
  *
  * @throws {ReactiveAuthenticationError} If the request fails, the response is not successful, is not valid JSON, has an unexpected `@context`, or has no `StorageRoot` service with a `serviceEndpoint`.
  */
-export async function fetchStorageRoot(storageUri: string, signal: AbortSignal, options?: oauth.HttpRequestOptions<string, any>): Promise<string> {
+export async function fetchStorageRoot(storageUri: string, options?: oauth.HttpRequestOptions<string, any>): Promise<string> {
     oauth.checkProtocol(new URL(storageUri), options?.[oauth.allowInsecureRequests] !== true)
 
     const fetchImplementation = options?.[oauth.customFetch] ?? fetch
@@ -29,7 +30,7 @@ export async function fetchStorageRoot(storageUri: string, signal: AbortSignal, 
             method: "GET",
             // The custom fetch type requires manual. The id of a storage description is its canonical URI, so a redirect is an error.
             redirect: "manual",
-            signal,
+            signal: signalOf(options, storageUri),
         })
     } catch (error) {
         throw new ReactiveAuthenticationError(`Storage description of ${storageUri} could not be retrieved`, error)

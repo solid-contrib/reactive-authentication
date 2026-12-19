@@ -20,6 +20,25 @@ describe("ReactiveAuthenticationClient", () => {
 
         await new ReactiveAuthenticationClient(fetch, [provider], options).fetch(new Request("https://storage.example/resource"))
 
-        assert.equal(received, options)
+        assert.equal(received?.[oauth.allowInsecureRequests], true)
+    })
+
+    it("passes the request signal in the options to upgrade", async () => {
+        let calls = 0
+        const fetch = async () => calls++ === 0 ? new Response(null, { status: 401 }) : new Response(null, { status: 200 })
+        let received: oauth.HttpRequestOptions<string, any> | undefined
+        let requestSignal: AbortSignal | undefined
+        const provider: TokenProvider = {
+            matches: async () => true,
+            upgrade: async (request, _, o) => {
+                received = o
+                requestSignal = request.signal
+                return request
+            },
+        }
+
+        await new ReactiveAuthenticationClient(fetch, [provider]).fetch(new Request("https://storage.example/resource"))
+
+        assert.equal(received?.signal, requestSignal)
     })
 })

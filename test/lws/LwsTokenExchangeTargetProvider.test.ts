@@ -40,14 +40,13 @@ function setup(metadataResource = requested) {
     const target = new LwsTokenExchangeTargetProvider({ storageRootProvider })
     const provider: TokenExchangeTargetProvider = {
         matches: (request, response) => target.matches(request, response),
-        getTarget: (request, response, signal) => target.getTarget(request, response, signal, options),
+        getTarget: (request, response, o) => target.getTarget(request, response, { ...options, ...o }),
     }
 
     return { provider, fetched }
 }
 
 const request = (url = requested) => new Request(url)
-const signal = new AbortController().signal
 
 describe("LwsTokenExchangeTargetProvider", () => {
     describe("matches", () => {
@@ -80,27 +79,27 @@ describe("LwsTokenExchangeTargetProvider", () => {
         it("discovers the issuer and the storage from resource_metadata", async () => {
             const { provider } = setup()
 
-            assert.deepEqual(await provider.getTarget(request(), unauthorized(), signal), { issuer, resource: storage })
+            assert.deepEqual(await provider.getTarget(request(), unauthorized()), { issuer, resource: storage })
         })
 
         it("uses the realm as the resource and as_uri as the issuer for a legacy challenge", async () => {
             const { provider, fetched } = setup()
 
-            assert.deepEqual(await provider.getTarget(request(), legacy(storage), signal), { issuer, resource: storage })
+            assert.deepEqual(await provider.getTarget(request(), legacy(storage)), { issuer, resource: storage })
             assert.equal(fetched.length, 0)
         })
 
         it("throws when the response has neither challenge", async () => {
             const { provider } = setup()
 
-            await assert.rejects(provider.getTarget(request(), legacy("https://storage.example/storage_2"), signal), ReactiveAuthenticationError)
+            await assert.rejects(provider.getTarget(request(), legacy("https://storage.example/storage_2")), ReactiveAuthenticationError)
         })
 
         it("does not downgrade to the legacy challenge when the current discovery fails", async () => {
             const { provider } = setup("https://storage.example/other")
             const response = unauthorized({ "WWW-Authenticate": `Bearer resource_metadata="${metadataUri}", realm="${storage}", as_uri="${issuer}"` })
 
-            await assert.rejects(provider.getTarget(request(), response, signal), ReactiveAuthenticationError)
+            await assert.rejects(provider.getTarget(request(), response), ReactiveAuthenticationError)
         })
     })
 })

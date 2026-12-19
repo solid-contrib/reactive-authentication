@@ -15,7 +15,7 @@ describe("DynamicRegistrationClientProvider", () => {
         }
         const authorizationServer = { issuer: "https://as.example", registration_endpoint: "https://as.example/register" }
 
-        const client = await provider.getClient(authorizationServer, "https://app.example/callback", new AbortController().signal, options)
+        const client = await provider.getClient(authorizationServer, "https://app.example/callback", options)
 
         assert.deepEqual(urls, ["https://as.example/register"])
         assert.equal(client.client_id, "registered")

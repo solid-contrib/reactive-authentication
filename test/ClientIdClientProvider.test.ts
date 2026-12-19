@@ -13,7 +13,7 @@ describe("ClientIdClientProvider", () => {
         })
 
         const provider = new ClientIdClientProvider({ clientIdDocumentUri })
-        const client = await provider.getClient({ issuer: "https://issuer.example" }, "https://app.example/callback", new AbortController().signal)
+        const client = await provider.getClient({ issuer: "https://issuer.example" }, "https://app.example/callback")
 
         assert.deepEqual(client, document)
         assert.deepEqual(requested, [clientIdDocumentUri])

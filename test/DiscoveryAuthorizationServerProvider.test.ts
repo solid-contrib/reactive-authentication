@@ -13,7 +13,7 @@ function requestedUris(algorithm?: "oidc" | "oauth2", issuer = "https://as.examp
     }
     const provider = new DiscoveryAuthorizationServerProvider({ algorithm })
 
-    return provider.getAuthorizationServer(new URL(issuer), new AbortController().signal, httpRequestOptions).then(() => urls)
+    return provider.getAuthorizationServer(new URL(issuer), httpRequestOptions).then(() => urls)
 }
 
 describe("DiscoveryAuthorizationServerProvider", () => {

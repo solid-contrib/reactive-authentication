@@ -46,9 +46,9 @@ export class BearerTokenProvider implements TokenProvider {
     async upgrade(request: Request, _: Response, options?: oauth.HttpRequestOptions<string, any>): Promise<Request> {
         const issuer = await this.#issuerProvider.getIssuer(request)
 
-        const authorizationServer = await this.#authorizationServerProvider.getAuthorizationServer(issuer, request.signal, options)
+        const authorizationServer = await this.#authorizationServerProvider.getAuthorizationServer(issuer, options)
 
-        const clientRegistration = await this.#clientProvider.getClient(authorizationServer, this.#callbackUri, request.signal, options)
+        const clientRegistration = await this.#clientProvider.getClient(authorizationServer, this.#callbackUri, options)
         const redirectUri = redirectUriOf(clientRegistration)
         const responseType = responseTypeOf(clientRegistration)
 
@@ -72,7 +72,7 @@ export class BearerTokenProvider implements TokenProvider {
         authorizationUri.searchParams.set("code_challenge", codeChallenge)
         authorizationUri.searchParams.set("code_challenge_method", "S256")
 
-        using authorizationCodeResponse = await this.#codeProvider.getCode(authorizationUri, request.signal)
+        using authorizationCodeResponse = await this.#codeProvider.getCode(authorizationUri, options)
         const authorizationCodeParams = oauth.validateAuthResponse(authorizationServer, clientRegistration, new URL(authorizationCodeResponse.value))
 
         const tokenResponse = await oauth.authorizationCodeGrantRequest(authorizationServer, clientRegistration, clientAuth, authorizationCodeParams, this.#callbackUri, codeVerifier, options)

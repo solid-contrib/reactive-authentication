@@ -32,7 +32,7 @@ describe("FallbackAuthorizationServerProvider", () => {
             fallback: createProvider(async () => fallbackServer, fallbackCalls),
         })
 
-        const server = await provider.getAuthorizationServer(issuer, new AbortController().signal)
+        const server = await provider.getAuthorizationServer(issuer)
 
         assert.equal(server, primaryServer)
         assert.equal(fallbackCalls.length, 0)
@@ -45,34 +45,34 @@ describe("FallbackAuthorizationServerProvider", () => {
             fallback: createProvider(async () => fallbackServer, fallbackCalls),
         })
 
-        const server = await provider.getAuthorizationServer(issuer, new AbortController().signal)
+        const server = await provider.getAuthorizationServer(issuer)
 
         assert.equal(server, fallbackServer)
         assert.deepEqual(fallbackCalls, [issuer])
     })
 
-    it("passes the signal to the fallback", async () => {
-        let received: AbortSignal | undefined
+    it("passes the signal in the options to the fallback", async () => {
+        let received: oauth.HttpRequestOptions<string, any> | undefined
         const signal = new AbortController().signal
         const provider = new FallbackAuthorizationServerProvider({
             primary: createProvider(async () => { throw notConform(404) }),
-            fallback: { getAuthorizationServer: async (_, s) => { received = s; return fallbackServer } },
+            fallback: { getAuthorizationServer: async (_, o) => { received = o; return fallbackServer } },
         })
 
-        await provider.getAuthorizationServer(issuer, signal)
+        await provider.getAuthorizationServer(issuer, { signal })
 
-        assert.equal(received, signal)
+        assert.equal(received?.signal, signal)
     })
 
     it("passes the options to the primary and to the fallback", async () => {
         const received: (oauth.HttpRequestOptions<string, any> | undefined)[] = []
         const requestOptions = { [oauth.allowInsecureRequests]: true } as oauth.HttpRequestOptions<string, any>
         const provider = new FallbackAuthorizationServerProvider({
-            primary: { getAuthorizationServer: async (_, __, o) => { received.push(o); throw notConform(404) } },
-            fallback: { getAuthorizationServer: async (_, __, o) => { received.push(o); return fallbackServer } },
+            primary: { getAuthorizationServer: async (_, o) => { received.push(o); throw notConform(404) } },
+            fallback: { getAuthorizationServer: async (_, o) => { received.push(o); return fallbackServer } },
         })
 
-        await provider.getAuthorizationServer(issuer, new AbortController().signal, requestOptions)
+        await provider.getAuthorizationServer(issuer, requestOptions)
 
         assert.deepEqual(received, [requestOptions, requestOptions])
     })
@@ -85,7 +85,7 @@ describe("FallbackAuthorizationServerProvider", () => {
             fallback: createProvider(async () => fallbackServer, fallbackCalls),
         })
 
-        await assert.rejects(provider.getAuthorizationServer(issuer, new AbortController().signal), (thrown: unknown) => thrown === error)
+        await assert.rejects(provider.getAuthorizationServer(issuer), (thrown: unknown) => thrown === error)
         assert.equal(fallbackCalls.length, 0)
     })
 
@@ -97,7 +97,7 @@ describe("FallbackAuthorizationServerProvider", () => {
             fallback: createProvider(async () => fallbackServer, fallbackCalls),
         })
 
-        await assert.rejects(provider.getAuthorizationServer(issuer, new AbortController().signal), (thrown: unknown) => thrown === error)
+        await assert.rejects(provider.getAuthorizationServer(issuer), (thrown: unknown) => thrown === error)
         assert.equal(fallbackCalls.length, 0)
     })
 
@@ -108,6 +108,6 @@ describe("FallbackAuthorizationServerProvider", () => {
             fallback: createProvider(async () => { throw error }),
         })
 
-        await assert.rejects(provider.getAuthorizationServer(issuer, new AbortController().signal), (thrown: unknown) => thrown === error)
+        await assert.rejects(provider.getAuthorizationServer(issuer), (thrown: unknown) => thrown === error)
     })
 })

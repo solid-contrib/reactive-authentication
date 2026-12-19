@@ -1,4 +1,5 @@
 import * as oauth from "oauth4webapi"
+import { signalOf } from "../signalOf.js"
 import { type AuthorizationServerProvider } from "../model/AuthorizationServerProvider.js"
 
 /**
@@ -9,7 +10,7 @@ import { type AuthorizationServerProvider } from "../model/AuthorizationServerPr
  * Any unsuccessful response throws an `OperationProcessingError` whose `cause` is the `Response`, so callers can inspect the HTTP status.
  */
 export class LwsDiscoveryAuthorizationServerProvider implements AuthorizationServerProvider {
-    async getAuthorizationServer(issuer: URL, signal: AbortSignal, options?: oauth.HttpRequestOptions<string, any>): Promise<oauth.AuthorizationServer> {
+    async getAuthorizationServer(issuer: URL, options?: oauth.HttpRequestOptions<string, any>): Promise<oauth.AuthorizationServer> {
         // LWS10-OAUTH Authorization Server Metadata defines the lws-configuration well-known path, which oauth.discoveryRequest cannot request: it supports only the oidc and oauth2 well-known paths and has no custom path option. This provider therefore builds the request itself and still validates the response with oauth.processDiscoveryResponse.
 
         // Same protocol check that oauth.discoveryRequest performs: HTTPS only, unless allowInsecureRequests is set.
@@ -28,7 +29,7 @@ export class LwsDiscoveryAuthorizationServerProvider implements AuthorizationSer
             method: "GET",
             // Same as oauth.discoveryRequest: a redirect is not a valid metadata response and is not followed.
             redirect: "manual",
-            signal,
+            signal: signalOf(options, url),
         })
 
         return await oauth.processDiscoveryResponse(issuer, response)

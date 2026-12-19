@@ -23,7 +23,7 @@ export class ReactiveAuthenticationClient {
             return response
         }
 
-        const upgraded = await provider.upgrade(request, response, this.#options)
+        const upgraded = await provider.upgrade(request, response, { ...this.#options, signal: request.signal })
         return this.#fetch.call(undefined, upgraded)
     }
 

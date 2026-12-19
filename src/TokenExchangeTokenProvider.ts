@@ -65,7 +65,7 @@ export class TokenExchangeTokenProvider implements TokenProvider {
     }
 
     async upgrade(request: Request, response: Response, options?: oauth.HttpRequestOptions<string, any>): Promise<Request> {
-        const { issuer, resource } = await this.#targetProvider.getTarget(request, response, request.signal, options)
+        const { issuer, resource } = await this.#targetProvider.getTarget(request, response, options)
         const key = `${issuer} ${resource}`
 
         // One queue per authorization server and resource, so that concurrent requests share one token exchange.
@@ -96,12 +96,11 @@ export class TokenExchangeTokenProvider implements TokenProvider {
     }
 
     async #exchange(issuer: string, resource: string, request: Request, options?: oauth.HttpRequestOptions<string, any>): Promise<TokenExchangeCacheEntry> {
-        const signal = request.signal
-        const authorizationServer = await this.#authorizationServerProvider.getAuthorizationServer(new URL(issuer), signal, options)
+        const authorizationServer = await this.#authorizationServerProvider.getAuthorizationServer(new URL(issuer), options)
 
-        const subjectToken = await this.#subjectTokenProvider.getSubjectToken(request, signal, options)
+        const subjectToken = await this.#subjectTokenProvider.getSubjectToken(request, options)
         try {
-            return await this.#sendExchange(authorizationServer, resource, subjectToken, signal, options)
+            return await this.#sendExchange(authorizationServer, resource, subjectToken, options)
         } catch (e) {
             if (!isRejectedSubjectToken(e)) {
                 throw e
@@ -109,12 +108,12 @@ export class TokenExchangeTokenProvider implements TokenProvider {
 
             await this.#subjectTokenProvider.invalidate(request, subjectToken)
 
-            const retrySubjectToken = await this.#subjectTokenProvider.getSubjectToken(request, signal, options)
-            return await this.#sendExchange(authorizationServer, resource, retrySubjectToken, signal, options)
+            const retrySubjectToken = await this.#subjectTokenProvider.getSubjectToken(request, options)
+            return await this.#sendExchange(authorizationServer, resource, retrySubjectToken, options)
         }
     }
 
-    async #sendExchange(authorizationServer: oauth.AuthorizationServer, resource: string, subjectToken: SubjectToken, signal: AbortSignal, options?: oauth.HttpRequestOptions<string, any>): Promise<TokenExchangeCacheEntry> {
+    async #sendExchange(authorizationServer: oauth.AuthorizationServer, resource: string, subjectToken: SubjectToken, options?: oauth.HttpRequestOptions<string, any>): Promise<TokenExchangeCacheEntry> {
         // No key when the authorization server does not advertise DPoP, so that DPoP is not offered to one that cannot handle it.
         const dpopKey = subjectToken.dpopKey ?? (authorizationServer.dpop_signing_alg_values_supported === undefined
             ? undefined
@@ -126,7 +125,7 @@ export class TokenExchangeTokenProvider implements TokenProvider {
                 resource,
                 subject_token: subjectToken.token,
                 subject_token_type: subjectToken.type,
-            }, { ...options, signal, ...(dpop && { DPoP: dpop }) })
+            }, { ...options, ...(dpop && { DPoP: dpop }) })
 
             return await oauth.processGenericTokenEndpointResponse(authorizationServer, anonymousClient, response)
         })

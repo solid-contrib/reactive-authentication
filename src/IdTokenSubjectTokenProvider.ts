@@ -52,12 +52,12 @@ export class IdTokenSubjectTokenProvider implements SubjectTokenProvider {
         this.#cache = cache
     }
 
-    async getSubjectToken(request: Request, signal: AbortSignal, options?: oauth.HttpRequestOptions<string, any>): Promise<SubjectToken> {
+    async getSubjectToken(request: Request, options?: oauth.HttpRequestOptions<string, any>): Promise<SubjectToken> {
         const issuer = await this.#issuerProvider.getIssuer(request)
 
         // One queue per issuer, so that a refresh token is never used twice.
         const { idToken, dpopKey } = await navigator.locks.request(lockName(issuer), async _ =>
-            await this.#getCachedEntry(issuer, signal, options))
+            await this.#getCachedEntry(issuer, options))
 
         return { token: idToken, type: idTokenType, ...(dpopKey === undefined ? {} : { dpopKey }) }
     }
@@ -75,7 +75,7 @@ export class IdTokenSubjectTokenProvider implements SubjectTokenProvider {
         })
     }
 
-    async #getCachedEntry(issuer: URL, signal: AbortSignal, options?: oauth.HttpRequestOptions<string, any>): Promise<IdTokenSubjectTokenCacheEntry> {
+    async #getCachedEntry(issuer: URL, options?: oauth.HttpRequestOptions<string, any>): Promise<IdTokenSubjectTokenCacheEntry> {
         const cached = await this.#cache.getItem(issuer.href)
 
         if (cached !== null) {
@@ -83,22 +83,22 @@ export class IdTokenSubjectTokenProvider implements SubjectTokenProvider {
                 return cached
             }
 
-            const refreshed = await this.#refresh(cached, issuer, signal, options)
+            const refreshed = await this.#refresh(cached, issuer, options)
             if (refreshed !== undefined) {
                 await this.#cache.setItem(issuer.href, refreshed)
                 return refreshed
             }
         }
 
-        const fresh = await this.#obtain(issuer, signal, options)
+        const fresh = await this.#obtain(issuer, options)
         await this.#cache.setItem(issuer.href, fresh)
 
         return fresh
     }
 
-    async #obtain(issuer: URL, signal: AbortSignal, options?: oauth.HttpRequestOptions<string, any>): Promise<IdTokenSubjectTokenCacheEntry> {
-        const authorizationServer = await this.#authorizationServerProvider.getAuthorizationServer(issuer, signal, options)
-        const client = await this.#clientProvider.getClient(authorizationServer, this.#callbackUri, signal, options)
+    async #obtain(issuer: URL, options?: oauth.HttpRequestOptions<string, any>): Promise<IdTokenSubjectTokenCacheEntry> {
+        const authorizationServer = await this.#authorizationServerProvider.getAuthorizationServer(issuer, options)
+        const client = await this.#clientProvider.getClient(authorizationServer, this.#callbackUri, options)
 
         // No key when the OpenID Provider does not advertise DPoP, so that DPoP is not offered to one that cannot handle it.
         const dpopKey = authorizationServer.dpop_signing_alg_values_supported === undefined
@@ -112,7 +112,6 @@ export class IdTokenSubjectTokenProvider implements SubjectTokenProvider {
             ...(dpopKey && { dpop: oauth.DPoP({}, dpopKey) }),
             scopes: ["openid", "webid"], // TODO: The webid scope is specific to Solid-OIDC. Make it configurable.
             options,
-            signal,
         })
 
         const entry = toEntry(tokenResult, authorizationServer, client, dpopKey, undefined)
@@ -123,7 +122,7 @@ export class IdTokenSubjectTokenProvider implements SubjectTokenProvider {
         return entry
     }
 
-    async #refresh(cached: IdTokenSubjectTokenCacheEntry, issuer: URL, signal: AbortSignal, options?: oauth.HttpRequestOptions<string, any>): Promise<IdTokenSubjectTokenCacheEntry | undefined> {
+    async #refresh(cached: IdTokenSubjectTokenCacheEntry, issuer: URL, options?: oauth.HttpRequestOptions<string, any>): Promise<IdTokenSubjectTokenCacheEntry | undefined> {
         if (cached.refreshToken === undefined) {
             return undefined
         }
@@ -135,7 +134,7 @@ export class IdTokenSubjectTokenProvider implements SubjectTokenProvider {
                 client: cached.client,
                 refreshToken: cached.refreshToken,
                 ...(cached.dpopKey && { dpop: oauth.DPoP({}, cached.dpopKey) }),
-                options: { ...options, signal },
+                options,
             })
         } catch (e) {
             await this.#cache.removeItem(issuer.href)

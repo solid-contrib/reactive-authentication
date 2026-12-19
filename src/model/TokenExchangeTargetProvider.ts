@@ -17,5 +17,5 @@ export interface TokenExchangeTargetProvider {
      *
      * @throws If it cannot find a target.
      */
-    getTarget(request: Request, response: Response, signal: AbortSignal, options?: oauth.HttpRequestOptions<string, any>): Promise<TokenExchangeTarget>,
+    getTarget(request: Request, response: Response, options?: oauth.HttpRequestOptions<string, any>): Promise<TokenExchangeTarget>,
 }

@@ -59,7 +59,7 @@ const success = (url: URL) => `https://app.example/callback?code=the-code&state=
 const failure = (url: URL, error: string) => `https://app.example/callback?error=${error}&state=${url.searchParams.get("state")}`
 
 const run = (s: ReturnType<typeof setup>, c: oauth.Client = client) =>
-    runAuthorizationCodeGrant({ authorizationServer, client: c, codeProvider: s.codeProvider, scopes: ["openid"], options: s.options, signal: new AbortController().signal })
+    runAuthorizationCodeGrant({ authorizationServer, client: c, codeProvider: s.codeProvider, scopes: ["openid"], options: s.options })
 
 describe("runAuthorizationCodeGrant", () => {
     it("asks without interaction first, with PKCE and a nonce", async () => {
@@ -121,7 +121,7 @@ describe("runAuthorizationCodeGrant", () => {
     it("adds offline_access only when the server supports it", async () => {
         const s = setup(success)
 
-        await runAuthorizationCodeGrant({ authorizationServer: { ...authorizationServer, scopes_supported: ["openid", "offline_access"] }, client, codeProvider: s.codeProvider, scopes: ["openid"], options: s.options, signal: new AbortController().signal })
+        await runAuthorizationCodeGrant({ authorizationServer: { ...authorizationServer, scopes_supported: ["openid", "offline_access"] }, client, codeProvider: s.codeProvider, scopes: ["openid"], options: s.options })
 
         assert.equal(s.authorizationUris[0]!.searchParams.get("scope"), "openid offline_access")
     })

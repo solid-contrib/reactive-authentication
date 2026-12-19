@@ -36,8 +36,8 @@ export class LwsTokenExchangeTargetProvider implements TokenExchangeTargetProvid
         return legacy !== undefined && isWithinRealm(new URL(request.url), legacy.realm)
     }
 
-    async getTarget(request: Request, response: Response, signal: AbortSignal, options?: oauth.HttpRequestOptions<string, any>): Promise<TokenExchangeTarget> {
-        const discovered = await discoverProtectedResource(response, this.#storageRootProvider, signal, options)
+    async getTarget(request: Request, response: Response, options?: oauth.HttpRequestOptions<string, any>): Promise<TokenExchangeTarget> {
+        const discovered = await discoverProtectedResource(response, this.#storageRootProvider, options)
         if (discovered !== undefined) {
             return discovered
         }
