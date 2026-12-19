@@ -5,6 +5,6 @@ export type RefreshGrantParameters = {
     authorizationServer: oauth.AuthorizationServer,
     client: oauth.Client,
     refreshToken: string,
-    dpop?: oauth.DPoPHandle,
+    dpop?: oauth.DPoPHandle | undefined,
     options?: HttpRequestOptions | undefined,
 }

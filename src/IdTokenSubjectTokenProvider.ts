@@ -60,7 +60,7 @@ export class IdTokenSubjectTokenProvider implements SubjectTokenProvider {
         const { idToken, dpopKey } = await navigator.locks.request(lockName(issuer), async _ =>
             await this.#getCachedEntry(issuer, options))
 
-        return { token: idToken, type: idTokenType, ...(dpopKey === undefined ? {} : { dpopKey }) }
+        return { token: idToken, type: idTokenType, dpopKey }
     }
 
     async invalidate(request: Request, subjectToken: SubjectToken): Promise<void> {
@@ -110,7 +110,7 @@ export class IdTokenSubjectTokenProvider implements SubjectTokenProvider {
             authorizationServer,
             client,
             codeProvider: this.#codeProvider,
-            ...(dpopKey && { dpop: oauth.DPoP({}, dpopKey) }),
+            dpop: dpopKey && oauth.DPoP({}, dpopKey),
             scopes: ["openid", "webid"], // TODO: The webid scope is specific to Solid-OIDC. Make it configurable.
             options,
         })
@@ -134,7 +134,7 @@ export class IdTokenSubjectTokenProvider implements SubjectTokenProvider {
                 authorizationServer: cached.authorizationServer,
                 client: cached.client,
                 refreshToken: cached.refreshToken,
-                ...(cached.dpopKey && { dpop: oauth.DPoP({}, cached.dpopKey) }),
+                dpop: cached.dpopKey && oauth.DPoP({}, cached.dpopKey),
                 options,
             })
         } catch (e) {

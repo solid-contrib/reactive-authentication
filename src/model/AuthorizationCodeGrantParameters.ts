@@ -6,7 +6,7 @@ export type AuthorizationCodeGrantParameters = {
     authorizationServer: oauth.AuthorizationServer,
     client: oauth.Client,
     codeProvider: CodeProvider,
-    dpop?: oauth.DPoPHandle,
+    dpop?: oauth.DPoPHandle | undefined,
     scopes: string[],
     options?: HttpRequestOptions | undefined,
 }
