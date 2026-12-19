@@ -1,4 +1,5 @@
 import { WebIdRequestCancelledError } from "./WebIdRequestCancelledError.js"
+import { type HttpRequestOptions } from "./model/HttpRequestOptions.js"
 
 const onlyOnce = { once: true }
 const searchString = "YOUR_USERNAME"
@@ -69,7 +70,7 @@ export class WebIdPicker extends HTMLElement {
         }
     }
 
-    async getWebId(request: Request): Promise<URL> {
+    async getWebId(request: Request, options?: HttpRequestOptions): Promise<URL> {
         return await navigator.locks.request("WebIdPicker.getWebId", async _ => {
             this.#input.value = ""
             this.#code.innerText = request.url
@@ -79,7 +80,7 @@ export class WebIdPicker extends HTMLElement {
             const { promise, reject, resolve } = Promise.withResolvers<URL>()
 
             const onClose = () => {
-                request.signal.removeEventListener("abort", onAbort)
+                options?.signal?.removeEventListener("abort", onAbort)
                 if (this.#dialog.returnValue !== "") {
                     resolve(new URL(this.#dialog.returnValue))
                 } else {
@@ -89,10 +90,10 @@ export class WebIdPicker extends HTMLElement {
             const onAbort = () => {
                 this.#dialog.removeEventListener("close", onClose)
                 this.#dialog.close()
-                reject(request.signal.reason)
+                reject(options?.signal?.reason)
             }
 
-            request.signal.addEventListener("abort", onAbort, onlyOnce)
+            options?.signal?.addEventListener("abort", onAbort, onlyOnce)
             this.#dialog.addEventListener("close", onClose, onlyOnce)
 
             return await promise

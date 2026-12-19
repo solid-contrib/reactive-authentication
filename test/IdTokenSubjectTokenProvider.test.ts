@@ -116,7 +116,7 @@ function setup(behavior: Behavior = {}) {
 
         return {
             getSubjectToken: request => raw.getSubjectToken(request, options),
-            invalidate: (request, subjectToken) => raw.invalidate(request, subjectToken),
+            invalidate: (request, subjectToken) => raw.invalidate(request, subjectToken, options),
         }
     }
     const provider = create()

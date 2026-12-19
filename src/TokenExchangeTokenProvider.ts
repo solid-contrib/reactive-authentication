@@ -108,7 +108,7 @@ export class TokenExchangeTokenProvider implements TokenProvider {
                 throw e
             }
 
-            await this.#subjectTokenProvider.invalidate(request, subjectToken)
+            await this.#subjectTokenProvider.invalidate(request, subjectToken, options)
 
             const retrySubjectToken = await this.#subjectTokenProvider.getSubjectToken(request, options)
             return await this.#sendExchange(authorizationServer, resource, retrySubjectToken, options)

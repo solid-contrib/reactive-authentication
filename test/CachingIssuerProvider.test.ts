@@ -3,6 +3,7 @@ import { describe, it } from "node:test"
 import { CachingIssuerProvider } from "../src/CachingIssuerProvider.js"
 import { MemoryCache } from "../src/MemoryCache.js"
 import { type IssuerProvider } from "../src/model/IssuerProvider.js"
+import { type HttpRequestOptions } from "../src/model/HttpRequestOptions.js"
 import { type CacheKeyProvider } from "../src/model/CacheKeyProvider.js"
 
 const cacheKeyProvider: CacheKeyProvider = {
@@ -13,13 +14,15 @@ const cacheKeyProvider: CacheKeyProvider = {
 
 function countingProvider() {
     const calls: Request[] = []
+    const received: (HttpRequestOptions | undefined)[] = []
     const original: IssuerProvider = {
-        async getIssuer(request) {
+        async getIssuer(request, options) {
             calls.push(request)
+            received.push(options)
             return new URL("https://issuer.example")
         },
     }
-    return { original, calls }
+    return { original, calls, received }
 }
 
 describe("CachingIssuerProvider", () => {
@@ -45,5 +48,15 @@ describe("CachingIssuerProvider", () => {
 
         assert.equal(issuer.href, "https://cached.example/")
         assert.equal(calls.length, 0)
+    })
+
+    it("passes the options to the original", async () => {
+        const { original, received } = countingProvider()
+        const provider = new CachingIssuerProvider({ original, cacheKeyProvider })
+        const options = { signal: new AbortController().signal }
+
+        await provider.getIssuer(new Request("https://rs.example/a"), options)
+
+        assert.equal(received[0], options)
     })
 })

@@ -54,7 +54,7 @@ export class IdTokenSubjectTokenProvider implements SubjectTokenProvider {
     }
 
     async getSubjectToken(request: Request, options?: HttpRequestOptions): Promise<SubjectToken> {
-        const issuer = await this.#issuerProvider.getIssuer(request)
+        const issuer = await this.#issuerProvider.getIssuer(request, options)
 
         // One queue per issuer, so that a refresh token is never used twice.
         const { idToken, dpopKey } = await navigator.locks.request(lockName(issuer), async _ =>
@@ -63,8 +63,8 @@ export class IdTokenSubjectTokenProvider implements SubjectTokenProvider {
         return { token: idToken, type: idTokenType, dpopKey }
     }
 
-    async invalidate(request: Request, subjectToken: SubjectToken): Promise<void> {
-        const issuer = await this.#issuerProvider.getIssuer(request)
+    async invalidate(request: Request, subjectToken: SubjectToken, options?: HttpRequestOptions): Promise<void> {
+        const issuer = await this.#issuerProvider.getIssuer(request, options)
 
         await navigator.locks.request(lockName(issuer), async _ => {
             const cached = await this.#cache.getItem(issuer.href)

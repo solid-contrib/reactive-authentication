@@ -13,5 +13,5 @@ export interface SubjectTokenProvider {
     /**
      * Discards a subject token that an authorization server rejected, so that the next call to {@link getSubjectToken} for the same request obtains a new one. A subject token that is no longer the cached one is ignored.
      */
-    invalidate(request: Request, subjectToken: SubjectToken): Promise<void>,
+    invalidate(request: Request, subjectToken: SubjectToken, options?: HttpRequestOptions): Promise<void>,
 }

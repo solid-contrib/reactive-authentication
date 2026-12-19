@@ -46,7 +46,7 @@ export class BearerTokenProvider implements TokenProvider {
     }
 
     async upgrade(request: Request, _: Response, options?: HttpRequestOptions): Promise<Request> {
-        const issuer = await this.#issuerProvider.getIssuer(request)
+        const issuer = await this.#issuerProvider.getIssuer(request, options)
 
         const authorizationServer = await this.#authorizationServerProvider.getAuthorizationServer(issuer, options)
 

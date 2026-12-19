@@ -51,7 +51,7 @@ export class DPoPTokenProvider implements TokenProvider {
     async upgrade(request: Request, _: Response, options?: HttpRequestOptions): Promise<Request> {
         // Form a queue per issuer to never reuse refresh tokens.
         // The token obtained here is reused for every request with the same issuer (see #cache).
-        const issuer = await this.#issuerProvider.getIssuer(request)
+        const issuer = await this.#issuerProvider.getIssuer(request, options)
         const lockName = `DPoPTokenProvider.upgrade[${issuer.href}]`
         const { dpopKey, tokenResult: { access_token } } = await navigator.locks.request(lockName, async _ =>
             await this.#getCachedToken(request, issuer, options))
