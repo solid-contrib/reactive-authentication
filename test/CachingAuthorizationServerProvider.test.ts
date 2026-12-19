@@ -19,6 +19,16 @@ function countingProvider() {
 }
 
 describe("CachingAuthorizationServerProvider", () => {
+    it("passes the options to the original", async () => {
+        let received: oauth.HttpRequestOptions<string, any> | undefined
+        const requestOptions = {} as oauth.HttpRequestOptions<string, any>
+        const provider = new CachingAuthorizationServerProvider({ original: { async getAuthorizationServer(i, _, o) { received = o; return { issuer: i.href } } } })
+
+        await provider.getAuthorizationServer(issuer, new AbortController().signal, requestOptions)
+
+        assert.equal(received, requestOptions)
+    })
+
     it("does not call the original again for the same issuer", async () => {
         const { original, calls } = countingProvider()
         const provider = new CachingAuthorizationServerProvider({ original })

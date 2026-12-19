@@ -128,12 +128,23 @@ describe("fetchStorageRoot", () => {
 })
 
 describe("CachingStorageRootProvider", () => {
+    it("passes the options to the original", async () => {
+        let received: oauth.HttpRequestOptions<string, any> | undefined
+        const requestOptions = {} as oauth.HttpRequestOptions<string, any>
+        const provider = new CachingStorageRootProvider({ original: { async getStorageRoot(_, __, o) { received = o; return "https://storage.example/root/" } } })
+
+        await provider.getStorageRoot(storage, signal, requestOptions)
+
+        assert.equal(received, requestOptions)
+    })
+
     it("requests the storage description once", async () => {
         const calls: Call[] = []
-        const provider = new CachingStorageRootProvider({ original: new LwsStorageRootProvider({ httpRequestOptions: options(json(description()), calls) }) })
+        const provider = new CachingStorageRootProvider({ original: new LwsStorageRootProvider() })
+        const requestOptions = options(json(description()), calls)
 
-        const first = await provider.getStorageRoot(storage, signal)
-        const second = await provider.getStorageRoot(storage, signal)
+        const first = await provider.getStorageRoot(storage, signal, requestOptions)
+        const second = await provider.getStorageRoot(storage, signal, requestOptions)
 
         assert.equal(first, "https://storage.example/root/")
         assert.equal(second, first)
@@ -144,21 +155,22 @@ describe("CachingStorageRootProvider", () => {
         const calls: Call[] = []
         const cache = new MemoryCache<string>
         await cache.setItem(storage, "https://storage.example/cached/")
-        const provider = new CachingStorageRootProvider({ original: new LwsStorageRootProvider({ httpRequestOptions: options(json(description()), calls) }), cache })
+        const provider = new CachingStorageRootProvider({ original: new LwsStorageRootProvider(), cache })
 
-        assert.equal(await provider.getStorageRoot(storage, signal), "https://storage.example/cached/")
+        assert.equal(await provider.getStorageRoot(storage, signal, options(json(description()), calls)), "https://storage.example/cached/")
         assert.equal(calls.length, 0)
     })
 
     it("does not cache a failure", async () => {
         const calls: Call[] = []
         let status = 500
-        const provider = new CachingStorageRootProvider({ original: new LwsStorageRootProvider({ httpRequestOptions: options(() => Response.json(description(), { status }), calls) }) })
+        const provider = new CachingStorageRootProvider({ original: new LwsStorageRootProvider() })
+        const requestOptions = options(() => Response.json(description(), { status }), calls)
 
-        await assert.rejects(provider.getStorageRoot(storage, signal))
+        await assert.rejects(provider.getStorageRoot(storage, signal, requestOptions))
         status = 200
 
-        assert.equal(await provider.getStorageRoot(storage, signal), "https://storage.example/root/")
+        assert.equal(await provider.getStorageRoot(storage, signal, requestOptions), "https://storage.example/root/")
         assert.equal(calls.length, 2)
     })
 })

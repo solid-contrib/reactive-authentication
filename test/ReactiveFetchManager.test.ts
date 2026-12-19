@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import { afterEach, beforeEach, describe, it } from "node:test"
+import * as oauth from "oauth4webapi"
 import { BearerTokenProvider } from "../src/BearerTokenProvider.js"
 import { parseChallenges } from "../src/parseChallenges.js"
 import { ReactiveFetchManager } from "../src/ReactiveFetchManager.js"
@@ -49,6 +50,32 @@ describe("ReactiveFetchManager", () => {
             }])
             assert.equal(response.headers.get("Link"), '<https://storage.example/>; rel="https://www.w3.org/ns/lws#storage"')
         }
+    })
+})
+
+describe("ReactiveFetchManager with options", () => {
+    const originalFetch = globalThis.fetch
+
+    afterEach(() => {
+        globalThis.fetch = originalFetch
+    })
+
+    it("passes the constructor options to upgrade", async () => {
+        let calls = 0
+        globalThis.fetch = async () => calls++ === 0 ? new Response(null, { status: 401 }) : new Response(null, { status: 200 })
+        let received: oauth.HttpRequestOptions<string, any> | undefined
+        const options = { [oauth.allowInsecureRequests]: true } as oauth.HttpRequestOptions<string, any>
+        const provider: TokenProvider = {
+            matches: async () => true,
+            upgrade: async (request, _, o) => {
+                received = o
+                return request
+            },
+        }
+
+        await new ReactiveFetchManager([provider], options).fetch("https://storage.example/resource")
+
+        assert.equal(received, options)
     })
 })
 

@@ -1,4 +1,3 @@
-import type * as oauth from "oauth4webapi"
 import { type CodeProvider } from "./CodeProvider.js"
 import { type IssuerProvider } from "./IssuerProvider.js"
 import { type AuthorizationServerProvider } from "./AuthorizationServerProvider.js"
@@ -11,5 +10,4 @@ export type BearerTokenProviderOptions = {
     authorizationServerProvider: AuthorizationServerProvider,
     clientProvider: ClientProvider,
     audience: Iterable<URLPattern>,
-    httpRequestOptions?: oauth.HttpRequestOptions<string, any> | undefined,
 }

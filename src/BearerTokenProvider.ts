@@ -19,10 +19,9 @@ export class BearerTokenProvider implements TokenProvider {
     readonly #authorizationServerProvider: AuthorizationServerProvider
     readonly #clientProvider: ClientProvider
     readonly #audience: readonly URLPattern[]
-    readonly #httpRequestOptions: oauth.HttpRequestOptions<string, any> | undefined
 
     constructor(options: BearerTokenProviderOptions) {
-        const { callbackUri, codeProvider, issuerProvider, authorizationServerProvider, clientProvider, audience, httpRequestOptions } = options
+        const { callbackUri, codeProvider, issuerProvider, authorizationServerProvider, clientProvider, audience } = options
 
         this.#callbackUri = callbackUri
         this.#codeProvider = codeProvider
@@ -30,7 +29,6 @@ export class BearerTokenProvider implements TokenProvider {
         this.#authorizationServerProvider = authorizationServerProvider
         this.#clientProvider = clientProvider
         this.#audience = toAudience(audience)
-        this.#httpRequestOptions = httpRequestOptions
     }
 
     async matches(request: Request, response: Response): Promise<boolean> {
@@ -45,12 +43,12 @@ export class BearerTokenProvider implements TokenProvider {
         return parseChallenges(response.headers.get("WWW-Authenticate")).some(({ scheme }) => scheme === "bearer")
     }
 
-    async upgrade(request: Request): Promise<Request> {
+    async upgrade(request: Request, _: Response, options?: oauth.HttpRequestOptions<string, any>): Promise<Request> {
         const issuer = await this.#issuerProvider.getIssuer(request)
 
-        const authorizationServer = await this.#authorizationServerProvider.getAuthorizationServer(issuer, request.signal)
+        const authorizationServer = await this.#authorizationServerProvider.getAuthorizationServer(issuer, request.signal, options)
 
-        const clientRegistration = await this.#clientProvider.getClient(authorizationServer, this.#callbackUri, request.signal)
+        const clientRegistration = await this.#clientProvider.getClient(authorizationServer, this.#callbackUri, request.signal, options)
         const redirectUri = redirectUriOf(clientRegistration)
         const responseType = responseTypeOf(clientRegistration)
 
@@ -77,7 +75,7 @@ export class BearerTokenProvider implements TokenProvider {
         using authorizationCodeResponse = await this.#codeProvider.getCode(authorizationUri, request.signal)
         const authorizationCodeParams = oauth.validateAuthResponse(authorizationServer, clientRegistration, new URL(authorizationCodeResponse.value))
 
-        const tokenResponse = await oauth.authorizationCodeGrantRequest(authorizationServer, clientRegistration, clientAuth, authorizationCodeParams, this.#callbackUri, codeVerifier, this.#httpRequestOptions)
+        const tokenResponse = await oauth.authorizationCodeGrantRequest(authorizationServer, clientRegistration, clientAuth, authorizationCodeParams, this.#callbackUri, codeVerifier, options)
 
         const tokenResult = await oauth.processAuthorizationCodeResponse(authorizationServer, clientRegistration, tokenResponse)
 

@@ -1,19 +1,21 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 import * as oauth from "oauth4webapi"
+import { type AuthorizationServerProvider } from "../../src/model/AuthorizationServerProvider.js"
 import { LwsDiscoveryAuthorizationServerProvider } from "../../src/lws/LwsDiscoveryAuthorizationServerProvider.js"
 
 type Call = { url: string, init: RequestInit | undefined }
 
-function createProvider(respond: (url: string) => Response, calls: Call[] = []): LwsDiscoveryAuthorizationServerProvider {
-    return new LwsDiscoveryAuthorizationServerProvider({
-        httpRequestOptions: {
-            [oauth.customFetch]: async (url: string, init?: RequestInit) => {
-                calls.push({ url, init })
-                return respond(url)
-            },
+function createProvider(respond: (url: string) => Response, calls: Call[] = []): AuthorizationServerProvider {
+    const provider = new LwsDiscoveryAuthorizationServerProvider()
+    const options = {
+        [oauth.customFetch]: async (url: string, init?: RequestInit) => {
+            calls.push({ url, init })
+            return respond(url)
         },
-    })
+    }
+
+    return { getAuthorizationServer: (issuer, signal) => provider.getAuthorizationServer(issuer, signal, options) }
 }
 
 function metadata(issuer: string, status = 200): Response {

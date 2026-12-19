@@ -1,13 +1,16 @@
+import type * as oauth from "oauth4webapi"
 import { type TokenProvider } from "./model/TokenProvider.js"
 
 export class ReactiveFetchManager extends EventTarget {
     readonly #globalFetch: typeof globalThis.fetch
     readonly #providers: Iterable<TokenProvider>
+    readonly #options: oauth.HttpRequestOptions<string, any> | undefined
 
-    constructor(providers: Iterable<TokenProvider>) {
+    constructor(providers: Iterable<TokenProvider>, options?: oauth.HttpRequestOptions<string, any>) {
         super()
 
         this.#providers = providers
+        this.#options = options
 
         this.#globalFetch = globalThis.fetch
     }
@@ -32,7 +35,7 @@ export class ReactiveFetchManager extends EventTarget {
             return response
         }
 
-        const upgraded = await provider.upgrade(request, response)
+        const upgraded = await provider.upgrade(request, response, this.#options)
         return this.#globalFetch.call(undefined, upgraded)
     }
 

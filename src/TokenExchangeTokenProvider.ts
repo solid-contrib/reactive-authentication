@@ -42,18 +42,16 @@ export class TokenExchangeTokenProvider implements TokenProvider {
     readonly #subjectTokenProvider: SubjectTokenProvider
     readonly #authorizationServerProvider: AuthorizationServerProvider
     readonly #audience: readonly URLPattern[]
-    readonly #httpRequestOptions: oauth.HttpRequestOptions<string, any> | undefined
     readonly #cache: Cache<TokenExchangeCacheEntry>
     readonly #dpopAdapter: TokenExchangeDPoPAdapter
 
     constructor(options: TokenExchangeTokenProviderOptions) {
-        const { targetProvider, subjectTokenProvider, authorizationServerProvider, audience, httpRequestOptions, cache = new MemoryCache, dpopAdapter = handle => handle } = options
+        const { targetProvider, subjectTokenProvider, authorizationServerProvider, audience, cache = new MemoryCache, dpopAdapter = handle => handle } = options
 
         this.#targetProvider = targetProvider
         this.#subjectTokenProvider = subjectTokenProvider
         this.#authorizationServerProvider = authorizationServerProvider
         this.#audience = toAudience(audience)
-        this.#httpRequestOptions = httpRequestOptions
         this.#cache = cache
         this.#dpopAdapter = dpopAdapter
     }
@@ -66,13 +64,13 @@ export class TokenExchangeTokenProvider implements TokenProvider {
         return await this.#targetProvider.matches(request, response)
     }
 
-    async upgrade(request: Request, response: Response): Promise<Request> {
-        const { issuer, resource } = await this.#targetProvider.getTarget(request, response, request.signal)
+    async upgrade(request: Request, response: Response, options?: oauth.HttpRequestOptions<string, any>): Promise<Request> {
+        const { issuer, resource } = await this.#targetProvider.getTarget(request, response, request.signal, options)
         const key = `${issuer} ${resource}`
 
         // One queue per authorization server and resource, so that concurrent requests share one token exchange.
         const { accessToken, tokenType, dpopKey } = await navigator.locks.request(`TokenExchangeTokenProvider.upgrade[${key}]`, async _ =>
-            await this.#getCachedEntry(key, issuer, resource, request))
+            await this.#getCachedEntry(key, issuer, resource, request, options))
 
         const headers = new Headers(request.headers)
         if (tokenType.toLowerCase() === "dpop" && dpopKey !== undefined) {
@@ -85,25 +83,25 @@ export class TokenExchangeTokenProvider implements TokenProvider {
         return new Request(request, { headers })
     }
 
-    async #getCachedEntry(key: string, issuer: string, resource: string, request: Request): Promise<TokenExchangeCacheEntry> {
+    async #getCachedEntry(key: string, issuer: string, resource: string, request: Request, options?: oauth.HttpRequestOptions<string, any>): Promise<TokenExchangeCacheEntry> {
         const cached = await this.#cache.getItem(key)
         if (cached !== null && Date.now() <= cached.expiresAt - headroom) {
             return cached
         }
 
-        const fresh = await this.#exchange(issuer, resource, request)
+        const fresh = await this.#exchange(issuer, resource, request, options)
         await this.#cache.setItem(key, fresh)
 
         return fresh
     }
 
-    async #exchange(issuer: string, resource: string, request: Request): Promise<TokenExchangeCacheEntry> {
+    async #exchange(issuer: string, resource: string, request: Request, options?: oauth.HttpRequestOptions<string, any>): Promise<TokenExchangeCacheEntry> {
         const signal = request.signal
-        const authorizationServer = await this.#authorizationServerProvider.getAuthorizationServer(new URL(issuer), signal)
+        const authorizationServer = await this.#authorizationServerProvider.getAuthorizationServer(new URL(issuer), signal, options)
 
-        const subjectToken = await this.#subjectTokenProvider.getSubjectToken(request, signal)
+        const subjectToken = await this.#subjectTokenProvider.getSubjectToken(request, signal, options)
         try {
-            return await this.#sendExchange(authorizationServer, resource, subjectToken, signal)
+            return await this.#sendExchange(authorizationServer, resource, subjectToken, signal, options)
         } catch (e) {
             if (!isRejectedSubjectToken(e)) {
                 throw e
@@ -111,12 +109,12 @@ export class TokenExchangeTokenProvider implements TokenProvider {
 
             await this.#subjectTokenProvider.invalidate(request, subjectToken)
 
-            const retrySubjectToken = await this.#subjectTokenProvider.getSubjectToken(request, signal)
-            return await this.#sendExchange(authorizationServer, resource, retrySubjectToken, signal)
+            const retrySubjectToken = await this.#subjectTokenProvider.getSubjectToken(request, signal, options)
+            return await this.#sendExchange(authorizationServer, resource, retrySubjectToken, signal, options)
         }
     }
 
-    async #sendExchange(authorizationServer: oauth.AuthorizationServer, resource: string, subjectToken: SubjectToken, signal: AbortSignal): Promise<TokenExchangeCacheEntry> {
+    async #sendExchange(authorizationServer: oauth.AuthorizationServer, resource: string, subjectToken: SubjectToken, signal: AbortSignal, options?: oauth.HttpRequestOptions<string, any>): Promise<TokenExchangeCacheEntry> {
         // No key when the authorization server does not advertise DPoP, so that DPoP is not offered to one that cannot handle it.
         const dpopKey = subjectToken.dpopKey ?? (authorizationServer.dpop_signing_alg_values_supported === undefined
             ? undefined
@@ -128,7 +126,7 @@ export class TokenExchangeTokenProvider implements TokenProvider {
                 resource,
                 subject_token: subjectToken.token,
                 subject_token_type: subjectToken.type,
-            }, { ...this.#httpRequestOptions, signal, ...(dpop && { DPoP: dpop }) })
+            }, { ...options, signal, ...(dpop && { DPoP: dpop }) })
 
             return await oauth.processGenericTokenEndpointResponse(authorizationServer, anonymousClient, response)
         })
