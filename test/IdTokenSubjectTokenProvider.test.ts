@@ -1,13 +1,14 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 import * as oauth from "oauth4webapi"
-import { type AuthorizationServerProvider } from "../src/AuthorizationServerProvider.js"
+import { type AuthorizationServerProvider } from "../src/model/AuthorizationServerProvider.js"
 import { MemoryCache } from "../src/MemoryCache.js"
-import { type Cache } from "../src/Cache.js"
-import { type ClientProvider } from "../src/ClientProvider.js"
-import { type CodeProvider } from "../src/CodeProvider.js"
-import { type IssuerProvider } from "../src/IssuerProvider.js"
-import { IdTokenSubjectTokenProvider, idTokenType, type IdTokenSubjectTokenCacheEntry } from "../src/IdTokenSubjectTokenProvider.js"
+import { type Cache } from "../src/model/Cache.js"
+import { type ClientProvider } from "../src/model/ClientProvider.js"
+import { type CodeProvider } from "../src/model/CodeProvider.js"
+import { type IssuerProvider } from "../src/model/IssuerProvider.js"
+import { IdTokenSubjectTokenProvider, idTokenType } from "../src/IdTokenSubjectTokenProvider.js"
+import { type IdTokenSubjectTokenCacheEntry } from "../src/model/IdTokenSubjectTokenCacheEntry.js"
 
 const client: oauth.Client = {
     client_id: "client",
