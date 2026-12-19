@@ -1,6 +1,5 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
-import type * as oauth from "oauth4webapi"
 import { ClientIdClientProvider } from "../src/ClientIdClientProvider.js"
 
 describe("ClientIdClientProvider", () => {
@@ -14,7 +13,7 @@ describe("ClientIdClientProvider", () => {
         })
 
         const provider = new ClientIdClientProvider({ clientIdDocumentUri })
-        const client = await provider.getClient({ issuer: "https://issuer.example" } as oauth.AuthorizationServer, "https://resource.example", new AbortController().signal)
+        const client = await provider.getClient({ issuer: "https://issuer.example" }, "https://app.example/callback", new AbortController().signal)
 
         assert.deepEqual(client, document)
         assert.deepEqual(requested, [clientIdDocumentUri])

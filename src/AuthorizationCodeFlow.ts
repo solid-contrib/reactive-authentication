@@ -191,7 +191,7 @@ export class AuthorizationCodeFlow extends HTMLElement implements CodeProvider {
      *   const callbackUri = "http://localhost:8080/callback.html"
      *   const ui = document.querySelector("authorization-code-flow")
      *
-     *   const provider = new DPoPTokenProvider({callbackUri, codeProvider: ui.getCode.bind(ui)})
+     *   const provider = new DPoPTokenProvider({callbackUri, codeProvider: ui, issuerProvider, authorizationServerProvider, clientProvider, audience})
      *   new ReactiveFetchManager([provider])
      * </script>
      * ```
