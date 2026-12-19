@@ -1,3 +1,5 @@
+import { toOAuthOptions } from "./toOAuthOptions.js"
+import { type HttpRequestOptions } from "./model/HttpRequestOptions.js"
 import * as oauth from "oauth4webapi"
 import { parseChallenges } from "./parseChallenges.js"
 import { AuthorizationServer } from "oauth4webapi"
@@ -18,17 +20,15 @@ export class ClientCredentialsTokenProvider implements TokenProvider {
     readonly #issuerProvider: IssuerProvider
     readonly #authorizationServerProvider: AuthorizationServerProvider
     readonly #audience: readonly URLPattern[]
-    readonly #httpRequestOptions: oauth.HttpRequestOptions<string, any> | undefined
 
     constructor(options: ClientCredentialsTokenProviderOptions) {
-        const { clientId, clientSecret, issuerProvider, authorizationServerProvider, audience, httpRequestOptions } = options
+        const { clientId, clientSecret, issuerProvider, authorizationServerProvider, audience } = options
 
         this.#clientId = clientId
         this.#clientSecret = clientSecret
         this.#issuerProvider = issuerProvider
         this.#authorizationServerProvider = authorizationServerProvider
         this.#audience = toAudience(audience)
-        this.#httpRequestOptions = httpRequestOptions
     }
 
     async matches(request: Request, response: Response): Promise<boolean> {
@@ -40,10 +40,10 @@ export class ClientCredentialsTokenProvider implements TokenProvider {
         return parseChallenges(response.headers.get("WWW-Authenticate")).some(({ scheme }) => scheme === "dpop" || scheme === "bearer")
     }
 
-    async upgrade(request: Request): Promise<Request> {
-        const issuer = await this.#issuerProvider.getIssuer(request)
+    async upgrade(request: Request, _: Response, options?: HttpRequestOptions): Promise<Request> {
+        const issuer = await this.#issuerProvider.getIssuer(request, options)
 
-        const authorizationServer = await this.#authorizationServerProvider.getAuthorizationServer(issuer, request.signal)
+        const authorizationServer = await this.#authorizationServerProvider.getAuthorizationServer(issuer, options)
 
         const clientRegistration: oauth.Client = { client_id: this.#clientId, client_secret: this.#clientSecret }
 
@@ -52,9 +52,8 @@ export class ClientCredentialsTokenProvider implements TokenProvider {
 
         const tokenResult = await withDPoPNonceRetry(async () => {
             const tokenResponse = await oauth.clientCredentialsGrantRequest(authorizationServer, clientRegistration, this.#getClientAuth(authorizationServer, clientRegistration), { scope: "webid" }, {
-                ...this.#httpRequestOptions,
+                ...toOAuthOptions(options),
                 DPoP: dpop,
-                signal: request.signal,
             })
 
             return await oauth.processClientCredentialsResponse(authorizationServer, clientRegistration, tokenResponse)

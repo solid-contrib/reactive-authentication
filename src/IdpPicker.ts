@@ -4,6 +4,7 @@ import { type Quad } from "@rdfjs/types"
 import { ReactiveAuthenticationError } from "./ReactiveAuthenticationError.js"
 import { IssuerRequestCancelledError } from "./IssuerRequestCancelledError.js"
 import { type IssuerProvider } from "./model/IssuerProvider.js"
+import { type HttpRequestOptions } from "./model/HttpRequestOptions.js"
 import { type WebIdPicker } from "./WebIdPicker.js"
 import { WebIdAgent } from "./WebIdAgent.js"
 
@@ -63,6 +64,7 @@ export class IdpPicker extends HTMLElement implements IssuerProvider {
     #webIdButton!: HTMLButtonElement
     #webIdPicker: WebIdPicker | null = null
     #request?: Request
+    #options?: HttpRequestOptions | undefined
 
     /** @ignore */
     connectedCallback() {
@@ -90,9 +92,10 @@ export class IdpPicker extends HTMLElement implements IssuerProvider {
         this.#webIdButton.disabled = this.#webIdButton.hidden = this.#webIdPicker === null
     }
 
-    async getIssuer(request: Request): Promise<URL> {
+    async getIssuer(request: Request, options?: HttpRequestOptions): Promise<URL> {
         return await navigator.locks.request("IdpPicker.getIssuer", async _ => {
             this.#request = request
+            this.#options = options
             this.#input.value = ""
             this.#code.innerText = request.url
             this.#dialog.returnValue = ""
@@ -101,7 +104,7 @@ export class IdpPicker extends HTMLElement implements IssuerProvider {
             const { promise, reject, resolve } = Promise.withResolvers<URL>()
 
             const onClose = () => {
-                request.signal.removeEventListener("abort", onAbort)
+                options?.signal?.removeEventListener("abort", onAbort)
                 if (this.#dialog.returnValue !== "") {
                     resolve(new URL(this.#dialog.returnValue))
                 } else {
@@ -111,10 +114,10 @@ export class IdpPicker extends HTMLElement implements IssuerProvider {
             const onAbort = () => {
                 this.#dialog.removeEventListener("close", onClose)
                 this.#dialog.close()
-                reject(request.signal.reason)
+                reject(options?.signal?.reason)
             }
 
-            request.signal.addEventListener("abort", onAbort, onlyOnce)
+            options?.signal?.addEventListener("abort", onAbort, onlyOnce)
             this.#dialog.addEventListener("close", onClose, onlyOnce)
 
             return await promise
@@ -124,8 +127,8 @@ export class IdpPicker extends HTMLElement implements IssuerProvider {
     async #useWebId() {
         this.#webIdButton.disabled = true
         try {
-            const webid = await this.#webIdPicker!.getWebId(this.#request!)
-            const issuer = await issuerFromWebId(webid, this.#request!.signal)
+            const webid = await this.#webIdPicker!.getWebId(this.#request!, this.#options)
+            const issuer = await issuerFromWebId(webid, this.#options)
             this.#input.value = issuer.href
         } finally {
             this.#webIdButton.disabled = false
@@ -134,8 +137,8 @@ export class IdpPicker extends HTMLElement implements IssuerProvider {
     }
 }
 
-async function issuerFromWebId(webId: URL, signal: AbortSignal): Promise<URL> {
-    const response = await fetch(webId, { headers: { accept: "text/turtle" }, signal })
+async function issuerFromWebId(webId: URL, options?: HttpRequestOptions): Promise<URL> {
+    const response = await fetch(webId, { headers: { accept: "text/turtle" }, signal: options?.signal ?? null })
     if (!response.ok) {
         throw new ReactiveAuthenticationError("WebID profile could not be retrieved")
     }

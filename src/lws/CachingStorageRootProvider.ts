@@ -1,3 +1,4 @@
+import { type HttpRequestOptions } from "../model/HttpRequestOptions.js"
 import { type Cache } from "../model/Cache.js"
 import { MemoryCache } from "../MemoryCache.js"
 import { type StorageRootProvider } from "./model/StorageRootProvider.js"
@@ -17,13 +18,13 @@ export class CachingStorageRootProvider implements StorageRootProvider {
         this.#cache = cache
     }
 
-    async getStorageRoot(storageUri: string, signal: AbortSignal): Promise<string> {
+    async getStorageRoot(storageUri: string, options?: HttpRequestOptions): Promise<string> {
         const cached = await this.#cache.getItem(storageUri)
         if (cached !== null) {
             return cached
         }
 
-        const fresh = await this.#original.getStorageRoot(storageUri, signal)
+        const fresh = await this.#original.getStorageRoot(storageUri, options)
         await this.#cache.setItem(storageUri, fresh)
         return fresh
     }

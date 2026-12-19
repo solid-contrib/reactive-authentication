@@ -1,3 +1,4 @@
+import { allowInsecureRequests, type HttpRequestOptions } from "../src/model/HttpRequestOptions.js"
 import assert from "node:assert/strict"
 import { afterEach, beforeEach, describe, it } from "node:test"
 import { BearerTokenProvider } from "../src/BearerTokenProvider.js"
@@ -49,6 +50,51 @@ describe("ReactiveFetchManager", () => {
             }])
             assert.equal(response.headers.get("Link"), '<https://storage.example/>; rel="https://www.w3.org/ns/lws#storage"')
         }
+    })
+})
+
+describe("ReactiveFetchManager with options", () => {
+    const originalFetch = globalThis.fetch
+
+    afterEach(() => {
+        globalThis.fetch = originalFetch
+    })
+
+    it("passes the constructor options to upgrade", async () => {
+        let calls = 0
+        globalThis.fetch = async () => calls++ === 0 ? new Response(null, { status: 401 }) : new Response(null, { status: 200 })
+        let received: HttpRequestOptions | undefined
+        const options = { [allowInsecureRequests]: true } as HttpRequestOptions
+        const provider: TokenProvider = {
+            matches: async () => true,
+            upgrade: async (request, _, o) => {
+                received = o
+                return request
+            },
+        }
+
+        await new ReactiveFetchManager([provider], options).fetch("https://storage.example/resource")
+
+        assert.equal(received?.[allowInsecureRequests], true)
+    })
+
+    it("passes the request signal in the options to upgrade", async () => {
+        let calls = 0
+        globalThis.fetch = async () => calls++ === 0 ? new Response(null, { status: 401 }) : new Response(null, { status: 200 })
+        let received: HttpRequestOptions | undefined
+        let requestSignal: AbortSignal | undefined
+        const provider: TokenProvider = {
+            matches: async () => true,
+            upgrade: async (request, _, o) => {
+                received = o
+                requestSignal = request.signal
+                return request
+            },
+        }
+
+        await new ReactiveFetchManager([provider]).fetch(new Request("https://storage.example/resource"))
+
+        assert.equal(received?.signal, requestSignal)
     })
 })
 

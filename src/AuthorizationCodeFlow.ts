@@ -1,3 +1,4 @@
+import { type HttpRequestOptions } from "./model/HttpRequestOptions.js"
 import { CodeRequestCancelledError } from "./CodeRequestCancelledError.js"
 import { type CodeProvider } from "./model/CodeProvider.js"
 import { ValueWithCleanup } from "./ValueWithCleanup.js"
@@ -169,7 +170,7 @@ export class AuthorizationCodeFlow extends HTMLElement implements CodeProvider {
      * @remarks Only one flow runs at a time. Any number of calls
      *
      * @param {URL} authorizationUri - The endpoint that the user should be directed to for authorization.
-     * @param {AbortSignal} signal - An abort signal that can be used to cancel the authorization flow.
+     * @param {HttpRequestOptions} [options] - Request options. Its `signal` can be used to cancel the authorization flow.
      *
      * @return {Promise<string>} A promise that resolves with the authorization code received from the popup window.
      *
@@ -179,9 +180,9 @@ export class AuthorizationCodeFlow extends HTMLElement implements CodeProvider {
      * <script>
      *   const authorizationUri = new URL("http://example.com/authorize")
      *   const ui = document.querySelector("authorization-code-flow")
-     *   const signal = new AbortController().signal
+     *   const options = { signal: new AbortController().signal }
      *
-     *   const code = await ui.getCode(authorizationUri, signal)
+     *   const code = await ui.getCode(authorizationUri, options)
      * </script>
      * ```
      *
@@ -197,10 +198,10 @@ export class AuthorizationCodeFlow extends HTMLElement implements CodeProvider {
      * </script>
      * ```
      */
-    async getCode(authorizationUri: URL, signal: AbortSignal): Promise<Disposable & { readonly value: string }> {
+    async getCode(authorizationUri: URL, options?: HttpRequestOptions): Promise<Disposable & { readonly value: string }> {
         // One flow at a time, fellas
         return await navigator.locks.request("AuthorizationCodeFlow.getCode", async _ => {
-            signal.throwIfAborted()
+            options?.signal?.throwIfAborted()
 
             this.#authorizationUri = authorizationUri
 
@@ -216,7 +217,7 @@ export class AuthorizationCodeFlow extends HTMLElement implements CodeProvider {
                 }
 
                 channel.close()
-                signal.removeEventListener("abort", onAbort)
+                options?.signal?.removeEventListener("abort", onAbort)
                 this.#switchModal.close()
                 respondWithCode(message.data)
             }
@@ -226,10 +227,10 @@ export class AuthorizationCodeFlow extends HTMLElement implements CodeProvider {
                 this.#newModal.close()
                 this.#switchModal.close()
                 this.#authorizationWindow?.close()
-                cancelCodeRequest(signal.reason)
+                cancelCodeRequest(options?.signal?.reason)
             }
 
-            signal.addEventListener("abort", onAbort, onlyOnce)
+            options?.signal?.addEventListener("abort", onAbort, onlyOnce)
             channel.addEventListener("message", onMessage)
 
             this.#openAuthorizationWindow()
