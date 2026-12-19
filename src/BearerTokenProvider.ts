@@ -74,20 +74,11 @@ export class BearerTokenProvider implements TokenProvider {
         authorizationUri.searchParams.set("code_challenge", codeChallenge)
         authorizationUri.searchParams.set("code_challenge_method", "S256")
 
-        // igrant (nss) seems to not return nonce
-        // let nonce
-        // if (authorizationServer.code_challenge_methods_supported?.includes("S256") !== true) {
-        //     nonce = oauth.generateRandomNonce()
-        //     authorizationUri.searchParams.set("nonce", nonce)
-        // }
-
         using authorizationCodeResponse = await this.#codeProvider.getCode(authorizationUri, request.signal)
         const authorizationCodeParams = oauth.validateAuthResponse(authorizationServer, clientRegistration, new URL(authorizationCodeResponse.value))
 
         const tokenResponse = await oauth.authorizationCodeGrantRequest(authorizationServer, clientRegistration, clientAuth, authorizationCodeParams, this.#callbackUri, codeVerifier, this.#httpRequestOptions)
 
-        // jwt nonce missing in igrant
-        // const tokenResult = await oauth.processAuthorizationCodeResponse(authorizationServer, clientRegistration, tokenResponse, {expectedNonce: nonce})
         const tokenResult = await oauth.processAuthorizationCodeResponse(authorizationServer, clientRegistration, tokenResponse)
 
         const headers = new Headers(request.headers)
