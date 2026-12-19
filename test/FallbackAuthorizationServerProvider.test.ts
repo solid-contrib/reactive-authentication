@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 import * as oauth from "oauth4webapi"
-import { type AuthorizationServerProvider } from "../src/AuthorizationServerProvider.js"
+import { type AuthorizationServerProvider } from "../src/model/AuthorizationServerProvider.js"
 import { FallbackAuthorizationServerProvider } from "../src/FallbackAuthorizationServerProvider.js"
 
 const issuer = new URL("https://as.example")

@@ -1,27 +1,10 @@
 import * as oauth from "oauth4webapi"
-import { type CodeProvider } from "./CodeProvider.js"
 import { supportsOfflineAccess } from "./supportsOfflineAccess.js"
 import { withDPoPNonceRetry } from "./dpopNonce.js"
 import { redirectUriOf, responseTypeOf, clientSecretOf } from "./clientValues.js"
 import { authorizationEndpointOf } from "./authorizationServerValues.js"
-
-export type AuthorizationCodeGrantParameters = {
-    authorizationServer: oauth.AuthorizationServer,
-    client: oauth.Client,
-    codeProvider: CodeProvider,
-    dpop?: oauth.DPoPHandle,
-    scopes: string[],
-    options?: oauth.HttpRequestOptions<string, any> | undefined,
-    signal: AbortSignal,
-}
-
-export type RefreshGrantParameters = {
-    authorizationServer: oauth.AuthorizationServer,
-    client: oauth.Client,
-    refreshToken: string,
-    dpop?: oauth.DPoPHandle,
-    options?: oauth.HttpRequestOptions<string, any> | undefined,
-}
+import { type AuthorizationCodeGrantParameters } from "./model/AuthorizationCodeGrantParameters.js"
+import { type RefreshGrantParameters } from "./model/RefreshGrantParameters.js"
 
 /**
  * Runs the OAuth authorization code grant with PKCE and a nonce: first without user interaction (`prompt=none`), then

@@ -1,9 +1,6 @@
-import { type ClientProvider } from "./ClientProvider.js"
+import { type ClientProvider } from "./model/ClientProvider.js"
 import * as oauth from "oauth4webapi"
-
-export type ClientIdClientProviderOptions = {
-    clientIdDocumentUri: URL,
-}
+import { type ClientIdClientProviderOptions } from "./model/ClientIdClientProviderOptions.js"
 
 export class ClientIdClientProvider implements ClientProvider {
     readonly #clientIdDocumentUri: URL

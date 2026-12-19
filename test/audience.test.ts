@@ -3,7 +3,7 @@ import { describe, it } from "node:test"
 import { BearerTokenProvider } from "../src/BearerTokenProvider.js"
 import { ClientCredentialsTokenProvider } from "../src/ClientCredentialsTokenProvider.js"
 import { DPoPTokenProvider } from "../src/DPoPTokenProvider.js"
-import { type TokenProvider } from "../src/TokenProvider.js"
+import { type TokenProvider } from "../src/model/TokenProvider.js"
 import { matchAudience, toAudience } from "../src/audience.js"
 
 const audience = [new URLPattern("https://pod.example/alice{/*}?")]

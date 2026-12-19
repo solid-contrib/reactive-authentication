@@ -1,23 +1,14 @@
 import * as oauth from "oauth4webapi"
 import { parseChallenges } from "./parseChallenges.js"
-import { CodeProvider } from "./CodeProvider.js"
-import { TokenProvider } from "./TokenProvider.js"
-import { type IssuerProvider } from "./IssuerProvider.js"
-import { type AuthorizationServerProvider } from "./AuthorizationServerProvider.js"
-import { type ClientProvider } from "./ClientProvider.js"
+import { type CodeProvider } from "./model/CodeProvider.js"
+import { type TokenProvider } from "./model/TokenProvider.js"
+import { type IssuerProvider } from "./model/IssuerProvider.js"
+import { type AuthorizationServerProvider } from "./model/AuthorizationServerProvider.js"
+import { type ClientProvider } from "./model/ClientProvider.js"
 import { redirectUriOf, responseTypeOf, clientSecretOf } from "./clientValues.js"
 import { authorizationEndpointOf } from "./authorizationServerValues.js"
 import { matchAudience, toAudience } from "./audience.js"
-
-export type BearerTokenProviderOptions = {
-    callbackUri: string,
-    codeProvider: CodeProvider,
-    issuerProvider: IssuerProvider,
-    authorizationServerProvider: AuthorizationServerProvider,
-    clientProvider: ClientProvider,
-    audience: Iterable<URLPattern>,
-    httpRequestOptions?: oauth.HttpRequestOptions<string, any> | undefined,
-}
+import { type BearerTokenProviderOptions } from "./model/BearerTokenProviderOptions.js"
 
 export class BearerTokenProvider implements TokenProvider {
     readonly #callbackUri: string
@@ -81,7 +72,6 @@ export class BearerTokenProvider implements TokenProvider {
         authorizationUri.searchParams.set("code_challenge", codeChallenge)
         authorizationUri.searchParams.set("code_challenge_method", "S256")
 
-
         // igrant (nss) seems to not return nonce
         // let nonce
         // if (authorizationServer.code_challenge_methods_supported?.includes("S256") !== true) {
@@ -105,7 +95,6 @@ export class BearerTokenProvider implements TokenProvider {
         return new Request(request, { headers })
     }
 }
-
 
 /**
  * A variation of the original from oauth4webapi that does not url encode Id and secret.
