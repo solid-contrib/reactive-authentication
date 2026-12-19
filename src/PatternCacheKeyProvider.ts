@@ -1,9 +1,6 @@
-import { type CacheKeyProvider } from "./CacheKeyProvider.js"
+import { type CacheKeyProvider } from "./model/CacheKeyProvider.js"
 import { UnrecognizedRequestUriError } from "./UnrecognizedRequestUriError.js"
-
-export type PatternCacheKeyProviderOptions = {
-    patterns: Iterable<URLPattern>,
-}
+import { type PatternCacheKeyProviderOptions } from "./model/PatternCacheKeyProviderOptions.js"
 
 export class PatternCacheKeyProvider implements CacheKeyProvider {
     readonly #patterns: readonly URLPattern[]

@@ -1,21 +1,12 @@
 import * as oauth from "oauth4webapi"
 import { parseChallenges } from "../parseChallenges.js"
 import { ReactiveAuthenticationError } from "../ReactiveAuthenticationError.js"
-import { type TokenExchangeTarget, type TokenExchangeTargetProvider } from "../TokenExchangeTargetProvider.js"
+import { type TokenExchangeTarget } from "../model/TokenExchangeTarget.js"
+import { type TokenExchangeTargetProvider } from "../model/TokenExchangeTargetProvider.js"
 import { findLegacyLwsChallenge, isWithinRealm } from "./legacyLwsChallenge.js"
 import { discoverProtectedResource } from "./protectedResourceDiscovery.js"
-import { type StorageRootProvider } from "./storageDescription.js"
-
-export type LwsTokenExchangeTargetProviderOptions = {
-    /**
-     * Finds the storage root, for the validation of the discovered storage.
-     */
-    storageRootProvider: StorageRootProvider,
-    /**
-     * HTTP options for the discovery requests, for example to allow plain HTTP (see `allowInsecureRequests`).
-     */
-    httpRequestOptions?: oauth.HttpRequestOptions<string, any> | undefined,
-}
+import { type StorageRootProvider } from "./model/StorageRootProvider.js"
+import { type LwsTokenExchangeTargetProviderOptions } from "./model/LwsTokenExchangeTargetProviderOptions.js"
 
 /**
  * Finds the authorization server and the storage of a request from its 401 response, as defined in {@link https://w3c.github.io/lws-protocol/lws10-oauth/#authorization-server-discovery LWS10-OAUTH Authorization Server Discovery}.

@@ -1,5 +1,6 @@
 import { CodeRequestCancelledError } from "./CodeRequestCancelledError.js"
-import { type CodeProvider } from "./CodeProvider.js"
+import { type CodeProvider } from "./model/CodeProvider.js"
+import { ValueWithCleanup } from "./ValueWithCleanup.js"
 
 const authorizationWindowName = "oidcAuthentication"
 const onlyOnce = { once: true }
@@ -277,17 +278,5 @@ export class AuthorizationCodeFlow extends HTMLElement implements CodeProvider {
         this.#switchModal.close()
         this.#authorizationWindow?.close()
         this.#cancelCodeRequest?.call(undefined, new CodeRequestCancelledError(this.#authorizationUri!))
-    }
-}
-
-class ValueWithCleanup implements Disposable {
-    readonly #cleanup: () => void
-
-    constructor(public readonly value: string, cleanup: () => void) {
-        this.#cleanup = cleanup
-    }
-
-    [Symbol.dispose](): void {
-        this.#cleanup()
     }
 }

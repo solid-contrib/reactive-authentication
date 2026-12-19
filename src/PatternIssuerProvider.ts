@@ -1,14 +1,7 @@
-import { IssuerProvider } from "./IssuerProvider.js"
+import { type IssuerProvider } from "./model/IssuerProvider.js"
 import { UnrecognizedRequestUriError } from "./UnrecognizedRequestUriError.js"
-
-export type PatternMapping = {
-    pattern: RegExp,
-    result: string,
-}
-
-export type PatternIssuerProviderOptions = {
-    mappings: Iterable<PatternMapping>,
-}
+import { type PatternMapping } from "./model/PatternMapping.js"
+import { type PatternIssuerProviderOptions } from "./model/PatternIssuerProviderOptions.js"
 
 export class PatternIssuerProvider implements IssuerProvider {
     readonly #mappings: readonly PatternMapping[]
