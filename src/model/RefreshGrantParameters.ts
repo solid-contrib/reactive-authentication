@@ -1,3 +1,4 @@
+import { type HttpRequestOptions } from "./HttpRequestOptions.js"
 import type * as oauth from "oauth4webapi"
 
 export type RefreshGrantParameters = {
@@ -5,5 +6,5 @@ export type RefreshGrantParameters = {
     client: oauth.Client,
     refreshToken: string,
     dpop?: oauth.DPoPHandle,
-    options?: oauth.HttpRequestOptions<string, any> | undefined,
+    options?: HttpRequestOptions | undefined,
 }

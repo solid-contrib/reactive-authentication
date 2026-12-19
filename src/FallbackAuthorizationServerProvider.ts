@@ -1,3 +1,4 @@
+import { type HttpRequestOptions } from "./model/HttpRequestOptions.js"
 import * as oauth from "oauth4webapi"
 import { type AuthorizationServerProvider } from "./model/AuthorizationServerProvider.js"
 import { type FallbackAuthorizationServerProviderOptions } from "./model/FallbackAuthorizationServerProviderOptions.js"
@@ -20,7 +21,7 @@ export class FallbackAuthorizationServerProvider implements AuthorizationServerP
         this.#fallback = fallback
     }
 
-    async getAuthorizationServer(issuer: URL, options?: oauth.HttpRequestOptions<string, any>): Promise<oauth.AuthorizationServer> {
+    async getAuthorizationServer(issuer: URL, options?: HttpRequestOptions): Promise<oauth.AuthorizationServer> {
         try {
             return await this.#primary.getAuthorizationServer(issuer, options)
         } catch (error) {

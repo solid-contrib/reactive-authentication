@@ -1,4 +1,4 @@
-import type * as oauth from "oauth4webapi"
+import { type HttpRequestOptions } from "../model/HttpRequestOptions.js"
 import { type Cache } from "../model/Cache.js"
 import { MemoryCache } from "../MemoryCache.js"
 import { type StorageRootProvider } from "./model/StorageRootProvider.js"
@@ -18,7 +18,7 @@ export class CachingStorageRootProvider implements StorageRootProvider {
         this.#cache = cache
     }
 
-    async getStorageRoot(storageUri: string, options?: oauth.HttpRequestOptions<string, any>): Promise<string> {
+    async getStorageRoot(storageUri: string, options?: HttpRequestOptions): Promise<string> {
         const cached = await this.#cache.getItem(storageUri)
         if (cached !== null) {
             return cached

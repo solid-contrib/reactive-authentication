@@ -60,7 +60,7 @@ const dpopTokenProvider = new DPoPTokenProvider({ callbackUri, codeProvider, iss
 const manager = new ReactiveFetchManager([dpopTokenProvider])
 ```
 
-`ReactiveFetchManager` and `ReactiveAuthenticationClient` take optional `oauth.HttpRequestOptions` as their last constructor argument. They pass them to `upgrade` of the matching provider, which passes them to every HTTP request to the authorization server. For example, `new ReactiveFetchManager([dpopTokenProvider], allowInsecureRequests())` allows plain HTTP in local development.
+`ReactiveFetchManager` and `ReactiveAuthenticationClient` take optional `HttpRequestOptions` as their last constructor argument. They pass them to `upgrade` of the matching provider, which passes them to every HTTP request to the authorization server. For example, `new ReactiveFetchManager([dpopTokenProvider], { [allowInsecureRequests]: true })` allows plain HTTP in local development.
 
 ### Use an authenticated `fetch`
 

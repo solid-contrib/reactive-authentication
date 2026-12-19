@@ -1,3 +1,4 @@
+import { allowInsecureRequests, type HttpRequestOptions } from "../src/model/HttpRequestOptions.js"
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 import * as oauth from "oauth4webapi"
@@ -52,7 +53,7 @@ describe("FallbackAuthorizationServerProvider", () => {
     })
 
     it("passes the signal in the options to the fallback", async () => {
-        let received: oauth.HttpRequestOptions<string, any> | undefined
+        let received: HttpRequestOptions | undefined
         const signal = new AbortController().signal
         const provider = new FallbackAuthorizationServerProvider({
             primary: createProvider(async () => { throw notConform(404) }),
@@ -65,8 +66,8 @@ describe("FallbackAuthorizationServerProvider", () => {
     })
 
     it("passes the options to the primary and to the fallback", async () => {
-        const received: (oauth.HttpRequestOptions<string, any> | undefined)[] = []
-        const requestOptions = { [oauth.allowInsecureRequests]: true } as oauth.HttpRequestOptions<string, any>
+        const received: (HttpRequestOptions | undefined)[] = []
+        const requestOptions = { [allowInsecureRequests]: true } as HttpRequestOptions
         const provider = new FallbackAuthorizationServerProvider({
             primary: { getAuthorizationServer: async (_, o) => { received.push(o); throw notConform(404) } },
             fallback: { getAuthorizationServer: async (_, o) => { received.push(o); return fallbackServer } },

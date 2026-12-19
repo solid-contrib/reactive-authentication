@@ -1,3 +1,4 @@
+import { customFetch } from "../src/model/HttpRequestOptions.js"
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 import * as oauth from "oauth4webapi"
@@ -61,7 +62,7 @@ function setup(behavior: Behavior = {}) {
     }
 
     const options = {
-        [oauth.customFetch]: async (url: string, init: oauth.CustomFetchOptions<any, any>) => {
+        [customFetch]: async (url: string, init: oauth.CustomFetchOptions<any, any>) => {
             const issuer = new URL("./", url).href
             const body = new URLSearchParams(init.body as string)
             tokenRequests.push({ body, headers: new Headers(init.headers as HeadersInit) })

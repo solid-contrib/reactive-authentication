@@ -1,3 +1,5 @@
+import { toOAuthOptions } from "./toOAuthOptions.js"
+import { type HttpRequestOptions } from "./model/HttpRequestOptions.js"
 import * as oauth from "oauth4webapi"
 import * as DPoP from "dpop"
 import { type AuthorizationServerProvider } from "./model/AuthorizationServerProvider.js"
@@ -64,7 +66,7 @@ export class TokenExchangeTokenProvider implements TokenProvider {
         return await this.#targetProvider.matches(request, response)
     }
 
-    async upgrade(request: Request, response: Response, options?: oauth.HttpRequestOptions<string, any>): Promise<Request> {
+    async upgrade(request: Request, response: Response, options?: HttpRequestOptions): Promise<Request> {
         const { issuer, resource } = await this.#targetProvider.getTarget(request, response, options)
         const key = `${issuer} ${resource}`
 
@@ -83,7 +85,7 @@ export class TokenExchangeTokenProvider implements TokenProvider {
         return new Request(request, { headers })
     }
 
-    async #getCachedEntry(key: string, issuer: string, resource: string, request: Request, options?: oauth.HttpRequestOptions<string, any>): Promise<TokenExchangeCacheEntry> {
+    async #getCachedEntry(key: string, issuer: string, resource: string, request: Request, options?: HttpRequestOptions): Promise<TokenExchangeCacheEntry> {
         const cached = await this.#cache.getItem(key)
         if (cached !== null && Date.now() <= cached.expiresAt - headroom) {
             return cached
@@ -95,7 +97,7 @@ export class TokenExchangeTokenProvider implements TokenProvider {
         return fresh
     }
 
-    async #exchange(issuer: string, resource: string, request: Request, options?: oauth.HttpRequestOptions<string, any>): Promise<TokenExchangeCacheEntry> {
+    async #exchange(issuer: string, resource: string, request: Request, options?: HttpRequestOptions): Promise<TokenExchangeCacheEntry> {
         const authorizationServer = await this.#authorizationServerProvider.getAuthorizationServer(new URL(issuer), options)
 
         const subjectToken = await this.#subjectTokenProvider.getSubjectToken(request, options)
@@ -113,7 +115,7 @@ export class TokenExchangeTokenProvider implements TokenProvider {
         }
     }
 
-    async #sendExchange(authorizationServer: oauth.AuthorizationServer, resource: string, subjectToken: SubjectToken, options?: oauth.HttpRequestOptions<string, any>): Promise<TokenExchangeCacheEntry> {
+    async #sendExchange(authorizationServer: oauth.AuthorizationServer, resource: string, subjectToken: SubjectToken, options?: HttpRequestOptions): Promise<TokenExchangeCacheEntry> {
         // No key when the authorization server does not advertise DPoP, so that DPoP is not offered to one that cannot handle it.
         const dpopKey = subjectToken.dpopKey ?? (authorizationServer.dpop_signing_alg_values_supported === undefined
             ? undefined
@@ -125,7 +127,7 @@ export class TokenExchangeTokenProvider implements TokenProvider {
                 resource,
                 subject_token: subjectToken.token,
                 subject_token_type: subjectToken.type,
-            }, { ...options, ...(dpop && { DPoP: dpop }) })
+            }, { ...toOAuthOptions(options), ...(dpop && { DPoP: dpop }) })
 
             return await oauth.processGenericTokenEndpointResponse(authorizationServer, anonymousClient, response)
         })

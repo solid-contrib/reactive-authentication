@@ -1,12 +1,12 @@
-import type * as oauth from "oauth4webapi"
+import { type HttpRequestOptions } from "./model/HttpRequestOptions.js"
 import { type TokenProvider } from "./model/TokenProvider.js"
 
 export class ReactiveAuthenticationClient {
     readonly #fetch: typeof globalThis.fetch
     readonly #providers: Iterable<TokenProvider>
-    readonly #options: oauth.HttpRequestOptions<string, any> | undefined
+    readonly #options: HttpRequestOptions | undefined
 
-    constructor(fetch: typeof globalThis.fetch, providers: Iterable<TokenProvider>, options?: oauth.HttpRequestOptions<string, any>) {
+    constructor(fetch: typeof globalThis.fetch, providers: Iterable<TokenProvider>, options?: HttpRequestOptions) {
         this.#fetch = fetch
         this.#providers = providers
         this.#options = options

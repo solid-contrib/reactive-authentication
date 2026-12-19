@@ -1,12 +1,12 @@
-import type * as oauth from "oauth4webapi"
+import { type HttpRequestOptions } from "./model/HttpRequestOptions.js"
 import { type TokenProvider } from "./model/TokenProvider.js"
 
 export class ReactiveFetchManager extends EventTarget {
     readonly #globalFetch: typeof globalThis.fetch
     readonly #providers: Iterable<TokenProvider>
-    readonly #options: oauth.HttpRequestOptions<string, any> | undefined
+    readonly #options: HttpRequestOptions | undefined
 
-    constructor(providers: Iterable<TokenProvider>, options?: oauth.HttpRequestOptions<string, any>) {
+    constructor(providers: Iterable<TokenProvider>, options?: HttpRequestOptions) {
         super()
 
         this.#providers = providers

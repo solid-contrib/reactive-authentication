@@ -1,6 +1,6 @@
+import { allowInsecureRequests, customFetch, type HttpRequestOptions } from "../../src/model/HttpRequestOptions.js"
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
-import * as oauth from "oauth4webapi"
 import { CachingStorageRootProvider } from "../../src/lws/CachingStorageRootProvider.js"
 import { fetchStorageRoot } from "../../src/lws/storageDescription.js"
 import { LwsStorageRootProvider } from "../../src/lws/LwsStorageRootProvider.js"
@@ -10,7 +10,6 @@ import { ReactiveAuthenticationError } from "../../src/ReactiveAuthenticationErr
 type Call = { url: string, init: RequestInit | undefined }
 
 const storage = "https://storage.example/"
-const signal = new AbortController().signal
 
 function description(overrides: Record<string, unknown> = {}): Record<string, unknown> {
     return {
@@ -22,9 +21,9 @@ function description(overrides: Record<string, unknown> = {}): Record<string, un
     }
 }
 
-function options(respond: () => Response, calls: Call[] = []): oauth.HttpRequestOptions<string, any> {
+function options(respond: () => Response, calls: Call[] = []): HttpRequestOptions {
     return {
-        [oauth.customFetch]: async (url: string, init?: RequestInit) => {
+        [customFetch]: async (url: string, init?: RequestInit) => {
             calls.push({ url, init })
             return respond()
         },
@@ -122,15 +121,15 @@ describe("fetchStorageRoot", () => {
         await assert.rejects(fetchStorageRoot("http://storage.example/", options(json(description()), calls)))
         assert.equal(calls.length, 0)
 
-        await fetchStorageRoot("http://storage.example/", { ...options(json(description()), calls), [oauth.allowInsecureRequests]: true })
+        await fetchStorageRoot("http://storage.example/", { ...options(json(description()), calls), [allowInsecureRequests]: true })
         assert.equal(calls.length, 1)
     })
 })
 
 describe("CachingStorageRootProvider", () => {
     it("passes the options to the original", async () => {
-        let received: oauth.HttpRequestOptions<string, any> | undefined
-        const requestOptions = {} as oauth.HttpRequestOptions<string, any>
+        let received: HttpRequestOptions | undefined
+        const requestOptions = {} as HttpRequestOptions
         const provider = new CachingStorageRootProvider({ original: { async getStorageRoot(_, o) { received = o; return "https://storage.example/root/" } } })
 
         await provider.getStorageRoot(storage, requestOptions)

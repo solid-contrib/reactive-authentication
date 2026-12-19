@@ -1,6 +1,6 @@
+import { customFetch } from "../../src/model/HttpRequestOptions.js"
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
-import * as oauth from "oauth4webapi"
 import { LwsTokenExchangeTargetProvider } from "../../src/lws/LwsTokenExchangeTargetProvider.js"
 import { type TokenExchangeTargetProvider } from "../../src/model/TokenExchangeTargetProvider.js"
 import { type StorageRootProvider } from "../../src/lws/model/StorageRootProvider.js"
@@ -29,7 +29,7 @@ const legacy = (realm: string) => unauthorized({ "WWW-Authenticate": `Bearer rea
 function setup(metadataResource = requested) {
     const fetched: string[] = []
     const options = {
-        [oauth.customFetch]: async (url: string) => {
+        [customFetch]: async (url: string) => {
             fetched.push(url)
             assert.equal(url, metadataUri)
             return Response.json({ resource: metadataResource, authorization_servers: [issuer] })

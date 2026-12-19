@@ -1,3 +1,4 @@
+import { customFetch } from "../src/model/HttpRequestOptions.js"
 import assert from "node:assert/strict"
 import { createHash } from "node:crypto"
 import { describe, it } from "node:test"
@@ -42,7 +43,7 @@ function setup(behavior: Behavior = {}) {
     const forwarded: unknown[] = []
 
     const options = {
-        [oauth.customFetch]: async (url: string, init: oauth.CustomFetchOptions<any, any>) => {
+        [customFetch]: async (url: string, init: oauth.CustomFetchOptions<any, any>) => {
             assert.equal(url, tokenEndpoint)
             tokenRequests.push({ body: new URLSearchParams(init.body as string), headers: new Headers(init.headers as HeadersInit) })
 

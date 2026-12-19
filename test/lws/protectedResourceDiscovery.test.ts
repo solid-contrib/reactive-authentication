@@ -1,6 +1,6 @@
+import { allowInsecureRequests, customFetch, type HttpRequestOptions } from "../../src/model/HttpRequestOptions.js"
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
-import * as oauth from "oauth4webapi"
 import { discoverProtectedResource } from "../../src/lws/protectedResourceDiscovery.js"
 import { type StorageRootProvider } from "../../src/lws/model/StorageRootProvider.js"
 import { ReactiveAuthenticationError } from "../../src/ReactiveAuthenticationError.js"
@@ -10,7 +10,6 @@ type Call = { url: string, init: RequestInit | undefined }
 const requested = "https://storage.example/storage_1/photos/img.jpg"
 const metadataUri = "https://storage.example/.well-known/oauth-protected-resource/storage_1/photos/img.jpg"
 const storage = "https://storage.example/storage_1"
-const signal = new AbortController().signal
 
 function unauthorized(headers: Record<string, string> = {}, url = requested): Response {
     const response = new Response(null, {
@@ -25,9 +24,9 @@ function unauthorized(headers: Record<string, string> = {}, url = requested): Re
     return response
 }
 
-function options(respond: () => Response, calls: Call[] = []): oauth.HttpRequestOptions<string, any> {
+function options(respond: () => Response, calls: Call[] = []): HttpRequestOptions {
     return {
-        [oauth.customFetch]: async (url: string, init?: RequestInit) => {
+        [customFetch]: async (url: string, init?: RequestInit) => {
             calls.push({ url, init })
             return respond()
         },
@@ -131,7 +130,7 @@ describe("discoverProtectedResource", () => {
 
     it("rejects a failed metadata request", async () => {
         await rejects(discoverProtectedResource(unauthorized(), roots(storage), {
-            [oauth.customFetch]: async () => {
+            [customFetch]: async () => {
                 throw new TypeError("network")
             },
         }))
@@ -147,7 +146,7 @@ describe("discoverProtectedResource", () => {
 
         await assert.rejects(discoverProtectedResource(response, roots("http://storage.example/"), options(respond)))
 
-        const allowed = { ...options(respond), [oauth.allowInsecureRequests]: true } as oauth.HttpRequestOptions<string, any>
+        const allowed = { ...options(respond), [allowInsecureRequests]: true } as HttpRequestOptions
         const result = await discoverProtectedResource(response, roots("http://storage.example/"), allowed)
         assert.equal(result?.resource, "http://storage.example/storage_1")
     })

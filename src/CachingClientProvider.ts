@@ -1,3 +1,4 @@
+import { type HttpRequestOptions } from "./model/HttpRequestOptions.js"
 import { type Cache } from "./model/Cache.js"
 import { MemoryCache } from "./MemoryCache.js"
 import { type ClientProvider } from "./model/ClientProvider.js"
@@ -15,7 +16,7 @@ export class CachingClientProvider implements ClientProvider {
         this.#cache = cache
     }
 
-    async getClient(authorizationServer: oauth.AuthorizationServer, redirectUri: string, options?: oauth.HttpRequestOptions<string, any>): Promise<oauth.Client> {
+    async getClient(authorizationServer: oauth.AuthorizationServer, redirectUri: string, options?: HttpRequestOptions): Promise<oauth.Client> {
         const cached = await this.#cache.getItem(authorizationServer.issuer)
         if (cached !== null) {
             return cached

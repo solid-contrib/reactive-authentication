@@ -1,3 +1,4 @@
+import { customFetch } from "../../src/model/HttpRequestOptions.js"
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 import * as oauth from "oauth4webapi"
@@ -9,7 +10,7 @@ type Call = { url: string, init: RequestInit | undefined }
 function createProvider(respond: (url: string) => Response, calls: Call[] = []): AuthorizationServerProvider {
     const provider = new LwsDiscoveryAuthorizationServerProvider()
     const options = {
-        [oauth.customFetch]: async (url: string, init?: RequestInit) => {
+        [customFetch]: async (url: string, init?: RequestInit) => {
             calls.push({ url, init })
             return respond(url)
         },

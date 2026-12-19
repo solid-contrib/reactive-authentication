@@ -34,7 +34,7 @@ export type { CachingClientProviderOptions } from "./model/CachingClientProvider
 export * from "./supportsOfflineAccess.js"
 export * from "./ClientIdClientProvider.js"
 export type { ClientIdClientProviderOptions } from "./model/ClientIdClientProviderOptions.js"
-export * from "./allowInsecureRequests.js"
+export { allowInsecureRequests, customFetch, type HttpRequestOptions } from "./model/HttpRequestOptions.js"
 export type { CacheKeyProvider } from "./model/CacheKeyProvider.js"
 export * from "./UriCacheKeyProvider.js"
 export * from "./PatternCacheKeyProvider.js"

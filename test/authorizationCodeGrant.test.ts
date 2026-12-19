@@ -1,3 +1,4 @@
+import { customFetch } from "../src/model/HttpRequestOptions.js"
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 import * as oauth from "oauth4webapi"
@@ -43,7 +44,7 @@ function setup(callbackFor: (authorizationUri: URL, attempt: number) => string, 
     }
 
     const options = {
-        [oauth.customFetch]: async (_: string, init: oauth.CustomFetchOptions<any, any>) => {
+        [customFetch]: async (_: string, init: oauth.CustomFetchOptions<any, any>) => {
             tokenRequests.push(new URLSearchParams(init.body as string))
             tokenHeaders.push(new Headers(init.headers))
             const nonce = authorizationUris.at(-1)!.searchParams.get("nonce")!
@@ -164,7 +165,7 @@ describe("refreshGrant", () => {
     it("sends the refresh token", async () => {
         const requests: URLSearchParams[] = []
         const options = {
-            [oauth.customFetch]: async (_: string, init: oauth.CustomFetchOptions<any, any>) => {
+            [customFetch]: async (_: string, init: oauth.CustomFetchOptions<any, any>) => {
                 requests.push(new URLSearchParams(init.body as string))
 
                 return Response.json({ access_token: "new", token_type: "Bearer" })
