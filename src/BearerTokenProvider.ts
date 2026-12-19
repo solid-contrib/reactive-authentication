@@ -8,6 +8,7 @@ import { type ClientProvider } from "./model/ClientProvider.js"
 import { redirectUriOf, responseTypeOf, clientSecretOf } from "./clientValues.js"
 import { authorizationEndpointOf } from "./authorizationServerValues.js"
 import { essClientSecretBasic } from "./ess/essClientAuthentication.js"
+import { nssBearerExcluded } from "./nss/nssBearerExcluded.js"
 import { matchAudience, toAudience } from "./audience.js"
 import { type BearerTokenProviderOptions } from "./model/BearerTokenProviderOptions.js"
 
@@ -37,8 +38,7 @@ export class BearerTokenProvider implements TokenProvider {
             return false
         }
 
-        // TODO: Remove server idiosyncrasy
-        if (request.url.includes(".solidweb.org")) {
+        if (nssBearerExcluded(request)) {
             return false
         }
 
