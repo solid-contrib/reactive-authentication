@@ -23,9 +23,9 @@ describe("CachingClientProvider", () => {
     it("passes the options to the original", async () => {
         let received: oauth.HttpRequestOptions<string, any> | undefined
         const requestOptions = {} as oauth.HttpRequestOptions<string, any>
-        const provider = new CachingClientProvider({ original: { async getClient(_, __, ___, o) { received = o; return { client_id: "fresh" } } } })
+        const provider = new CachingClientProvider({ original: { async getClient(_, __, o) { received = o; return { client_id: "fresh" } } } })
 
-        await provider.getClient(authorizationServer, redirectUri, new AbortController().signal, requestOptions)
+        await provider.getClient(authorizationServer, redirectUri, requestOptions)
 
         assert.equal(received, requestOptions)
     })
@@ -34,8 +34,8 @@ describe("CachingClientProvider", () => {
         const { original, calls } = countingProvider()
         const provider = new CachingClientProvider({ original })
 
-        const first = await provider.getClient(authorizationServer, redirectUri, new AbortController().signal)
-        const second = await provider.getClient(authorizationServer, redirectUri, new AbortController().signal)
+        const first = await provider.getClient(authorizationServer, redirectUri)
+        const second = await provider.getClient(authorizationServer, redirectUri)
 
         assert.equal(first.client_id, "fresh")
         assert.equal(second.client_id, "fresh")
@@ -48,7 +48,7 @@ describe("CachingClientProvider", () => {
         await cache.setItem(authorizationServer.issuer, { client_id: "cached" })
         const provider = new CachingClientProvider({ original, cache })
 
-        const client = await provider.getClient(authorizationServer, redirectUri, new AbortController().signal)
+        const client = await provider.getClient(authorizationServer, redirectUri)
 
         assert.equal(client.client_id, "cached")
         assert.equal(calls.length, 0)

@@ -41,7 +41,7 @@ export class ClientCredentialsTokenProvider implements TokenProvider {
     async upgrade(request: Request, _: Response, options?: oauth.HttpRequestOptions<string, any>): Promise<Request> {
         const issuer = await this.#issuerProvider.getIssuer(request)
 
-        const authorizationServer = await this.#authorizationServerProvider.getAuthorizationServer(issuer, request.signal, options)
+        const authorizationServer = await this.#authorizationServerProvider.getAuthorizationServer(issuer, options)
 
         const clientRegistration: oauth.Client = { client_id: this.#clientId, client_secret: this.#clientSecret }
 
@@ -52,7 +52,6 @@ export class ClientCredentialsTokenProvider implements TokenProvider {
             const tokenResponse = await oauth.clientCredentialsGrantRequest(authorizationServer, clientRegistration, this.#getClientAuth(authorizationServer, clientRegistration), { scope: "webid" }, {
                 ...options,
                 DPoP: dpop,
-                signal: request.signal,
             })
 
             return await oauth.processClientCredentialsResponse(authorizationServer, clientRegistration, tokenResponse)

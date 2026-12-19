@@ -22,9 +22,9 @@ describe("CachingAuthorizationServerProvider", () => {
     it("passes the options to the original", async () => {
         let received: oauth.HttpRequestOptions<string, any> | undefined
         const requestOptions = {} as oauth.HttpRequestOptions<string, any>
-        const provider = new CachingAuthorizationServerProvider({ original: { async getAuthorizationServer(i, _, o) { received = o; return { issuer: i.href } } } })
+        const provider = new CachingAuthorizationServerProvider({ original: { async getAuthorizationServer(i, o) { received = o; return { issuer: i.href } } } })
 
-        await provider.getAuthorizationServer(issuer, new AbortController().signal, requestOptions)
+        await provider.getAuthorizationServer(issuer, requestOptions)
 
         assert.equal(received, requestOptions)
     })
@@ -33,8 +33,8 @@ describe("CachingAuthorizationServerProvider", () => {
         const { original, calls } = countingProvider()
         const provider = new CachingAuthorizationServerProvider({ original })
 
-        const first = await provider.getAuthorizationServer(issuer, new AbortController().signal)
-        const second = await provider.getAuthorizationServer(issuer, new AbortController().signal)
+        const first = await provider.getAuthorizationServer(issuer)
+        const second = await provider.getAuthorizationServer(issuer)
 
         assert.equal(first.issuer, "https://issuer.example/")
         assert.equal(second.issuer, "https://issuer.example/")
@@ -47,7 +47,7 @@ describe("CachingAuthorizationServerProvider", () => {
         await cache.setItem(issuer.href, { issuer: "https://cached.example" })
         const provider = new CachingAuthorizationServerProvider({ original, cache })
 
-        const server = await provider.getAuthorizationServer(issuer, new AbortController().signal)
+        const server = await provider.getAuthorizationServer(issuer)
 
         assert.equal(server.issuer, "https://cached.example")
         assert.equal(calls.length, 0)

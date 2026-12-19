@@ -35,7 +35,7 @@ export class ReactiveFetchManager extends EventTarget {
             return response
         }
 
-        const upgraded = await provider.upgrade(request, response, this.#options)
+        const upgraded = await provider.upgrade(request, response, { ...this.#options, signal: request.signal })
         return this.#globalFetch.call(undefined, upgraded)
     }
 

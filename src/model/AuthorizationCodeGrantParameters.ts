@@ -8,5 +8,4 @@ export type AuthorizationCodeGrantParameters = {
     dpop?: oauth.DPoPHandle,
     scopes: string[],
     options?: oauth.HttpRequestOptions<string, any> | undefined,
-    signal: AbortSignal,
 }

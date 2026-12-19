@@ -2,6 +2,7 @@ import * as oauth from "oauth4webapi"
 import { findLinkTarget } from "../linkHeader.js"
 import { parseChallenges } from "../parseChallenges.js"
 import { ReactiveAuthenticationError } from "../ReactiveAuthenticationError.js"
+import { signalOf } from "../signalOf.js"
 import { type StorageRootProvider } from "./model/StorageRootProvider.js"
 
 const storageRel = "https://www.w3.org/ns/lws#storage"
@@ -22,7 +23,7 @@ const storageRel = "https://www.w3.org/ns/lws#storage"
  * @returns The issuer and the storage, or `undefined` if the response has no challenge with `resource_metadata`.
  * @throws {ReactiveAuthenticationError} If the challenge has an invalid `resource_metadata` or a check fails, the metadata cannot be retrieved or is invalid, the response has no storage link, or the storage root cannot be found.
  */
-export async function discoverProtectedResource(response: Response, storageRootProvider: StorageRootProvider, signal: AbortSignal, options?: oauth.HttpRequestOptions<string, any>): Promise<{ issuer: string, resource: string } | undefined> {
+export async function discoverProtectedResource(response: Response, storageRootProvider: StorageRootProvider, options?: oauth.HttpRequestOptions<string, any>): Promise<{ issuer: string, resource: string } | undefined> {
     const challenge = parseChallenges(response.headers.get("WWW-Authenticate"))
         .find(candidate => (candidate.scheme === "bearer" || candidate.scheme === "dpop") && candidate.parameters.resource_metadata !== undefined)
     if (challenge === undefined) {
@@ -58,7 +59,7 @@ export async function discoverProtectedResource(response: Response, storageRootP
             method: "GET",
             // The custom fetch type requires manual. The metadata URL is supplied by the server, so a redirect is an error.
             redirect: "manual",
-            signal,
+            signal: signalOf(options, parsedMetadataUri),
         })
     } catch (error) {
         throw new ReactiveAuthenticationError(`Protected resource metadata of ${requestUri} could not be retrieved`, error)
@@ -87,7 +88,7 @@ export async function discoverProtectedResource(response: Response, storageRootP
         throw new ReactiveAuthenticationError(`The response for ${requestUri} has no Link header with rel ${storageRel}`)
     }
 
-    const storageRoot = await storageRootProvider.getStorageRoot(storageUri, signal)
+    const storageRoot = await storageRootProvider.getStorageRoot(storageUri, options)
     const storageRootUri = URL.parse(storageRoot)
     if (storageRootUri === null || !hasSameOrigin(storageRootUri, parsedRequestUri)) {
         throw new ReactiveAuthenticationError(`The storage root ${storageRoot} of ${storageUri} does not have the same scheme and authority as ${requestUri}`)

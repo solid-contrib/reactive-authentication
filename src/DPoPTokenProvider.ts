@@ -86,9 +86,9 @@ export class DPoPTokenProvider implements TokenProvider {
     }
 
     async #obtainToken(request: Request, issuer: URL, options?: oauth.HttpRequestOptions<string, any>): Promise<DPoPTokenCacheEntry> {
-        const authorizationServer = await this.#authorizationServerProvider.getAuthorizationServer(issuer, request.signal, options)
+        const authorizationServer = await this.#authorizationServerProvider.getAuthorizationServer(issuer, options)
 
-        const clientRegistration = await this.#clientProvider.getClient(authorizationServer, this.#callbackUri, request.signal, options)
+        const clientRegistration = await this.#clientProvider.getClient(authorizationServer, this.#callbackUri, options)
 
         const dpopKey = await oauth.generateKeyPair(selectDPoPSigningAlgorithm(authorizationServer), { extractable: false })
         const dpop = oauth.DPoP({}, dpopKey)
@@ -100,7 +100,6 @@ export class DPoPTokenProvider implements TokenProvider {
             dpop,
             scopes: ["openid", "webid"],
             options,
-            signal: request.signal,
         })
 
         return { created: Date.now(), tokenResult, dpopKey, client: clientRegistration, authorizationServer }

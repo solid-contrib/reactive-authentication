@@ -11,8 +11,8 @@ export class DiscoveryAuthorizationServerProvider implements AuthorizationServer
         this.#algorithm = algorithm
     }
 
-    async getAuthorizationServer(issuer: URL, signal: AbortSignal, options?: oauth.HttpRequestOptions<string, any>): Promise<oauth.AuthorizationServer> {
-        const discoveryResponse = await oauth.discoveryRequest(issuer, { ...options, algorithm: this.#algorithm, signal })
+    async getAuthorizationServer(issuer: URL, options?: oauth.HttpRequestOptions<string, any>): Promise<oauth.AuthorizationServer> {
+        const discoveryResponse = await oauth.discoveryRequest(issuer, { ...options, algorithm: this.#algorithm })
         const authorizationServer = await oauth.processDiscoveryResponse(issuer, discoveryResponse)
 
         return authorizationServer

@@ -62,13 +62,13 @@ function setup(behavior: Behavior = {}) {
 
     const targetProvider: TokenExchangeTargetProvider = {
         matches: () => behavior.matches ?? true,
-        getTarget: async (request, _, __, o) => {
+        getTarget: async (request, _, o) => {
             forwarded.push(o)
             return behavior.target?.(request) ?? { issuer, resource }
         },
     }
     const subjectTokenProvider: SubjectTokenProvider = {
-        async getSubjectToken(_, __, o) {
+        async getSubjectToken(_, o) {
             forwarded.push(o)
             return { token: `subject-${++subjectCounter}`, type: "urn:ietf:params:oauth:token-type:id_token", ...(behavior.boundKey && { dpopKey: behavior.boundKey }) }
         },
@@ -77,7 +77,7 @@ function setup(behavior: Behavior = {}) {
         },
     }
     const asProvider: AuthorizationServerProvider = {
-        async getAuthorizationServer(i, _, o) {
+        async getAuthorizationServer(i, o) {
             forwarded.push(o)
             return { issuer: i.href, token_endpoint: tokenEndpoint, ...(behavior.dpopAlgs && { dpop_signing_alg_values_supported: behavior.dpopAlgs }) }
         },

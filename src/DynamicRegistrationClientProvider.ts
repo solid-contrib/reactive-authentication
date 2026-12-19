@@ -3,7 +3,7 @@ import * as oauth from "oauth4webapi"
 import { supportsOfflineAccess } from "./supportsOfflineAccess.js"
 
 export class DynamicRegistrationClientProvider implements ClientProvider {
-    async getClient(authorizationServer: oauth.AuthorizationServer, redirectUri: string, signal: AbortSignal, options?: oauth.HttpRequestOptions<string, any>): Promise<oauth.Client> {
+    async getClient(authorizationServer: oauth.AuthorizationServer, redirectUri: string, options?: oauth.HttpRequestOptions<string, any>): Promise<oauth.Client> {
         const metadata = {
             redirect_uris: [redirectUri],
             grant_types: ["authorization_code"],
@@ -13,7 +13,7 @@ export class DynamicRegistrationClientProvider implements ClientProvider {
             metadata.grant_types.push("refresh_token")
         }
 
-        const registrationResponse = await oauth.dynamicClientRegistrationRequest(authorizationServer, metadata, { ...options, signal })
+        const registrationResponse = await oauth.dynamicClientRegistrationRequest(authorizationServer, metadata, options)
         const client = await oauth.processDynamicClientRegistrationResponse(registrationResponse)
 
         return client
