@@ -2,8 +2,8 @@ import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 import { CachingIssuerProvider } from "../src/CachingIssuerProvider.js"
 import { MemoryCache } from "../src/MemoryCache.js"
-import { type IssuerProvider } from "../src/IssuerProvider.js"
-import { type CacheKeyProvider } from "../src/CacheKeyProvider.js"
+import { type IssuerProvider } from "../src/model/IssuerProvider.js"
+import { type CacheKeyProvider } from "../src/model/CacheKeyProvider.js"
 
 const cacheKeyProvider: CacheKeyProvider = {
     async getKey(request) {

@@ -1,7 +1,9 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 import * as oauth from "oauth4webapi"
-import { CachingStorageRootProvider, fetchStorageRoot, LwsStorageRootProvider } from "../../src/lws/storageDescription.js"
+import { CachingStorageRootProvider } from "../../src/lws/CachingStorageRootProvider.js"
+import { fetchStorageRoot } from "../../src/lws/storageDescription.js"
+import { LwsStorageRootProvider } from "../../src/lws/LwsStorageRootProvider.js"
 import { MemoryCache } from "../../src/MemoryCache.js"
 import { ReactiveAuthenticationError } from "../../src/ReactiveAuthenticationError.js"
 

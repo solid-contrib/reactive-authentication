@@ -3,7 +3,7 @@ import { describe, it } from "node:test"
 import type * as oauth from "oauth4webapi"
 import { CachingClientProvider } from "../src/CachingClientProvider.js"
 import { MemoryCache } from "../src/MemoryCache.js"
-import { type ClientProvider } from "../src/ClientProvider.js"
+import { type ClientProvider } from "../src/model/ClientProvider.js"
 
 const authorizationServer: oauth.AuthorizationServer = { issuer: "https://issuer.example" }
 const redirectUri = "https://app.example/callback"
