@@ -1,11 +1,11 @@
 import { SimpleDataset } from "./SimpleDataset.js"
-import { NamedNodeAs, OptionalFrom, TermWrapper } from "@rdfjs/wrapper"
 import { DataFactory, Parser } from "n3"
 import { type Quad } from "@rdfjs/types"
 import { ReactiveAuthenticationError } from "./ReactiveAuthenticationError.js"
 import { IssuerRequestCancelledError } from "./IssuerRequestCancelledError.js"
-import { IssuerProvider } from "./IssuerProvider.js"
+import { type IssuerProvider } from "./model/IssuerProvider.js"
 import { type WebIdPicker } from "./WebIdPicker.js"
+import { WebIdAgent } from "./WebIdAgent.js"
 
 const onlyOnce = { once: true }
 const html = `
@@ -131,12 +131,6 @@ export class IdpPicker extends HTMLElement implements IssuerProvider {
             this.#webIdButton.disabled = false
             this.#input.focus()
         }
-    }
-}
-
-class WebIdAgent extends TermWrapper {
-    get oidcIssuer(): URL | undefined {
-        return OptionalFrom.subjectPredicate(this, "http://www.w3.org/ns/solid/terms#oidcIssuer", NamedNodeAs.url)
     }
 }
 

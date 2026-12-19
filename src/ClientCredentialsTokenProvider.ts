@@ -2,22 +2,14 @@ import * as oauth from "oauth4webapi"
 import { parseChallenges } from "./parseChallenges.js"
 import { AuthorizationServer } from "oauth4webapi"
 import * as DPoP from "dpop"
-import { type IssuerProvider } from "./IssuerProvider.js"
-import { type AuthorizationServerProvider } from "./AuthorizationServerProvider.js"
-import { type TokenProvider } from "./TokenProvider.js"
+import { type IssuerProvider } from "./model/IssuerProvider.js"
+import { type AuthorizationServerProvider } from "./model/AuthorizationServerProvider.js"
+import { type TokenProvider } from "./model/TokenProvider.js"
 import { withDPoPNonceRetry } from "./dpopNonce.js"
 import { selectDPoPSigningAlgorithm } from "./selectDPoPSigningAlgorithm.js"
 import { clientSecretOf } from "./clientValues.js"
 import { matchAudience, toAudience } from "./audience.js"
-
-export type ClientCredentialsTokenProviderOptions = {
-    clientId: string,
-    clientSecret: string,
-    issuerProvider: IssuerProvider,
-    authorizationServerProvider: AuthorizationServerProvider,
-    audience: Iterable<URLPattern>,
-    httpRequestOptions?: oauth.HttpRequestOptions<string, any> | undefined,
-}
+import { type ClientCredentialsTokenProviderOptions } from "./model/ClientCredentialsTokenProviderOptions.js"
 
 export class ClientCredentialsTokenProvider implements TokenProvider {
     readonly #clientId: string

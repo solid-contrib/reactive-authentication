@@ -1,10 +1,6 @@
 import * as oauth from "oauth4webapi"
-import { type AuthorizationServerProvider } from "./AuthorizationServerProvider.js"
-
-export type FallbackAuthorizationServerProviderOptions = {
-    primary: AuthorizationServerProvider,
-    fallback: AuthorizationServerProvider,
-}
+import { type AuthorizationServerProvider } from "./model/AuthorizationServerProvider.js"
+import { type FallbackAuthorizationServerProviderOptions } from "./model/FallbackAuthorizationServerProviderOptions.js"
 
 /**
  * Uses a fallback provider when the primary provider fails because the metadata resource was not found (HTTP 404).

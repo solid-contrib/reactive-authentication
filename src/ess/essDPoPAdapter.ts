@@ -1,10 +1,7 @@
 import type * as oauth from "oauth4webapi"
-import { type SubjectToken } from "../SubjectTokenProvider.js"
-import { type TokenExchangeDPoPAdapter } from "../TokenExchangeTokenProvider.js"
-
-type ProofHandle = oauth.DPoPHandle & {
-    addProof(url: URL, headers: Headers, htm: string, accessToken?: string): Promise<void>,
-}
+import { type SubjectToken } from "../model/SubjectToken.js"
+import { type TokenExchangeDPoPAdapter } from "../model/TokenExchangeDPoPAdapter.js"
+import { type ProofHandle } from "./model/ProofHandle.js"
 
 /**
  * Adds an `ath` claim over the subject token to the DPoP proof of the token exchange request, which Inrupt ESS requires when the subject token is DPoP-bound. No specification defines it: {@link https://www.rfc-editor.org/rfc/rfc9449#section-4.2 RFC 9449 § 4.2} defines `ath` only for access tokens at protected resources.
