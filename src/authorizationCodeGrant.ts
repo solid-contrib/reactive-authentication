@@ -5,6 +5,7 @@ import { redirectUriOf, responseTypeOf, clientSecretOf } from "./clientValues.js
 import { authorizationEndpointOf } from "./authorizationServerValues.js"
 import { essClientSecretBasic } from "./ess/essClientAuthentication.js"
 import { essInteractionRequired } from "./ess/essInteractionRequired.js"
+import { nssExpectedNonce } from "./nss/nssExpectedNonce.js"
 import { type AuthorizationCodeGrantParameters } from "./model/AuthorizationCodeGrantParameters.js"
 import { type RefreshGrantParameters } from "./model/RefreshGrantParameters.js"
 
@@ -75,7 +76,7 @@ export async function runAuthorizationCodeGrant({ authorizationServer, client, c
     return await withDPoPNonceRetry(async () => {
         const tokenResponse = await oauth.authorizationCodeGrantRequest(authorizationServer, client, clientAuth, authorizationCodeParams, redirectUri, authorizationServer.code_challenge_methods_supported !== undefined ? codeVerifier : oauth.nopkce, { ...options, ...(dpop && { DPoP: dpop }), signal })
 
-        return await oauth.processAuthorizationCodeResponse(authorizationServer, client, tokenResponse, { expectedNonce: nonceVerificationOverride(authorizationServer.issuer, nonce) })
+        return await oauth.processAuthorizationCodeResponse(authorizationServer, client, tokenResponse, { expectedNonce: nssExpectedNonce(authorizationServer.issuer, nonce) })
     })
 }
 
@@ -99,13 +100,4 @@ function getClientAuth(issuer: string, client: oauth.OmitSymbolProperties<oauth.
     }
 
     return oauth.None()
-}
-
-function nonceVerificationOverride(issuer: string, nonce: string): string | typeof oauth.expectNoNonce {
-    // TODO: Expose or configure or fingerprint NSS
-    if (issuer === "https://datapod.igrant.io" || issuer === "https://solidweb.org") {
-        return oauth.expectNoNonce
-    }
-
-    return nonce
 }
