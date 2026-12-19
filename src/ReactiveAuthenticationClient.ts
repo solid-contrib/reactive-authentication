@@ -1,12 +1,15 @@
+import type * as oauth from "oauth4webapi"
 import { type TokenProvider } from "./model/TokenProvider.js"
 
 export class ReactiveAuthenticationClient {
     readonly #fetch: typeof globalThis.fetch
     readonly #providers: Iterable<TokenProvider>
+    readonly #options: oauth.HttpRequestOptions<string, any> | undefined
 
-    constructor(fetch: typeof globalThis.fetch, providers: Iterable<TokenProvider>) {
+    constructor(fetch: typeof globalThis.fetch, providers: Iterable<TokenProvider>, options?: oauth.HttpRequestOptions<string, any>) {
         this.#fetch = fetch
         this.#providers = providers
+        this.#options = options
     }
 
     async fetch(request: Request): Promise<Response> {
@@ -20,7 +23,7 @@ export class ReactiveAuthenticationClient {
             return response
         }
 
-        const upgraded = await provider.upgrade(request, response)
+        const upgraded = await provider.upgrade(request, response, this.#options)
         return this.#fetch.call(undefined, upgraded)
     }
 

@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 import * as oauth from "oauth4webapi"
 import { LwsTokenExchangeTargetProvider } from "../../src/lws/LwsTokenExchangeTargetProvider.js"
+import { type TokenExchangeTargetProvider } from "../../src/model/TokenExchangeTargetProvider.js"
 import { type StorageRootProvider } from "../../src/lws/model/StorageRootProvider.js"
 import { ReactiveAuthenticationError } from "../../src/ReactiveAuthenticationError.js"
 
@@ -36,7 +37,13 @@ function setup(metadataResource = requested) {
     }
     const storageRootProvider: StorageRootProvider = { getStorageRoot: async () => storage }
 
-    return { provider: new LwsTokenExchangeTargetProvider({ storageRootProvider, httpRequestOptions: options }), fetched }
+    const target = new LwsTokenExchangeTargetProvider({ storageRootProvider })
+    const provider: TokenExchangeTargetProvider = {
+        matches: (request, response) => target.matches(request, response),
+        getTarget: (request, response, signal) => target.getTarget(request, response, signal, options),
+    }
+
+    return { provider, fetched }
 }
 
 const request = (url = requested) => new Request(url)

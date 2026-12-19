@@ -15,14 +15,14 @@ export class CachingAuthorizationServerProvider implements AuthorizationServerPr
         this.#cache = cache
     }
 
-    async getAuthorizationServer(issuer: URL, signal: AbortSignal): Promise<oauth.AuthorizationServer> {
+    async getAuthorizationServer(issuer: URL, signal: AbortSignal, options?: oauth.HttpRequestOptions<string, any>): Promise<oauth.AuthorizationServer> {
         const key = issuer.href
         const cached = await this.#cache.getItem(key)
         if (cached !== null) {
             return cached
         }
 
-        const fresh = await this.#original.getAuthorizationServer(issuer, signal)
+        const fresh = await this.#original.getAuthorizationServer(issuer, signal, options)
         await this.#cache.setItem(key, fresh)
         return fresh
     }

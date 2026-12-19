@@ -15,13 +15,11 @@ import { type LwsTokenExchangeTargetProviderOptions } from "./model/LwsTokenExch
  */
 export class LwsTokenExchangeTargetProvider implements TokenExchangeTargetProvider {
     readonly #storageRootProvider: StorageRootProvider
-    readonly #httpRequestOptions: oauth.HttpRequestOptions<string, any> | undefined
 
     constructor(options: LwsTokenExchangeTargetProviderOptions) {
-        const { storageRootProvider, httpRequestOptions } = options
+        const { storageRootProvider } = options
 
         this.#storageRootProvider = storageRootProvider
-        this.#httpRequestOptions = httpRequestOptions
     }
 
     matches(request: Request, response: Response): boolean {
@@ -38,8 +36,8 @@ export class LwsTokenExchangeTargetProvider implements TokenExchangeTargetProvid
         return legacy !== undefined && isWithinRealm(new URL(request.url), legacy.realm)
     }
 
-    async getTarget(request: Request, response: Response, signal: AbortSignal): Promise<TokenExchangeTarget> {
-        const discovered = await discoverProtectedResource(response, this.#storageRootProvider, signal, this.#httpRequestOptions)
+    async getTarget(request: Request, response: Response, signal: AbortSignal, options?: oauth.HttpRequestOptions<string, any>): Promise<TokenExchangeTarget> {
+        const discovered = await discoverProtectedResource(response, this.#storageRootProvider, signal, options)
         if (discovered !== undefined) {
             return discovered
         }

@@ -20,15 +20,15 @@ export class FallbackAuthorizationServerProvider implements AuthorizationServerP
         this.#fallback = fallback
     }
 
-    async getAuthorizationServer(issuer: URL, signal: AbortSignal): Promise<oauth.AuthorizationServer> {
+    async getAuthorizationServer(issuer: URL, signal: AbortSignal, options?: oauth.HttpRequestOptions<string, any>): Promise<oauth.AuthorizationServer> {
         try {
-            return await this.#primary.getAuthorizationServer(issuer, signal)
+            return await this.#primary.getAuthorizationServer(issuer, signal, options)
         } catch (error) {
             if (error instanceof oauth.OperationProcessingError
                 && error.code === oauth.RESPONSE_IS_NOT_CONFORM
                 && error.cause instanceof Response
                 && error.cause.status === 404) {
-                return await this.#fallback.getAuthorizationServer(issuer, signal)
+                return await this.#fallback.getAuthorizationServer(issuer, signal, options)
             }
 
             throw error

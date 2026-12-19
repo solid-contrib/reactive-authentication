@@ -12,7 +12,7 @@ let warned = false
  *
  * @example
  * ```ts
- * new DiscoveryAuthorizationServerProvider({httpRequestOptions: allowInsecureRequests()})
+ * new ReactiveFetchManager([provider], allowInsecureRequests())
  * ```
  *
  * @see {@link oauth.allowInsecureRequests}

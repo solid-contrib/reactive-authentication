@@ -64,6 +64,19 @@ describe("FallbackAuthorizationServerProvider", () => {
         assert.equal(received, signal)
     })
 
+    it("passes the options to the primary and to the fallback", async () => {
+        const received: (oauth.HttpRequestOptions<string, any> | undefined)[] = []
+        const requestOptions = { [oauth.allowInsecureRequests]: true } as oauth.HttpRequestOptions<string, any>
+        const provider = new FallbackAuthorizationServerProvider({
+            primary: { getAuthorizationServer: async (_, __, o) => { received.push(o); throw notConform(404) } },
+            fallback: { getAuthorizationServer: async (_, __, o) => { received.push(o); return fallbackServer } },
+        })
+
+        await provider.getAuthorizationServer(issuer, new AbortController().signal, requestOptions)
+
+        assert.deepEqual(received, [requestOptions, requestOptions])
+    })
+
     it("rethrows a 500", async () => {
         const fallbackCalls: URL[] = []
         const error = notConform(500)

@@ -1,3 +1,4 @@
+import type * as oauth from "oauth4webapi"
 import { type TokenExchangeTarget } from "./TokenExchangeTarget.js"
 
 /**
@@ -16,5 +17,5 @@ export interface TokenExchangeTargetProvider {
      *
      * @throws If it cannot find a target.
      */
-    getTarget(request: Request, response: Response, signal: AbortSignal): Promise<TokenExchangeTarget>,
+    getTarget(request: Request, response: Response, signal: AbortSignal, options?: oauth.HttpRequestOptions<string, any>): Promise<TokenExchangeTarget>,
 }

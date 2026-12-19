@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import { createHash } from "node:crypto"
 import { describe, it } from "node:test"
 import * as oauth from "oauth4webapi"
+import { type TokenProvider } from "../src/model/TokenProvider.js"
 import { type AuthorizationServerProvider } from "../src/model/AuthorizationServerProvider.js"
 import { ReactiveAuthenticationError } from "../src/ReactiveAuthenticationError.js"
 import { type SubjectToken } from "../src/model/SubjectToken.js"
@@ -38,6 +39,7 @@ function setup(behavior: Behavior = {}) {
     const invalidated: SubjectToken[] = []
     let subjectCounter = 0
     let tokenCounter = 0
+    const forwarded: unknown[] = []
 
     const options = {
         [oauth.customFetch]: async (url: string, init: oauth.CustomFetchOptions<any, any>) => {
@@ -60,10 +62,14 @@ function setup(behavior: Behavior = {}) {
 
     const targetProvider: TokenExchangeTargetProvider = {
         matches: () => behavior.matches ?? true,
-        getTarget: async request => behavior.target?.(request) ?? { issuer, resource },
+        getTarget: async (request, _, __, o) => {
+            forwarded.push(o)
+            return behavior.target?.(request) ?? { issuer, resource }
+        },
     }
     const subjectTokenProvider: SubjectTokenProvider = {
-        async getSubjectToken() {
+        async getSubjectToken(_, __, o) {
+            forwarded.push(o)
             return { token: `subject-${++subjectCounter}`, type: "urn:ietf:params:oauth:token-type:id_token", ...(behavior.boundKey && { dpopKey: behavior.boundKey }) }
         },
         async invalidate(_, subjectToken) {
@@ -71,14 +77,19 @@ function setup(behavior: Behavior = {}) {
         },
     }
     const asProvider: AuthorizationServerProvider = {
-        async getAuthorizationServer(i) {
+        async getAuthorizationServer(i, _, o) {
+            forwarded.push(o)
             return { issuer: i.href, token_endpoint: tokenEndpoint, ...(behavior.dpopAlgs && { dpop_signing_alg_values_supported: behavior.dpopAlgs }) }
         },
     }
 
-    const provider = new TokenExchangeTokenProvider({ targetProvider, subjectTokenProvider, authorizationServerProvider: asProvider, audience: [new URLPattern("https://storage.example/*")], httpRequestOptions: options, dpopAdapter: behavior.dpopAdapter })
+    const raw = new TokenExchangeTokenProvider({ targetProvider, subjectTokenProvider, authorizationServerProvider: asProvider, audience: [new URLPattern("https://storage.example/*")], dpopAdapter: behavior.dpopAdapter })
+    const provider: TokenProvider = {
+        matches: (request, response) => raw.matches(request, response),
+        upgrade: (request, response) => raw.upgrade(request, response, options),
+    }
 
-    return { provider, tokenRequests, invalidated }
+    return { provider, raw, options, forwarded, tokenRequests, invalidated }
 }
 
 const request = (url = requested) => new Request(url)
@@ -110,6 +121,15 @@ describe("TokenExchangeTokenProvider", () => {
     })
 
     describe("upgrade", () => {
+        it("passes the options to the target, authorization server and subject token providers", async () => {
+            const { raw, options, forwarded } = setup()
+
+            await raw.upgrade(request(), unauthorized(), options)
+
+            assert.equal(forwarded.length, 3)
+            assert.ok(forwarded.every(o => o === options))
+        })
+
         it("sends exactly the four token exchange parameters and no client authentication", async () => {
             const { provider, tokenRequests } = setup()
 

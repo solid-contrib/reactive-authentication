@@ -15,13 +15,13 @@ export class CachingClientProvider implements ClientProvider {
         this.#cache = cache
     }
 
-    async getClient(authorizationServer: oauth.AuthorizationServer, redirectUri: string, signal: AbortSignal): Promise<oauth.Client> {
+    async getClient(authorizationServer: oauth.AuthorizationServer, redirectUri: string, signal: AbortSignal, options?: oauth.HttpRequestOptions<string, any>): Promise<oauth.Client> {
         const cached = await this.#cache.getItem(authorizationServer.issuer)
         if (cached !== null) {
             return cached
         }
 
-        const fresh = await this.#original.getClient(authorizationServer, redirectUri, signal)
+        const fresh = await this.#original.getClient(authorizationServer, redirectUri, signal, options)
         await this.#cache.setItem(authorizationServer.issuer, fresh)
         return fresh
     }

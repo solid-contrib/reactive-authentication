@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 import * as oauth from "oauth4webapi"
+import { type SubjectTokenProvider } from "../src/model/SubjectTokenProvider.js"
 import { type AuthorizationServerProvider } from "../src/model/AuthorizationServerProvider.js"
 import { MemoryCache } from "../src/MemoryCache.js"
 import { type Cache } from "../src/model/Cache.js"
@@ -90,26 +91,36 @@ function setup(behavior: Behavior = {}) {
     }
 
     let issuer = new URL("https://issuer.example")
+    const forwarded: unknown[] = []
     const issuerProvider: IssuerProvider = {
         async getIssuer() {
             return issuer
         },
     }
     const asProvider: AuthorizationServerProvider = {
-        async getAuthorizationServer(i) {
+        async getAuthorizationServer(i, _, o) {
+            forwarded.push(o)
             return metadata(i)
         },
     }
     const clientProvider: ClientProvider = {
-        async getClient() {
+        async getClient(_, __, ___, o) {
+            forwarded.push(o)
             return client
         },
     }
 
-    const create = (cache?: Cache<IdTokenSubjectTokenCacheEntry>) => new IdTokenSubjectTokenProvider({ callbackUri: "https://app.example/callback", codeProvider, issuerProvider, authorizationServerProvider: asProvider, clientProvider, httpRequestOptions: options, cache })
+    const create = (cache?: Cache<IdTokenSubjectTokenCacheEntry>): SubjectTokenProvider => {
+        const raw = new IdTokenSubjectTokenProvider({ callbackUri: "https://app.example/callback", codeProvider, issuerProvider, authorizationServerProvider: asProvider, clientProvider, cache })
+
+        return {
+            getSubjectToken: (request, signal) => raw.getSubjectToken(request, signal, options),
+            invalidate: (request, subjectToken) => raw.invalidate(request, subjectToken),
+        }
+    }
     const provider = create()
 
-    return { provider, create, authorizationUris, tokenRequests, useIssuer(i: string) { issuer = new URL(i) } }
+    return { provider, create, forwarded, options, authorizationUris, tokenRequests, useIssuer(i: string) { issuer = new URL(i) } }
 }
 
 const request = new Request("https://storage.example/resource")
@@ -125,6 +136,15 @@ describe("IdTokenSubjectTokenProvider", () => {
         assert.equal(subjectToken.type, "urn:ietf:params:oauth:token-type:id_token")
         assert.equal(subjectToken.token.split(".").length, 3)
         assert.equal(s.authorizationUris[0]!.searchParams.get("scope"), "openid webid offline_access")
+    })
+
+    it("passes the options to the authorization server and client providers", async () => {
+        const s = setup()
+
+        await s.provider.getSubjectToken(request, signal)
+
+        assert.deepEqual(s.forwarded, [s.options, s.options])
+        assert.ok(s.forwarded.every(o => o === s.options))
     })
 
     it("reuses the subjectToken for the same issuer", async () => {
