@@ -6,7 +6,7 @@ import { type StorageRootProvider } from "../../src/lws/storageDescription.js"
 import { ReactiveAuthenticationError } from "../../src/ReactiveAuthenticationError.js"
 
 const requested = "https://storage.example/storage_1/photos/img.jpg"
-const metadataUrl = "https://storage.example/.well-known/oauth-protected-resource/storage_1/photos/img.jpg"
+const metadataUri = "https://storage.example/.well-known/oauth-protected-resource/storage_1/photos/img.jpg"
 const storage = "https://storage.example/storage_1"
 const issuer = "https://authorization.example"
 
@@ -14,7 +14,7 @@ function unauthorized(headers: Record<string, string> = {}, url = requested): Re
     const response = new Response(null, {
         status: 401,
         headers: {
-            "WWW-Authenticate": `Bearer resource_metadata="${metadataUrl}", error="invalid_token"`,
+            "WWW-Authenticate": `Bearer resource_metadata="${metadataUri}", error="invalid_token"`,
             "Link": `<${storage}>; rel="https://www.w3.org/ns/lws#storage"`,
             ...headers,
         },
@@ -30,7 +30,7 @@ function setup(metadataResource = requested) {
     const options = {
         [oauth.customFetch]: async (url: string) => {
             fetched.push(url)
-            assert.equal(url, metadataUrl)
+            assert.equal(url, metadataUri)
             return Response.json({ resource: metadataResource, authorization_servers: [issuer] })
         },
     }
@@ -91,7 +91,7 @@ describe("LwsTokenExchangeTargetProvider", () => {
 
         it("does not downgrade to the legacy challenge when the current discovery fails", async () => {
             const { provider } = setup("https://storage.example/other")
-            const response = unauthorized({ "WWW-Authenticate": `Bearer resource_metadata="${metadataUrl}", realm="${storage}", as_uri="${issuer}"` })
+            const response = unauthorized({ "WWW-Authenticate": `Bearer resource_metadata="${metadataUri}", realm="${storage}", as_uri="${issuer}"` })
 
             await assert.rejects(provider.getTarget(request(), response, signal), ReactiveAuthenticationError)
         })

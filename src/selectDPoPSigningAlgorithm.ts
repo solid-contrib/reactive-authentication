@@ -22,8 +22,8 @@ const preference = ["ES256", "EdDSA", "PS256", "RS256"]
  * @see {@link https://www.rfc-editor.org/rfc/rfc9449#section-5.1 RFC 9449 § 5.1}
  * @see {@link oauth.generateKeyPair}
  */
-export function selectDPoPSigningAlgorithm(as: oauth.AuthorizationServer) {
-    const supported = as.dpop_signing_alg_values_supported
+export function selectDPoPSigningAlgorithm(authorizationServer: oauth.AuthorizationServer) {
+    const supported = authorizationServer.dpop_signing_alg_values_supported
 
     if (supported === undefined) {
         return "ES256"
