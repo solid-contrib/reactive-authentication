@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 import * as oauth from "oauth4webapi"
 import { CachingStorageRootProvider, fetchStorageRoot, LwsStorageRootProvider } from "../../src/lws/storageDescription.js"
+import { MemoryCache } from "../../src/MemoryCache.js"
 import { ReactiveAuthenticationError } from "../../src/ReactiveAuthenticationError.js"
 
 type Call = { url: string, init: RequestInit | undefined }
@@ -127,7 +128,7 @@ describe("fetchStorageRoot", () => {
 describe("CachingStorageRootProvider", () => {
     it("requests the storage description once", async () => {
         const calls: Call[] = []
-        const provider = new CachingStorageRootProvider(new LwsStorageRootProvider(options(json(description()), calls)))
+        const provider = new CachingStorageRootProvider({ original: new LwsStorageRootProvider({ httpRequestOptions: options(json(description()), calls) }) })
 
         const first = await provider.getStorageRoot(storage, signal)
         const second = await provider.getStorageRoot(storage, signal)
@@ -137,10 +138,20 @@ describe("CachingStorageRootProvider", () => {
         assert.equal(calls.length, 1)
     })
 
+    it("uses the cache given in the options", async () => {
+        const calls: Call[] = []
+        const cache = new MemoryCache<string>
+        await cache.setItem(storage, "https://storage.example/cached/")
+        const provider = new CachingStorageRootProvider({ original: new LwsStorageRootProvider({ httpRequestOptions: options(json(description()), calls) }), cache })
+
+        assert.equal(await provider.getStorageRoot(storage, signal), "https://storage.example/cached/")
+        assert.equal(calls.length, 0)
+    })
+
     it("does not cache a failure", async () => {
         const calls: Call[] = []
         let status = 500
-        const provider = new CachingStorageRootProvider(new LwsStorageRootProvider(options(() => Response.json(description(), { status }), calls)))
+        const provider = new CachingStorageRootProvider({ original: new LwsStorageRootProvider({ httpRequestOptions: options(() => Response.json(description(), { status }), calls) }) })
 
         await assert.rejects(provider.getStorageRoot(storage, signal))
         status = 200

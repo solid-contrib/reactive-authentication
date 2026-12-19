@@ -27,10 +27,10 @@ function notConform(status: number): oauth.OperationProcessingError {
 describe("FallbackAuthorizationServerProvider", () => {
     it("does not use the fallback on success", async () => {
         const fallbackCalls: URL[] = []
-        const provider = new FallbackAuthorizationServerProvider(
-            createProvider(async () => primaryServer),
-            createProvider(async () => fallbackServer, fallbackCalls),
-        )
+        const provider = new FallbackAuthorizationServerProvider({
+            primary: createProvider(async () => primaryServer),
+            fallback: createProvider(async () => fallbackServer, fallbackCalls),
+        })
 
         const server = await provider.getAuthorizationServer(issuer, new AbortController().signal)
 
@@ -40,10 +40,10 @@ describe("FallbackAuthorizationServerProvider", () => {
 
     it("uses the fallback on 404", async () => {
         const fallbackCalls: URL[] = []
-        const provider = new FallbackAuthorizationServerProvider(
-            createProvider(async () => { throw notConform(404) }),
-            createProvider(async () => fallbackServer, fallbackCalls),
-        )
+        const provider = new FallbackAuthorizationServerProvider({
+            primary: createProvider(async () => { throw notConform(404) }),
+            fallback: createProvider(async () => fallbackServer, fallbackCalls),
+        })
 
         const server = await provider.getAuthorizationServer(issuer, new AbortController().signal)
 
@@ -54,10 +54,10 @@ describe("FallbackAuthorizationServerProvider", () => {
     it("passes the signal to the fallback", async () => {
         let received: AbortSignal | undefined
         const signal = new AbortController().signal
-        const provider = new FallbackAuthorizationServerProvider(
-            createProvider(async () => { throw notConform(404) }),
-            { getAuthorizationServer: async (_, s) => { received = s; return fallbackServer } },
-        )
+        const provider = new FallbackAuthorizationServerProvider({
+            primary: createProvider(async () => { throw notConform(404) }),
+            fallback: { getAuthorizationServer: async (_, s) => { received = s; return fallbackServer } },
+        })
 
         await provider.getAuthorizationServer(issuer, signal)
 
@@ -67,10 +67,10 @@ describe("FallbackAuthorizationServerProvider", () => {
     it("rethrows a 500", async () => {
         const fallbackCalls: URL[] = []
         const error = notConform(500)
-        const provider = new FallbackAuthorizationServerProvider(
-            createProvider(async () => { throw error }),
-            createProvider(async () => fallbackServer, fallbackCalls),
-        )
+        const provider = new FallbackAuthorizationServerProvider({
+            primary: createProvider(async () => { throw error }),
+            fallback: createProvider(async () => fallbackServer, fallbackCalls),
+        })
 
         await assert.rejects(provider.getAuthorizationServer(issuer, new AbortController().signal), (thrown: unknown) => thrown === error)
         assert.equal(fallbackCalls.length, 0)
@@ -79,10 +79,10 @@ describe("FallbackAuthorizationServerProvider", () => {
     it("rethrows other errors", async () => {
         const fallbackCalls: URL[] = []
         const error = new TypeError("network")
-        const provider = new FallbackAuthorizationServerProvider(
-            createProvider(async () => { throw error }),
-            createProvider(async () => fallbackServer, fallbackCalls),
-        )
+        const provider = new FallbackAuthorizationServerProvider({
+            primary: createProvider(async () => { throw error }),
+            fallback: createProvider(async () => fallbackServer, fallbackCalls),
+        })
 
         await assert.rejects(provider.getAuthorizationServer(issuer, new AbortController().signal), (thrown: unknown) => thrown === error)
         assert.equal(fallbackCalls.length, 0)
@@ -90,10 +90,10 @@ describe("FallbackAuthorizationServerProvider", () => {
 
     it("rethrows an error from the fallback", async () => {
         const error = new TypeError("fallback failed")
-        const provider = new FallbackAuthorizationServerProvider(
-            createProvider(async () => { throw notConform(404) }),
-            createProvider(async () => { throw error }),
-        )
+        const provider = new FallbackAuthorizationServerProvider({
+            primary: createProvider(async () => { throw notConform(404) }),
+            fallback: createProvider(async () => { throw error }),
+        })
 
         await assert.rejects(provider.getAuthorizationServer(issuer, new AbortController().signal), (thrown: unknown) => thrown === error)
     })

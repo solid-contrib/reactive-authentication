@@ -50,7 +50,7 @@ getIssuer = issuerUi.getIssuer.bind(issuerUi)
 ```js
 import { DPoPTokenProvider, ReactiveFetchManager } from "@solid/reactive-authentication"
 
-const provider = new DPoPTokenProvider(callbackUri, getCode, getIssuer, getAuthorizationServer, getClient, audience)
+const provider = new DPoPTokenProvider({ callbackUri, codeProvider: getCode, issuerProvider: getIssuer, authorizationServerProvider: getAuthorizationServer, clientProvider: getClient, audience })
 const manager = new ReactiveFetchManager([provider])
 ```
 
@@ -102,7 +102,7 @@ A pattern that matches a shared host, or a wildcard such as `"https://*.pods.exa
 ### Caches
 
 `CachingIssuerProvider`, `CachingAuthorizationServerProvider`, `CachingClientProvider` and `DPoPTokenProvider` keep what they learn in a `Cache`.
-Each one takes a cache as its last constructor argument (for `DPoPTokenProvider` it comes after `options`, which can be `undefined`). Without one, each instance uses its own `MemoryCache`, as before.
+`CachingIssuerProvider`, `CachingAuthorizationServerProvider`, `CachingClientProvider` and `DPoPTokenProvider` take a cache as their `cache` option. Without one, each instance uses its own `MemoryCache`, as before.
 `CachingIssuerProvider` stores entries under the key its `CacheKeyProvider` gives. The other three store entries under the issuer URL.
 
 ```ts
@@ -118,7 +118,7 @@ The interface has the same shape as `KeyValueStore` in [Key Value Kit](https://g
 ```js
 import { createIndexedDbStore } from "@key-value-kit/storage/indexeddb"
 
-const clientProvider = new CachingClientProvider(new DynamicRegistrationClientProvider, createIndexedDbStore({ namespace: "my-app:clients:v1" }))
+const clientProvider = new CachingClientProvider({ original: new DynamicRegistrationClientProvider, cache: createIndexedDbStore({ namespace: "my-app:clients:v1" }) })
 ```
 
 Points to watch:
@@ -155,10 +155,10 @@ import {
     TokenExchangeTokenProvider,
 } from "@solid/reactive-authentication"
 
-const asProvider = new CachingAuthorizationServerProvider(new FallbackAuthorizationServerProvider(new LwsDiscoveryAuthorizationServerProvider(), new DiscoveryAuthorizationServerProvider(undefined, "oauth2")))
-const idTokens = new IdTokenSubjectTokenProvider(callbackUri, codeProvider, issuerProvider, opProvider, clientProvider)
+const asProvider = new CachingAuthorizationServerProvider({ original: new FallbackAuthorizationServerProvider({ primary: new LwsDiscoveryAuthorizationServerProvider(), fallback: new DiscoveryAuthorizationServerProvider({ algorithm: "oauth2" }) }) })
+const idTokens = new IdTokenSubjectTokenProvider({ callbackUri, codeProvider, issuerProvider, authorizationServerProvider: opProvider, clientProvider })
 const audience = [new URLPattern("https://storage.example/*"), new URLPattern("https://storage.example.org/*")]
-const lws = new TokenExchangeTokenProvider(new LwsTokenExchangeTargetProvider(new CachingStorageRootProvider(new LwsStorageRootProvider())), idTokens, asProvider, audience)
+const lws = new TokenExchangeTokenProvider({ targetProvider: new LwsTokenExchangeTargetProvider({ storageRootProvider: new CachingStorageRootProvider({ original: new LwsStorageRootProvider() }) }), subjectTokenProvider: idTokens, authorizationServerProvider: asProvider, audience })
 const manager = new ReactiveFetchManager([lws, dpopTokenProvider])
 ```
 
@@ -170,10 +170,10 @@ const manager = new ReactiveFetchManager([lws, dpopTokenProvider])
 
 The LWS code uses the runtime dependency `http-link-header`. In a browser without a bundler, add it to the import map, for example `"http-link-header": "https://esm.sh/http-link-header@1.1.4"`.
 
-When the ID token is bound to a DPoP key (a `cnf` claim), the token exchange request is signed with that key. Inrupt ESS also requires an `ath` claim with the hash of the subject token in that proof, which no specification defines. Pass `essDPoPAdapter` as the last argument for ESS:
+When the ID token is bound to a DPoP key (a `cnf` claim), the token exchange request is signed with that key. Inrupt ESS also requires an `ath` claim with the hash of the subject token in that proof, which no specification defines. Pass `essDPoPAdapter` as `dpopAdapter` for ESS:
 
 ```js
-const lws = new TokenExchangeTokenProvider(targetProvider, idTokens, asProvider, audience, undefined, undefined, essDPoPAdapter)
+const lws = new TokenExchangeTokenProvider({ targetProvider, subjectTokenProvider: idTokens, authorizationServerProvider: asProvider, audience, dpopAdapter: essDPoPAdapter })
 ```
 
 ## Run the demo

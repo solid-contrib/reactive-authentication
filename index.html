@@ -40,24 +40,26 @@
             /* Reactive fetch infrastructure */
             const ui = document.querySelector("authorization-code-flow")
             const issuerUi = document.querySelector("idp-picker")
-            const cacheKeyProvider = new PatternCacheKeyProvider(
-                new URLPattern({ protocol: "https", hostname: "storage.inrupt.com", pathname: "/:pod/*" }),
-                new URLPattern({ protocol: "https", hostname: "teamid.live", pathname: "/:pod/*" }),
-                new URLPattern({ protocol: "https", hostname: "solidweb.me", pathname: "/:pod/*" }),
-                new URLPattern({ protocol: "http", hostname: "localhost", port: "3000", pathname: "/:pod/*" }),
-                new URLPattern({ protocol: "https", hostname: "*.solidweb.org" }),
-                new URLPattern({ protocol: "https", hostname: "*.solidweb.app" }),
-                new URLPattern({ protocol: "https", hostname: "*.datapod.igrant.io" }),
-                new URLPattern({ protocol: "https", hostname: "*.privatedatapod.com" }),
-                new URLPattern({ protocol: "https", hostname: "*.solidcommunity.net" }),
-            )
-            const issuerProvider = new CachingIssuerProvider(issuerUi, cacheKeyProvider)
+            const cacheKeyProvider = new PatternCacheKeyProvider({
+                patterns: [
+                    new URLPattern({ protocol: "https", hostname: "storage.inrupt.com", pathname: "/:pod/*" }),
+                    new URLPattern({ protocol: "https", hostname: "teamid.live", pathname: "/:pod/*" }),
+                    new URLPattern({ protocol: "https", hostname: "solidweb.me", pathname: "/:pod/*" }),
+                    new URLPattern({ protocol: "http", hostname: "localhost", port: "3000", pathname: "/:pod/*" }),
+                    new URLPattern({ protocol: "https", hostname: "*.solidweb.org" }),
+                    new URLPattern({ protocol: "https", hostname: "*.solidweb.app" }),
+                    new URLPattern({ protocol: "https", hostname: "*.datapod.igrant.io" }),
+                    new URLPattern({ protocol: "https", hostname: "*.privatedatapod.com" }),
+                    new URLPattern({ protocol: "https", hostname: "*.solidcommunity.net" }),
+                ],
+            })
+            const issuerProvider = new CachingIssuerProvider({ original: issuerUi, cacheKeyProvider })
             const asProvider = new DiscoveryAuthorizationServerProvider
-            const cachingASProvider = new CachingAuthorizationServerProvider(asProvider)
+            const cachingASProvider = new CachingAuthorizationServerProvider({ original: asProvider })
             const callbackUri = new URL("/callback.html", location.href).toString()
             const clientProvider = new DynamicRegistrationClientProvider
-            // const clientProvider = new ClientIdClientProvider(new URL("./id.jsonld", location.href))
-            const cachingClientProvider = new CachingClientProvider(clientProvider)
+            // const clientProvider = new ClientIdClientProvider({clientIdDocumentUri: new URL("./id.jsonld", location.href)})
+            const cachingClientProvider = new CachingClientProvider({ original: clientProvider })
 
             const audience = [
                 new URLPattern("https://storage.inrupt.com/*"),
@@ -70,7 +72,7 @@
                 new URLPattern("https://*.solidcommunity.net/*"),
                 new URLPattern({ protocol: "http", hostname: "localhost", port: "*" }),
             ]
-            const dPoPTokenProvider = new DPoPTokenProvider(callbackUri, ui, issuerProvider, cachingASProvider, cachingClientProvider, audience)
+            const dPoPTokenProvider = new DPoPTokenProvider({ callbackUri, codeProvider: ui, issuerProvider, authorizationServerProvider: cachingASProvider, clientProvider: cachingClientProvider, audience })
 
             const lwsIssuerProvider = {
                 async getIssuer(request) {
@@ -80,9 +82,9 @@
                     return await issuerProvider.getIssuer(request)
                 },
             }
-            const lwsASProvider = new CachingAuthorizationServerProvider(new FallbackAuthorizationServerProvider(new LwsDiscoveryAuthorizationServerProvider, new DiscoveryAuthorizationServerProvider(undefined, "oauth2")))
-            const idTokenProvider = new IdTokenSubjectTokenProvider(callbackUri, ui, lwsIssuerProvider, cachingASProvider, cachingClientProvider)
-            const lwsTokenProvider = new TokenExchangeTokenProvider(new LwsTokenExchangeTargetProvider(new CachingStorageRootProvider(new LwsStorageRootProvider)), idTokenProvider, lwsASProvider, [new URLPattern("https://storage.odi.ess.solid-experiments.org/*")], undefined, undefined, essDPoPAdapter)
+            const lwsASProvider = new CachingAuthorizationServerProvider({ original: new FallbackAuthorizationServerProvider({ primary: new LwsDiscoveryAuthorizationServerProvider, fallback: new DiscoveryAuthorizationServerProvider({ algorithm: "oauth2" }) }) })
+            const idTokenProvider = new IdTokenSubjectTokenProvider({ callbackUri, codeProvider: ui, issuerProvider: lwsIssuerProvider, authorizationServerProvider: cachingASProvider, clientProvider: cachingClientProvider })
+            const lwsTokenProvider = new TokenExchangeTokenProvider({ targetProvider: new LwsTokenExchangeTargetProvider({ storageRootProvider: new CachingStorageRootProvider({ original: new LwsStorageRootProvider }) }), subjectTokenProvider: idTokenProvider, authorizationServerProvider: lwsASProvider, audience: [new URLPattern("https://storage.odi.ess.solid-experiments.org/*")], dpopAdapter: essDPoPAdapter })
 
             const fetch = new ReactiveFetchManager([lwsTokenProvider, dPoPTokenProvider]).fetch
 

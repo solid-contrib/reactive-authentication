@@ -10,21 +10,32 @@ import { selectDPoPSigningAlgorithm } from "./selectDPoPSigningAlgorithm.js"
 import { clientSecretOf } from "./clientValues.js"
 import { matchAudience, toAudience } from "./audience.js"
 
+export type ClientCredentialsTokenProviderOptions = {
+    clientId: string,
+    clientSecret: string,
+    issuerProvider: IssuerProvider,
+    authorizationServerProvider: AuthorizationServerProvider,
+    audience: Iterable<URLPattern>,
+    httpRequestOptions?: oauth.HttpRequestOptions<string, any> | undefined,
+}
+
 export class ClientCredentialsTokenProvider implements TokenProvider {
     readonly #clientId: string
     readonly #clientSecret: string
     readonly #issuerProvider: IssuerProvider
-    readonly #asProvider: AuthorizationServerProvider
+    readonly #authorizationServerProvider: AuthorizationServerProvider
     readonly #audience: readonly URLPattern[]
-    readonly #options: oauth.HttpRequestOptions<string, any> | undefined
+    readonly #httpRequestOptions: oauth.HttpRequestOptions<string, any> | undefined
 
-    constructor(clientId: string, clientSecret: string, issuerProvider: IssuerProvider, asProvider: AuthorizationServerProvider, audience: Iterable<URLPattern>, options?: oauth.HttpRequestOptions<string, any>) {
+    constructor(options: ClientCredentialsTokenProviderOptions) {
+        const { clientId, clientSecret, issuerProvider, authorizationServerProvider, audience, httpRequestOptions } = options
+
         this.#clientId = clientId
         this.#clientSecret = clientSecret
         this.#issuerProvider = issuerProvider
-        this.#asProvider = asProvider
+        this.#authorizationServerProvider = authorizationServerProvider
         this.#audience = toAudience(audience)
-        this.#options = options
+        this.#httpRequestOptions = httpRequestOptions
     }
 
     async matches(request: Request, response: Response): Promise<boolean> {
@@ -39,7 +50,7 @@ export class ClientCredentialsTokenProvider implements TokenProvider {
     async upgrade(request: Request): Promise<Request> {
         const issuer = await this.#issuerProvider.getIssuer(request)
 
-        const authorizationServer = await this.#asProvider.getAuthorizationServer(issuer, request.signal)
+        const authorizationServer = await this.#authorizationServerProvider.getAuthorizationServer(issuer, request.signal)
 
         const clientRegistration: oauth.Client = { client_id: this.#clientId, client_secret: this.#clientSecret }
 
@@ -48,7 +59,7 @@ export class ClientCredentialsTokenProvider implements TokenProvider {
 
         const tokenResult = await withDPoPNonceRetry(async () => {
             const tokenResponse = await oauth.clientCredentialsGrantRequest(authorizationServer, clientRegistration, this.#getClientAuth(authorizationServer, clientRegistration), { scope: "webid" }, {
-                ...this.#options,
+                ...this.#httpRequestOptions,
                 DPoP: dpop,
                 signal: request.signal,
             })

@@ -3,15 +3,24 @@ import { MemoryCache } from "./MemoryCache.js"
 import { type AuthorizationServerProvider } from "./AuthorizationServerProvider.js"
 import type * as oauth from "oauth4webapi"
 
+export type CachingAuthorizationServerProviderOptions = {
+    /**
+     * The provider whose results are cached.
+     */
+    original: AuthorizationServerProvider,
+    /**
+     * Where results are kept. Defaults to a new {@link MemoryCache} owned by this instance.
+     */
+    cache?: Cache<oauth.AuthorizationServer> | undefined,
+}
+
 export class CachingAuthorizationServerProvider implements AuthorizationServerProvider {
     readonly #cache: Cache<oauth.AuthorizationServer>
     readonly #original: AuthorizationServerProvider
 
-    /**
-     * @param original The provider whose results are cached.
-     * @param cache Where results are kept. Defaults to a new {@link MemoryCache} owned by this instance.
-     */
-    constructor(original: AuthorizationServerProvider, cache: Cache<oauth.AuthorizationServer> = new MemoryCache) {
+    constructor(options: CachingAuthorizationServerProviderOptions) {
+        const { original, cache = new MemoryCache } = options
+
         this.#original = original
         this.#cache = cache
     }

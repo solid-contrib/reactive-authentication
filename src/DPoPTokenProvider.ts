@@ -24,6 +24,26 @@ export type DPoPTokenCacheEntry = {
     authorizationServer: oauth.AuthorizationServer,
 }
 
+export type DPoPTokenProviderOptions = {
+    callbackUri: string,
+    codeProvider: CodeProvider,
+    issuerProvider: IssuerProvider,
+    authorizationServerProvider: AuthorizationServerProvider,
+    clientProvider: ClientProvider,
+    audience: Iterable<URLPattern>,
+    /**
+     * HTTP options for requests to the authorization server, for example to allow plain HTTP (see `allowInsecureRequests`).
+     */
+    httpRequestOptions?: oauth.HttpRequestOptions<string, any> | undefined,
+    /**
+     * Where tokens, refresh tokens and DPoP key pairs are kept, keyed by issuer. Defaults to a new
+     * {@link MemoryCache} owned by this instance. Never share one cache between clients or users: an entry is a usable
+     * credential, so a shared cache lets one client act as another. A persistent cache must hold non-extractable
+     * `CryptoKeyPair`s, so use structured storage such as IndexedDB, never `localStorage` or `sessionStorage`.
+     */
+    cache?: Cache<DPoPTokenCacheEntry> | undefined,
+}
+
 export class DPoPTokenProvider implements TokenProvider {
     readonly #codeProvider: CodeProvider
     readonly #callbackUri: string
@@ -31,27 +51,22 @@ export class DPoPTokenProvider implements TokenProvider {
     // Keyed by issuer. This assumes Solid-OIDC access tokens (aud "solid"), which are valid at any resource server that trusts the issuer.
     // TODO: Request-specific access tokens (e.g. UMA RPTs, audience-restricted tokens per RFC 8707) require further work: they must not be shared across resources by issuer.
     readonly #cache: Cache<DPoPTokenCacheEntry>
-    readonly #asProvider: AuthorizationServerProvider
+    readonly #authorizationServerProvider: AuthorizationServerProvider
     readonly #clientProvider: ClientProvider
     readonly #issuerProvider: IssuerProvider
     readonly #audience: readonly URLPattern[]
-    readonly #options: oauth.HttpRequestOptions<string, any> | undefined
+    readonly #httpRequestOptions: oauth.HttpRequestOptions<string, any> | undefined
 
-    /**
-     * @param options HTTP options for requests to the authorization server, for example to allow plain HTTP (see `allowInsecureRequests`).
-     * @param cache Where tokens, refresh tokens and DPoP key pairs are kept, keyed by issuer. Defaults to a new
-     * {@link MemoryCache} owned by this instance. Never share one cache between clients or users: an entry is a usable
-     * credential, so a shared cache lets one client act as another. A persistent cache must hold non-extractable
-     * `CryptoKeyPair`s, so use structured storage such as IndexedDB, never `localStorage` or `sessionStorage`.
-     */
-    constructor(callbackUri: string, codeProvider: CodeProvider, issuerProvider: IssuerProvider, asProvider: AuthorizationServerProvider, clientProvider: ClientProvider, audience: Iterable<URLPattern>, options?: oauth.HttpRequestOptions<string, any>, cache: Cache<DPoPTokenCacheEntry> = new MemoryCache) {
+    constructor(options: DPoPTokenProviderOptions) {
+        const { callbackUri, codeProvider, issuerProvider, authorizationServerProvider, clientProvider, audience, httpRequestOptions, cache = new MemoryCache } = options
+
         this.#codeProvider = codeProvider
         this.#callbackUri = callbackUri
-        this.#asProvider = asProvider
+        this.#authorizationServerProvider = authorizationServerProvider
         this.#clientProvider = clientProvider
         this.#issuerProvider = issuerProvider
         this.#audience = toAudience(audience)
-        this.#options = options
+        this.#httpRequestOptions = httpRequestOptions
         this.#cache = cache
     }
 
@@ -103,7 +118,7 @@ export class DPoPTokenProvider implements TokenProvider {
     }
 
     async #obtainToken(request: Request, issuer: URL): Promise<DPoPTokenCacheEntry> {
-        const authorizationServer = await this.#asProvider.getAuthorizationServer(issuer, request.signal)
+        const authorizationServer = await this.#authorizationServerProvider.getAuthorizationServer(issuer, request.signal)
 
         const clientRegistration = await this.#clientProvider.getClient(authorizationServer, this.#callbackUri, request.signal)
 
@@ -116,7 +131,7 @@ export class DPoPTokenProvider implements TokenProvider {
             codeProvider: this.#codeProvider,
             dpop,
             scopes: ["openid", "webid"],
-            options: this.#options,
+            options: this.#httpRequestOptions,
             signal: request.signal,
         })
 
@@ -137,7 +152,7 @@ export class DPoPTokenProvider implements TokenProvider {
                 client: cached.client,
                 refreshToken: cached.tokenResult.refresh_token,
                 dpop,
-                options: this.#options,
+                options: this.#httpRequestOptions,
             })
         } catch (e) {
             await this.#cache.removeItem(issuer.href)

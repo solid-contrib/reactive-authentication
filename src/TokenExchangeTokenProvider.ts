@@ -34,6 +34,37 @@ export type TokenExchangeCacheEntry = {
  */
 export type TokenExchangeDPoPAdapter = (handle: oauth.DPoPHandle, subjectToken: SubjectToken) => oauth.DPoPHandle
 
+export type TokenExchangeTokenProviderOptions = {
+    /**
+     * Finds the authorization server and the resource of a request, and tells which responses it can handle.
+     */
+    targetProvider: TokenExchangeTargetProvider,
+    /**
+     * Provides the subject token to exchange.
+     */
+    subjectTokenProvider: SubjectTokenProvider,
+    /**
+     * Finds the metadata of the authorization server, which has the token endpoint.
+     */
+    authorizationServerProvider: AuthorizationServerProvider,
+    /**
+     * The requests this provider handles. Only these resources can name the authorization server that receives the subject token.
+     */
+    audience: Iterable<URLPattern>,
+    /**
+     * HTTP options for requests to the authorization server, for example to allow plain HTTP (see `allowInsecureRequests`).
+     */
+    httpRequestOptions?: oauth.HttpRequestOptions<string, any> | undefined,
+    /**
+     * Where access tokens are kept, keyed by authorization server and resource. Defaults to a new {@link MemoryCache} owned by this instance. Never share one cache between clients or users: an entry is a usable credential, so a shared cache lets one client act as another.
+     */
+    cache?: Cache<TokenExchangeCacheEntry> | undefined,
+    /**
+     * Changes the DPoP handle of the token request. Defaults to no change.
+     */
+    dpopAdapter?: TokenExchangeDPoPAdapter | undefined,
+}
+
 /**
  * Obtains an access token for a resource by exchanging a subject token, as defined in {@link https://www.rfc-editor.org/rfc/rfc8693 RFC 8693}, and presents it as the authorization server says: as a `DPoP` token ({@link https://www.rfc-editor.org/rfc/rfc9449 RFC 9449}) or as a `Bearer` token ({@link https://www.rfc-editor.org/rfc/rfc6750#section-2.1 RFC 6750 § 2.1}).
  *
@@ -51,27 +82,20 @@ export type TokenExchangeDPoPAdapter = (handle: oauth.DPoPHandle, subjectToken: 
 export class TokenExchangeTokenProvider implements TokenProvider {
     readonly #targetProvider: TokenExchangeTargetProvider
     readonly #subjectTokenProvider: SubjectTokenProvider
-    readonly #asProvider: AuthorizationServerProvider
+    readonly #authorizationServerProvider: AuthorizationServerProvider
     readonly #audience: readonly URLPattern[]
-    readonly #options: oauth.HttpRequestOptions<string, any> | undefined
+    readonly #httpRequestOptions: oauth.HttpRequestOptions<string, any> | undefined
     readonly #cache: Cache<TokenExchangeCacheEntry>
     readonly #dpopAdapter: TokenExchangeDPoPAdapter
 
-    /**
-     * @param targetProvider Finds the authorization server and the resource of a request, and tells which responses it can handle.
-     * @param subjectTokenProvider Provides the subject token to exchange.
-     * @param asProvider Finds the metadata of the authorization server, which has the token endpoint.
-     * @param audience The requests this provider handles. Only these resources can name the authorization server that receives the subject token.
-     * @param options HTTP options for requests to the authorization server, for example to allow plain HTTP (see `allowInsecureRequests`).
-     * @param cache Where access tokens are kept, keyed by authorization server and resource. Defaults to a new {@link MemoryCache} owned by this instance. Never share one cache between clients or users: an entry is a usable credential, so a shared cache lets one client act as another.
-     * @param dpopAdapter Changes the DPoP handle of the token request. Defaults to no change.
-     */
-    constructor(targetProvider: TokenExchangeTargetProvider, subjectTokenProvider: SubjectTokenProvider, asProvider: AuthorizationServerProvider, audience: Iterable<URLPattern>, options?: oauth.HttpRequestOptions<string, any>, cache: Cache<TokenExchangeCacheEntry> = new MemoryCache, dpopAdapter: TokenExchangeDPoPAdapter = handle => handle) {
+    constructor(options: TokenExchangeTokenProviderOptions) {
+        const { targetProvider, subjectTokenProvider, authorizationServerProvider, audience, httpRequestOptions, cache = new MemoryCache, dpopAdapter = handle => handle } = options
+
         this.#targetProvider = targetProvider
         this.#subjectTokenProvider = subjectTokenProvider
-        this.#asProvider = asProvider
+        this.#authorizationServerProvider = authorizationServerProvider
         this.#audience = toAudience(audience)
-        this.#options = options
+        this.#httpRequestOptions = httpRequestOptions
         this.#cache = cache
         this.#dpopAdapter = dpopAdapter
     }
@@ -117,7 +141,7 @@ export class TokenExchangeTokenProvider implements TokenProvider {
 
     async #exchange(issuer: string, resource: string, request: Request): Promise<TokenExchangeCacheEntry> {
         const signal = request.signal
-        const authorizationServer = await this.#asProvider.getAuthorizationServer(new URL(issuer), signal)
+        const authorizationServer = await this.#authorizationServerProvider.getAuthorizationServer(new URL(issuer), signal)
 
         const subjectToken = await this.#subjectTokenProvider.getSubjectToken(request, signal)
         try {
@@ -146,7 +170,7 @@ export class TokenExchangeTokenProvider implements TokenProvider {
                 resource,
                 subject_token: subjectToken.token,
                 subject_token_type: subjectToken.type,
-            }, { ...this.#options, signal, ...(dpop && { DPoP: dpop }) })
+            }, { ...this.#httpRequestOptions, signal, ...(dpop && { DPoP: dpop }) })
 
             return await oauth.processGenericTokenEndpointResponse(authorizationServer, anonymousClient, response)
         })

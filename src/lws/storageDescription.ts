@@ -90,19 +90,36 @@ function isStorageRootService(value: unknown): value is Record<string, unknown> 
     return type === "StorageRoot" || Array.isArray(type) && type.includes("StorageRoot")
 }
 
+export type LwsStorageRootProviderOptions = {
+    httpRequestOptions?: oauth.HttpRequestOptions<string, any> | undefined,
+}
+
 /**
  * Requests the storage description with `fetchStorageRoot`.
  */
 export class LwsStorageRootProvider implements StorageRootProvider {
-    readonly #options: oauth.HttpRequestOptions<string, any> | undefined
+    readonly #httpRequestOptions: oauth.HttpRequestOptions<string, any> | undefined
 
-    constructor(options?: oauth.HttpRequestOptions<string, any>) {
-        this.#options = options
+    constructor(options: LwsStorageRootProviderOptions = {}) {
+        const { httpRequestOptions } = options
+
+        this.#httpRequestOptions = httpRequestOptions
     }
 
     getStorageRoot(storageUri: string, signal: AbortSignal): Promise<string> {
-        return fetchStorageRoot(storageUri, signal, this.#options)
+        return fetchStorageRoot(storageUri, signal, this.#httpRequestOptions)
     }
+}
+
+export type CachingStorageRootProviderOptions = {
+    /**
+     * The provider whose results are cached.
+     */
+    original: StorageRootProvider,
+    /**
+     * Where results are kept. Defaults to a new {@link MemoryCache} owned by this instance.
+     */
+    cache?: Cache<string> | undefined,
 }
 
 /**
@@ -112,11 +129,9 @@ export class CachingStorageRootProvider implements StorageRootProvider {
     readonly #cache: Cache<string>
     readonly #original: StorageRootProvider
 
-    /**
-     * @param original The provider whose results are cached.
-     * @param cache Where results are kept. Defaults to a new {@link MemoryCache} owned by this instance.
-     */
-    constructor(original: StorageRootProvider, cache: Cache<string> = new MemoryCache) {
+    constructor(options: CachingStorageRootProviderOptions) {
+        const { original, cache = new MemoryCache } = options
+
         this.#original = original
         this.#cache = cache
     }

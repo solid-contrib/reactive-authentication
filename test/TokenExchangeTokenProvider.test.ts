@@ -73,7 +73,7 @@ function setup(behavior: Behavior = {}) {
         },
     }
 
-    const provider = new TokenExchangeTokenProvider(targetProvider, subjectTokenProvider, asProvider, [new URLPattern("https://storage.example/*")], options, undefined, behavior.dpopAdapter)
+    const provider = new TokenExchangeTokenProvider({ targetProvider, subjectTokenProvider, authorizationServerProvider: asProvider, audience: [new URLPattern("https://storage.example/*")], httpRequestOptions: options, dpopAdapter: behavior.dpopAdapter })
 
     return { provider, tokenRequests, invalidated }
 }
@@ -83,7 +83,7 @@ const request = (url = requested) => new Request(url)
 describe("TokenExchangeTokenProvider", () => {
     describe("constructor", () => {
         it("throws when the audience is empty", () => {
-            assert.throws(() => new TokenExchangeTokenProvider(undefined!, undefined!, undefined!, []), TypeError)
+            assert.throws(() => new TokenExchangeTokenProvider({ targetProvider: undefined!, subjectTokenProvider: undefined!, authorizationServerProvider: undefined!, audience: [] }), TypeError)
         })
     })
 
