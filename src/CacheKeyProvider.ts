@@ -1,3 +1,3 @@
 export interface CacheKeyProvider {
-    getKey(request: Request): Promise<string>
+    getKey(request: Request): Promise<string>,
 }

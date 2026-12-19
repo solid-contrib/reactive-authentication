@@ -1,3 +1,3 @@
 export interface IssuerProvider {
-    getIssuer(request: Request): Promise<URL>
+    getIssuer(request: Request): Promise<URL>,
 }

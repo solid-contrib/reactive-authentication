@@ -1,4 +1,4 @@
-import type { CodeProvider } from "./CodeProvider.js"
+import { type CodeProvider } from "./CodeProvider.js"
 
 export class ReactiveFetchWorkerManager {
     readonly #codeProvider: CodeProvider
@@ -10,7 +10,7 @@ export class ReactiveFetchWorkerManager {
     async register() {
         navigator.serviceWorker.addEventListener("message", this.#onMessage.bind(this))
 
-        await navigator.serviceWorker.register("./dist/reactive-fetch-worker.ts", {type: "module"})
+        await navigator.serviceWorker.register("./dist/reactive-fetch-worker.ts", { type: "module" })
         await navigator.serviceWorker.ready
     }
 

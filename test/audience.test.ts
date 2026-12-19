@@ -1,18 +1,18 @@
 import assert from "node:assert/strict"
-import {describe, it} from "node:test"
-import {BearerTokenProvider} from "../src/BearerTokenProvider.js"
-import {ClientCredentialsTokenProvider} from "../src/ClientCredentialsTokenProvider.js"
-import {DPoPTokenProvider} from "../src/DPoPTokenProvider.js"
-import type {TokenProvider} from "../src/TokenProvider.js"
-import {matchAudience, toAudience} from "../src/audience.js"
+import { describe, it } from "node:test"
+import { BearerTokenProvider } from "../src/BearerTokenProvider.js"
+import { ClientCredentialsTokenProvider } from "../src/ClientCredentialsTokenProvider.js"
+import { DPoPTokenProvider } from "../src/DPoPTokenProvider.js"
+import { type TokenProvider } from "../src/TokenProvider.js"
+import { matchAudience, toAudience } from "../src/audience.js"
 
 const audience = [new URLPattern("https://pod.example/alice{/*}?")]
 const inside = new Request("https://pod.example/alice/resource")
 const outside = new Request("https://evil.example/?x=pod.example")
 
 function challengeFrom(url: string): Response {
-    const response = new Response(null, {status: 401, headers: {"WWW-Authenticate": "Bearer"}})
-    Object.defineProperty(response, "url", {value: url})
+    const response = new Response(null, { status: 401, headers: { "WWW-Authenticate": "Bearer" } })
+    Object.defineProperty(response, "url", { value: url })
     return response
 }
 
@@ -48,7 +48,7 @@ for (const [name, create] of Object.entries(providers)) {
     })
 }
 
-const twoPatterns = [new URLPattern({protocol: "https", hostname: "pod.example"}), new URLPattern({protocol: "https", hostname: "other.example"})]
+const twoPatterns = [new URLPattern({ protocol: "https", hostname: "pod.example" }), new URLPattern({ protocol: "https", hostname: "other.example" })]
 const otherInsideUrl = "https://other.example/resource"
 
 describe("matchAudience", () => {
@@ -124,17 +124,17 @@ describe("matchAudience with an audience in object form", () => {
     const otherPort = "https://pod.example:8443/resource"
 
     it("matches another port when the pattern does not set the port", () => {
-        const anyPort = [new URLPattern({protocol: "https", hostname: "pod.example"})]
+        const anyPort = [new URLPattern({ protocol: "https", hostname: "pod.example" })]
         assert.equal(matchAudience(anyPort, new Request(otherPort), challengeFrom(otherPort)), true)
     })
 
     it("does not match another port when the pattern sets an empty port", () => {
-        const defaultPort = [new URLPattern({protocol: "https", hostname: "pod.example", port: ""})]
+        const defaultPort = [new URLPattern({ protocol: "https", hostname: "pod.example", port: "" })]
         assert.equal(matchAudience(defaultPort, new Request(otherPort), challengeFrom(otherPort)), false)
     })
 })
 
-const onePattern = new URLPattern({protocol: "https", hostname: "pod.example"})
+const onePattern = new URLPattern({ protocol: "https", hostname: "pod.example" })
 
 describe("toAudience", () => {
     it("keeps the patterns of an iterable that can be read only once", () => {
@@ -152,7 +152,7 @@ describe("toAudience", () => {
     it("does not change when the source array changes", () => {
         const source = [onePattern]
         const audience = toAudience(source)
-        source.push(new URLPattern({protocol: "https", hostname: "evil.example"}))
+        source.push(new URLPattern({ protocol: "https", hostname: "evil.example" }))
 
         assert.equal(audience.length, 1)
     })

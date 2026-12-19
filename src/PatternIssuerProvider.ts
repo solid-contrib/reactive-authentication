@@ -3,7 +3,7 @@ import { UnrecognizedRequestUri } from "./UnrecognizedRequestUri.js"
 
 export type PatternMapping = {
     pattern: RegExp,
-    result: string
+    result: string,
 }
 
 export class PatternIssuerProvider implements IssuerProvider {

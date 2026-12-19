@@ -1,6 +1,6 @@
 import { WebIdRequestCancelledError } from "./WebIdRequestCancelledError.js"
 
-const onlyOnce = {once: true}
+const onlyOnce = { once: true }
 const searchString = "YOUR_USERNAME"
 const html = `
 <dialog>
@@ -48,7 +48,7 @@ export class WebIdPicker extends HTMLElement {
         const template = this.ownerDocument.createElement("template")
         template.innerHTML = html
 
-        const shadow = this.attachShadow({mode: "closed"})
+        const shadow = this.attachShadow({ mode: "closed" })
         shadow.appendChild(this.ownerDocument.importNode(template.content, true))
 
         this.#dialog = shadow.querySelector("dialog")!
@@ -76,7 +76,7 @@ export class WebIdPicker extends HTMLElement {
             this.#dialog.returnValue = ""
             this.#dialog.showModal()
 
-            const {promise, reject, resolve} = Promise.withResolvers<URL>()
+            const { promise, reject, resolve } = Promise.withResolvers<URL>()
 
             const onClose = () => {
                 request.signal.removeEventListener("abort", onAbort)

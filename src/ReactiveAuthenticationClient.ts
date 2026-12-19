@@ -1,4 +1,4 @@
-import type { TokenProvider } from "./TokenProvider.js"
+import { type TokenProvider } from "./TokenProvider.js"
 
 export class ReactiveAuthenticationClient {
     readonly #fetch: typeof globalThis.fetch

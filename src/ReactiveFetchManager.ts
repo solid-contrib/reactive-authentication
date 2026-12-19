@@ -1,4 +1,4 @@
-import type { TokenProvider } from "./TokenProvider.js"
+import { type TokenProvider } from "./TokenProvider.js"
 
 export class ReactiveFetchManager extends EventTarget {
     readonly #globalFetch: typeof globalThis.fetch

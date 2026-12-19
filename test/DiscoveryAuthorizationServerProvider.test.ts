@@ -1,14 +1,14 @@
 import assert from "node:assert/strict"
-import {describe, it} from "node:test"
+import { describe, it } from "node:test"
 import * as oauth from "oauth4webapi"
-import {DiscoveryAuthorizationServerProvider} from "../src/DiscoveryAuthorizationServerProvider.js"
+import { DiscoveryAuthorizationServerProvider } from "../src/DiscoveryAuthorizationServerProvider.js"
 
 function requestedUrls(algorithm?: "oidc" | "oauth2", issuer = "https://as.example/tenant"): Promise<string[]> {
     const urls: string[] = []
     const options = {
         [oauth.customFetch]: async (url: string) => {
             urls.push(url)
-            return Response.json({issuer})
+            return Response.json({ issuer })
         },
     }
     const provider = algorithm === undefined

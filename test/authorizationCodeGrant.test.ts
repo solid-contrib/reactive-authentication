@@ -1,9 +1,9 @@
 import assert from "node:assert/strict"
-import {describe, it} from "node:test"
+import { describe, it } from "node:test"
 import * as oauth from "oauth4webapi"
-import type {CodeProvider} from "../src/CodeProvider.js"
-import {refreshGrant, runAuthorizationCodeGrant} from "../src/authorizationCodeGrant.js"
-import {ReactiveAuthenticationError} from "../src/ReactiveAuthenticationError.js"
+import { type CodeProvider } from "../src/CodeProvider.js"
+import { refreshGrant, runAuthorizationCodeGrant } from "../src/authorizationCodeGrant.js"
+import { ReactiveAuthenticationError } from "../src/ReactiveAuthenticationError.js"
 
 const authorizationServer: oauth.AuthorizationServer = {
     issuer: "https://issuer.example",
@@ -24,8 +24,8 @@ const base64Url = (value: unknown) => Buffer.from(JSON.stringify(value)).toStrin
 
 const idToken = (nonce: string, exp: number) =>
     [
-        base64Url({alg: "RS256"}),
-        base64Url({iss: authorizationServer.issuer, sub: "subject", aud: client.client_id, exp, iat: exp - 60, nonce}),
+        base64Url({ alg: "RS256" }),
+        base64Url({ iss: authorizationServer.issuer, sub: "subject", aud: client.client_id, exp, iat: exp - 60, nonce }),
         "signature",
     ].join(".")
 
@@ -38,7 +38,7 @@ function setup(callbackFor: (authorizationUrl: URL, attempt: number) => string, 
         async getCode(authorizationUri) {
             authorizationUrls.push(new URL(authorizationUri))
 
-            return {value: callbackFor(authorizationUri, authorizationUrls.length), [Symbol.dispose]() {}}
+            return { value: callbackFor(authorizationUri, authorizationUrls.length), [Symbol.dispose]() {} }
         },
     }
 
@@ -48,18 +48,18 @@ function setup(callbackFor: (authorizationUrl: URL, attempt: number) => string, 
             tokenHeaders.push(new Headers(init.headers))
             const nonce = authorizationUrls.at(-1)!.searchParams.get("nonce")!
 
-            return Response.json({access_token: "access", token_type: "Bearer", id_token: idToken(nonce, exp)})
+            return Response.json({ access_token: "access", token_type: "Bearer", id_token: idToken(nonce, exp) })
         },
     }
 
-    return {authorizationUrls, tokenRequests, tokenHeaders, codeProvider, options}
+    return { authorizationUrls, tokenRequests, tokenHeaders, codeProvider, options }
 }
 
 const success = (url: URL) => `https://app.example/callback?code=the-code&state=${url.searchParams.get("state")}`
 const failure = (url: URL, error: string) => `https://app.example/callback?error=${error}&state=${url.searchParams.get("state")}`
 
 const run = (s: ReturnType<typeof setup>, c: oauth.Client = client) =>
-    runAuthorizationCodeGrant({authorizationServer, client: c, codeProvider: s.codeProvider, scopes: ["openid"], options: s.options, signal: new AbortController().signal})
+    runAuthorizationCodeGrant({ authorizationServer, client: c, codeProvider: s.codeProvider, scopes: ["openid"], options: s.options, signal: new AbortController().signal })
 
 describe("runAuthorizationCodeGrant", () => {
     it("asks without interaction first, with PKCE and a nonce", async () => {
@@ -121,7 +121,7 @@ describe("runAuthorizationCodeGrant", () => {
     it("adds offline_access only when the server supports it", async () => {
         const s = setup(success)
 
-        await runAuthorizationCodeGrant({authorizationServer: {...authorizationServer, scopes_supported: ["openid", "offline_access"]}, client, codeProvider: s.codeProvider, scopes: ["openid"], options: s.options, signal: new AbortController().signal})
+        await runAuthorizationCodeGrant({ authorizationServer: { ...authorizationServer, scopes_supported: ["openid", "offline_access"] }, client, codeProvider: s.codeProvider, scopes: ["openid"], options: s.options, signal: new AbortController().signal })
 
         assert.equal(s.authorizationUrls[0]!.searchParams.get("scope"), "openid offline_access")
     })
@@ -129,14 +129,14 @@ describe("runAuthorizationCodeGrant", () => {
     it("sends the registered redirect URI in both requests", async () => {
         const s = setup(success)
 
-        await run(s, {...client, redirect_uris: ["https://app.example/registered", "https://app.example/other"]})
+        await run(s, { ...client, redirect_uris: ["https://app.example/registered", "https://app.example/other"] })
 
         assert.equal(s.authorizationUrls[0]!.searchParams.get("redirect_uri"), "https://app.example/registered")
         assert.equal(s.tokenRequests[0]!.get("redirect_uri"), "https://app.example/registered")
     })
 
     it("sends response_type code when the client lacks response_types", async () => {
-        const {response_types, ...clientWithoutResponseTypes} = client
+        const { response_types, ...clientWithoutResponseTypes } = client
         const s = setup(success)
 
         await run(s, clientWithoutResponseTypes)
@@ -147,7 +147,7 @@ describe("runAuthorizationCodeGrant", () => {
     it("authenticates with client_secret_basic", async () => {
         const s = setup(success)
 
-        await run(s, {...client, token_endpoint_auth_method: "client_secret_basic", client_secret: "secret"})
+        await run(s, { ...client, token_endpoint_auth_method: "client_secret_basic", client_secret: "secret" })
 
         assert.equal(s.tokenHeaders[0]!.get("authorization"), `Basic ${btoa("client:secret")}`)
     })
@@ -155,7 +155,7 @@ describe("runAuthorizationCodeGrant", () => {
     it("rejects client_secret_basic without a client secret before asking for a code", async () => {
         const s = setup(success)
 
-        await assert.rejects(run(s, {...client, token_endpoint_auth_method: "client_secret_basic"}), new ReactiveAuthenticationError("Client lacks client_secret"))
+        await assert.rejects(run(s, { ...client, token_endpoint_auth_method: "client_secret_basic" }), new ReactiveAuthenticationError("Client lacks client_secret"))
         assert.equal(s.authorizationUrls.length, 0)
     })
 })
@@ -167,11 +167,11 @@ describe("refreshGrant", () => {
             [oauth.customFetch]: async (_: string, init: oauth.CustomFetchOptions<any, any>) => {
                 requests.push(new URLSearchParams(init.body as string))
 
-                return Response.json({access_token: "new", token_type: "Bearer"})
+                return Response.json({ access_token: "new", token_type: "Bearer" })
             },
         }
 
-        const response = await refreshGrant({authorizationServer, client, refreshToken: "refresh", options})
+        const response = await refreshGrant({ authorizationServer, client, refreshToken: "refresh", options })
 
         assert.equal(response.access_token, "new")
         assert.equal(requests[0]!.get("grant_type"), "refresh_token")

@@ -1,21 +1,21 @@
 import assert from "node:assert/strict"
-import {describe, it} from "node:test"
+import { describe, it } from "node:test"
 import * as oauth from "oauth4webapi"
-import {LwsDiscoveryAuthorizationServerProvider} from "../../src/lws/LwsDiscoveryAuthorizationServerProvider.js"
+import { LwsDiscoveryAuthorizationServerProvider } from "../../src/lws/LwsDiscoveryAuthorizationServerProvider.js"
 
 type Call = { url: string, init: RequestInit | undefined }
 
 function createProvider(respond: (url: string) => Response, calls: Call[] = []): LwsDiscoveryAuthorizationServerProvider {
     return new LwsDiscoveryAuthorizationServerProvider({
         [oauth.customFetch]: async (url: string, init?: RequestInit) => {
-            calls.push({url, init})
+            calls.push({ url, init })
             return respond(url)
         },
     })
 }
 
 function metadata(issuer: string, status = 200): Response {
-    return Response.json({issuer}, {status})
+    return Response.json({ issuer }, { status })
 }
 
 describe("LwsDiscoveryAuthorizationServerProvider", () => {
@@ -39,7 +39,7 @@ describe("LwsDiscoveryAuthorizationServerProvider", () => {
     })
 
     it("throws an error that exposes the 404 response", async () => {
-        const provider = createProvider(() => new Response(null, {status: 404}))
+        const provider = createProvider(() => new Response(null, { status: 404 }))
 
         await assert.rejects(provider.getAuthorizationServer(new URL("https://as.example"), new AbortController().signal), (error: unknown) => {
             assert.ok(error instanceof oauth.OperationProcessingError)
@@ -52,7 +52,7 @@ describe("LwsDiscoveryAuthorizationServerProvider", () => {
 
     it("makes a single request on errors", async () => {
         const calls: Call[] = []
-        const provider = createProvider(() => new Response(null, {status: 500}), calls)
+        const provider = createProvider(() => new Response(null, { status: 500 }), calls)
 
         await assert.rejects(provider.getAuthorizationServer(new URL("https://as.example"), new AbortController().signal))
 
@@ -82,7 +82,7 @@ describe("LwsDiscoveryAuthorizationServerProvider", () => {
         await provider.getAuthorizationServer(new URL("https://as.example"), signal)
 
         assert.equal(calls[0]?.init?.signal, signal)
-        assert.deepEqual(calls[0]?.init?.headers, {accept: "application/json"})
+        assert.deepEqual(calls[0]?.init?.headers, { accept: "application/json" })
     })
 
     it("rejects non-https issuers unless allowed", async () => {

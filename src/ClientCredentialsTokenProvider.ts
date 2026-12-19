@@ -2,9 +2,9 @@ import * as oauth from "oauth4webapi"
 import { parseChallenges } from "./parseChallenges.js"
 import { AuthorizationServer } from "oauth4webapi"
 import * as DPoP from "dpop"
-import type { IssuerProvider } from "./IssuerProvider.js"
-import type { AuthorizationServerProvider } from "./AuthorizationServerProvider.js"
-import type { TokenProvider } from "./TokenProvider.js"
+import { type IssuerProvider } from "./IssuerProvider.js"
+import { type AuthorizationServerProvider } from "./AuthorizationServerProvider.js"
+import { type TokenProvider } from "./TokenProvider.js"
 import { withDPoPNonceRetry } from "./dpopNonce.js"
 import { selectDPoPSigningAlgorithm } from "./selectDPoPSigningAlgorithm.js"
 import { clientSecretOf } from "./clientValues.js"
@@ -32,8 +32,8 @@ export class ClientCredentialsTokenProvider implements TokenProvider {
             return false
         }
 
-        // Servers (CSS, NSS) advertise only Bearer but accept DPoP-bound tokens, which RFC 9449 §7.1 permits
-        return parseChallenges(response.headers.get("WWW-Authenticate")).some(({scheme}) => scheme === "dpop" || scheme === "bearer")
+        // Servers (CSS, NSS) advertise only Bearer but accept DPoP-bound tokens, which RFC 9449 § 7.1 permits
+        return parseChallenges(response.headers.get("WWW-Authenticate")).some(({ scheme }) => scheme === "dpop" || scheme === "bearer")
     }
 
     async upgrade(request: Request): Promise<Request> {
@@ -41,16 +41,16 @@ export class ClientCredentialsTokenProvider implements TokenProvider {
 
         const authorizationServer = await this.#asProvider.getAuthorizationServer(issuer, request.signal)
 
-        const clientRegistration: oauth.Client = {client_id: this.#clientId, client_secret: this.#clientSecret}
+        const clientRegistration: oauth.Client = { client_id: this.#clientId, client_secret: this.#clientSecret }
 
-        const dpopKey = await oauth.generateKeyPair(selectDPoPSigningAlgorithm(authorizationServer), {extractable: false})
+        const dpopKey = await oauth.generateKeyPair(selectDPoPSigningAlgorithm(authorizationServer), { extractable: false })
         const dpop = oauth.DPoP({}, dpopKey)
 
         const tokenResult = await withDPoPNonceRetry(async () => {
-            const tokenResponse = await oauth.clientCredentialsGrantRequest(authorizationServer, clientRegistration, this.getClientAuth(authorizationServer, clientRegistration), {scope: "webid"}, {
+            const tokenResponse = await oauth.clientCredentialsGrantRequest(authorizationServer, clientRegistration, this.#getClientAuth(authorizationServer, clientRegistration), { scope: "webid" }, {
                 ...this.#options,
                 DPoP: dpop,
-                signal: request.signal
+                signal: request.signal,
             })
 
             return await oauth.processClientCredentialsResponse(authorizationServer, clientRegistration, tokenResponse)
@@ -61,10 +61,10 @@ export class ClientCredentialsTokenProvider implements TokenProvider {
         headers.set("DPoP", await DPoP.generateProof(dpopKey, request.url, request.method, undefined, tokenResult.access_token))
         headers.set("Authorization", ["DPoP", tokenResult.access_token].join(" "))
 
-        return new Request(request, {headers})
+        return new Request(request, { headers })
     }
 
-    private getClientAuth(authorizationServer: AuthorizationServer, client: oauth.OmitSymbolProperties<oauth.Client>): oauth.ClientAuth {
+    #getClientAuth(authorizationServer: AuthorizationServer, client: oauth.OmitSymbolProperties<oauth.Client>): oauth.ClientAuth {
         // if (authorizationServer.token_endpoint_auth_methods_supported?.includes("client_secret_jwt")) {
         //     return oauth.ClientSecretJwt(clientSecret)
         // }
@@ -87,14 +87,14 @@ export class ClientCredentialsTokenProvider implements TokenProvider {
  *
  * @remarks PodSpaces (ESS) seems to fail when spec is followed.
  *
- * @see Original code at https://github.com/panva/oauth4webapi/blob/b914d175a58a1738b65a360dc2f28d6c0f88a720/src/index.ts#L1777
- * @see Spec https://www.rfc-editor.org/rfc/rfc6749.html#section-2.3.1
+ * @see {@link https://github.com/panva/oauth4webapi/blob/b914d175a58a1738b65a360dc2f28d6c0f88a720/src/index.ts#L1777 Original code}
+ * @see {@link https://www.rfc-editor.org/rfc/rfc6749#section-2.3.1 RFC 6749 § 2.3.1}
  */
 function NoUrlEncodeClientSecretBasic(clientSecret: string): oauth.ClientAuth {
     return function (_, client, __, headers) {
         console.debug("Using non-conforming (no url encoding) client secret basic token authentication")
-        headers.set("Authorization", `Basic ${btoa(`${client.client_id}:${clientSecret}`)}`);
-    };
+        headers.set("Authorization", `Basic ${btoa(`${client.client_id}:${clientSecret}`)}`)
+    }
 }
 
 function clientSecretBasicFor(issuer: string): (clientSecret: string) => oauth.ClientAuth {

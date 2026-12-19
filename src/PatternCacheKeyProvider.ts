@@ -1,4 +1,4 @@
-import type { CacheKeyProvider } from "./CacheKeyProvider.js"
+import { type CacheKeyProvider } from "./CacheKeyProvider.js"
 import { UnrecognizedRequestUri } from "./UnrecognizedRequestUri.js"
 
 export class PatternCacheKeyProvider implements CacheKeyProvider {
@@ -23,13 +23,13 @@ export class PatternCacheKeyProvider implements CacheKeyProvider {
                 continue
             }
 
-            return PatternCacheKeyProvider.toKey(request, result)
+            return PatternCacheKeyProvider.#toKey(request, result)
         }
 
         throw new UnrecognizedRequestUri(request)
     }
 
-    private static toKey(request: Request, result: URLPatternResult): string {
+    static #toKey(request: Request, result: URLPatternResult): string {
         // Path of request URI
         const path = result.pathname.input
 
