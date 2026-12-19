@@ -8,6 +8,7 @@ import { type TokenProvider } from "./model/TokenProvider.js"
 import { withDPoPNonceRetry } from "./dpopNonce.js"
 import { selectDPoPSigningAlgorithm } from "./selectDPoPSigningAlgorithm.js"
 import { clientSecretOf } from "./clientValues.js"
+import { essClientSecretBasic } from "./ess/essClientAuthentication.js"
 import { matchAudience, toAudience } from "./audience.js"
 import { type ClientCredentialsTokenProviderOptions } from "./model/ClientCredentialsTokenProviderOptions.js"
 
@@ -77,35 +78,10 @@ export class ClientCredentialsTokenProvider implements TokenProvider {
         // }
 
         if (authorizationServer.token_endpoint_auth_methods_supported?.includes("client_secret_basic")) {
-            const clientSecretBasic = clientSecretBasicFor(authorizationServer.issuer)
+            const clientSecretBasic = essClientSecretBasic(authorizationServer.issuer)
             return clientSecretBasic(clientSecretOf(client))
         }
 
         throw new Error("Could not find client authentication method in authorization server metadata")
     }
-}
-
-/**
- * A variation of the original from oauth4webapi that does not url encode Id and secret.
- *
- * @remarks PodSpaces (ESS) seems to fail when spec is followed.
- *
- * @see {@link https://github.com/panva/oauth4webapi/blob/b914d175a58a1738b65a360dc2f28d6c0f88a720/src/index.ts#L1777 Original code}
- * @see {@link https://www.rfc-editor.org/rfc/rfc6749#section-2.3.1 RFC 6749 § 2.3.1}
- */
-function NoUrlEncodeClientSecretBasic(clientSecret: string): oauth.ClientAuth {
-    return function (_, client, __, headers) {
-        console.debug("Using non-conforming (no url encoding) client secret basic token authentication")
-        headers.set("Authorization", `Basic ${btoa(`${client.client_id}:${clientSecret}`)}`)
-    }
-}
-
-function clientSecretBasicFor(issuer: string): (clientSecret: string) => oauth.ClientAuth {
-    // TODO: Better fingerprinting ESS
-    if (issuer.includes("login.inrupt.com")) {
-        console.debug("Using token authentication workaround for ESS")
-        return NoUrlEncodeClientSecretBasic
-    }
-
-    return oauth.ClientSecretBasic
 }
