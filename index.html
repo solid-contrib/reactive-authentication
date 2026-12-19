@@ -75,11 +75,11 @@
             const dPoPTokenProvider = new DPoPTokenProvider({ callbackUri, codeProvider: ui, issuerProvider, authorizationServerProvider: cachingASProvider, clientProvider: cachingClientProvider, audience })
 
             const lwsIssuerProvider = {
-                async getIssuer(request) {
+                async getIssuer(request, options) {
                     if (new URL(request.url).origin === "https://storage.odi.ess.solid-experiments.org") {
                         return new URL("https://openid.odi.ess.solid-experiments.org")
                     }
-                    return await issuerProvider.getIssuer(request)
+                    return await issuerProvider.getIssuer(request, options)
                 },
             }
             const lwsASProvider = new CachingAuthorizationServerProvider({ original: new FallbackAuthorizationServerProvider({ primary: new LwsDiscoveryAuthorizationServerProvider, fallback: new DiscoveryAuthorizationServerProvider({ algorithm: "oauth2" }) }) })

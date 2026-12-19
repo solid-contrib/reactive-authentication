@@ -1,3 +1,5 @@
+import { type HttpRequestOptions } from "./HttpRequestOptions.js"
+
 export interface IssuerProvider {
-    getIssuer(request: Request): Promise<URL>,
+    getIssuer(request: Request, options?: HttpRequestOptions): Promise<URL>,
 }

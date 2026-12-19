@@ -1,3 +1,4 @@
+import { type HttpRequestOptions } from "./model/HttpRequestOptions.js"
 import { type IssuerProvider } from "./model/IssuerProvider.js"
 import { UnrecognizedRequestUriError } from "./UnrecognizedRequestUriError.js"
 import { type PatternMapping } from "./model/PatternMapping.js"
@@ -12,7 +13,7 @@ export class PatternIssuerProvider implements IssuerProvider {
         this.#mappings = Array.from(mappings)
     }
 
-    async getIssuer(request: Request): Promise<URL> {
+    async getIssuer(request: Request, _?: HttpRequestOptions): Promise<URL> {
         for (const item of this.#mappings)
             if (item.pattern.test(request.url))
                 return new URL(item.result)
