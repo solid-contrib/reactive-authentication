@@ -19,6 +19,7 @@ export class FallbackAuthorizationServerProvider implements AuthorizationServerP
 
     constructor(options: FallbackAuthorizationServerProviderOptions) {
         const { primary, fallback } = options
+
         this.#primary = primary
         this.#fallback = fallback
     }
