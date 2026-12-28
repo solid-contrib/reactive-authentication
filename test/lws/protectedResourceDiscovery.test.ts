@@ -8,7 +8,7 @@ import { ReactiveAuthenticationError } from "../../src/ReactiveAuthenticationErr
 type Call = { url: string, init: RequestInit | undefined }
 
 const requested = "https://storage.example/storage_1/photos/img.jpg"
-const metadataUrl = "https://storage.example/.well-known/oauth-protected-resource/storage_1/photos/img.jpg"
+const metadataUri = "https://storage.example/.well-known/oauth-protected-resource/storage_1/photos/img.jpg"
 const storage = "https://storage.example/storage_1"
 const signal = new AbortController().signal
 
@@ -16,7 +16,7 @@ function unauthorized(headers: Record<string, string> = {}, url = requested): Re
     const response = new Response(null, {
         status: 401,
         headers: {
-            "WWW-Authenticate": `Bearer resource_metadata="${metadataUrl}", error="invalid_token"`,
+            "WWW-Authenticate": `Bearer resource_metadata="${metadataUri}", error="invalid_token"`,
             "Link": `<${storage}>; rel="https://www.w3.org/ns/lws#storage"`,
             ...headers,
         },
@@ -54,12 +54,12 @@ describe("discoverProtectedResource", () => {
 
         assert.deepEqual(result, { issuer: "https://authorization.example", resource: storage })
         assert.equal(calls.length, 1)
-        assert.equal(calls[0]?.url, metadataUrl)
+        assert.equal(calls[0]?.url, metadataUri)
         assert.equal(calls[0]?.init?.redirect, "manual")
     })
 
     it("accepts a DPoP challenge", async () => {
-        const response = unauthorized({ "WWW-Authenticate": `DPoP resource_metadata="${metadataUrl}", algs="ES256"` })
+        const response = unauthorized({ "WWW-Authenticate": `DPoP resource_metadata="${metadataUri}", algs="ES256"` })
 
         const result = await discoverProtectedResource(response, roots(storage), signal, options(metadata()))
 

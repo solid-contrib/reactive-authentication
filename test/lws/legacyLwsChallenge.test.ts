@@ -7,12 +7,12 @@ describe("findLegacyLwsChallenge", () => {
     it("finds an ESS-style challenge with an origin realm", () => {
         const result = findLegacyLwsChallenge(parseChallenges('Bearer realm="https://storage.odi.ess.solid-experiments.org", as_uri="https://platform.odi.ess.solid-experiments.org"'))
         assert.equal(result?.realm, "https://storage.odi.ess.solid-experiments.org")
-        assert.equal(result?.asUri, "https://platform.odi.ess.solid-experiments.org")
+        assert.equal(result?.authorizationServerUri, "https://platform.odi.ess.solid-experiments.org")
     })
 
     it("finds the specification example", () => {
         const result = findLegacyLwsChallenge(parseChallenges('Bearer as_uri="https://authorization.example", realm="https://storage.example/storage_1", error="invalid_token"'))
-        assert.equal(result?.asUri, "https://authorization.example")
+        assert.equal(result?.authorizationServerUri, "https://authorization.example")
         assert.equal(result?.realm, "https://storage.example/storage_1")
     })
 
@@ -30,13 +30,13 @@ describe("findLegacyLwsChallenge", () => {
 
     it("skips an invalid challenge and finds a later valid one", () => {
         const result = findLegacyLwsChallenge(parseChallenges('Bearer realm="storage", as_uri="as", DPoP realm="https://storage.example", as_uri="https://as.example"'))
-        assert.equal(result?.asUri, "https://as.example")
+        assert.equal(result?.authorizationServerUri, "https://as.example")
         assert.equal(result?.realm, "https://storage.example")
     })
 
     it("matches the scheme case-insensitively", () => {
         const result = findLegacyLwsChallenge(parseChallenges('DPoP realm="https://storage.example", as_uri="https://as.example"'))
-        assert.equal(result?.asUri, "https://as.example")
+        assert.equal(result?.authorizationServerUri, "https://as.example")
     })
 
     it("ignores other schemes", () => {

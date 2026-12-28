@@ -9,7 +9,7 @@ export interface LegacyLwsChallenge {
     /**
      * The issuer of the authorization server that issues access tokens for the storage.
      */
-    asUri: string,
+    authorizationServerUri: string,
 
     /**
      * The protection space of the storage. It is the `resource` of the {@link https://www.w3.org/TR/2026/WD-lws10-core-20260331/#x5-2-3-1-request token exchange request}.
@@ -28,15 +28,15 @@ export function findLegacyLwsChallenge(challenges: readonly WWWAuthenticateChall
             continue
         }
 
-        const asUriValue = challenge.parameters.as_uri
+        const authorizationServerUriValue = challenge.parameters.as_uri
         const realmValue = challenge.parameters.realm
 
-        if (asUriValue === undefined || realmValue === undefined) {
+        if (authorizationServerUriValue === undefined || realmValue === undefined) {
             continue
         }
 
-        if (URL.canParse(asUriValue) && URL.canParse(realmValue)) {
-            return { asUri: asUriValue, realm: realmValue }
+        if (URL.canParse(authorizationServerUriValue) && URL.canParse(realmValue)) {
+            return { authorizationServerUri: authorizationServerUriValue, realm: realmValue }
         }
     }
 
@@ -48,14 +48,14 @@ export function findLegacyLwsChallenge(challenges: readonly WWWAuthenticateChall
  *
  * The request URI must have the same origin as the realm, and its path must be the realm path or below it on a segment boundary.
  */
-export function isWithinRealm(requestUrl: URL, realmUri: string): boolean {
+export function isWithinRealm(requestUri: URL, realmUri: string): boolean {
     const realm = new URL(realmUri)
 
-    if (requestUrl.origin !== realm.origin) {
+    if (requestUri.origin !== realm.origin) {
         return false
     }
 
     const base = realm.pathname.endsWith("/") ? realm.pathname.slice(0, -1) : realm.pathname
 
-    return requestUrl.pathname === base || requestUrl.pathname.startsWith(base + "/")
+    return requestUri.pathname === base || requestUri.pathname.startsWith(base + "/")
 }
