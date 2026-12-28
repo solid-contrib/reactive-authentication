@@ -1,12 +1,12 @@
 import assert from "node:assert/strict"
-import {describe, it} from "node:test"
-import {findLinkTarget} from "../src/linkHeader.js"
+import { describe, it } from "node:test"
+import { findLinkTarget } from "../src/linkHeader.js"
 
 const storage = "http://www.w3.org/ns/lws#storage"
 
 function respond(link: string | undefined, url = ""): Response {
-    const response = new Response(null, link === undefined ? {} : {headers: {Link: link}})
-    Object.defineProperty(response, "url", {value: url})
+    const response = new Response(null, link === undefined ? {} : { headers: { Link: link } })
+    Object.defineProperty(response, "url", { value: url })
     return response
 }
 

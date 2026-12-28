@@ -1,13 +1,13 @@
 import type * as oauth from "oauth4webapi"
-import type {SubjectToken} from "../SubjectTokenProvider.js"
-import type {TokenExchangeDPoPAdapter} from "../TokenExchangeTokenProvider.js"
+import { type SubjectToken } from "../SubjectTokenProvider.js"
+import { type TokenExchangeDPoPAdapter } from "../TokenExchangeTokenProvider.js"
 
 type ProofHandle = oauth.DPoPHandle & {
-    addProof(url: URL, headers: Headers, htm: string, accessToken?: string): Promise<void>
+    addProof(url: URL, headers: Headers, htm: string, accessToken?: string): Promise<void>,
 }
 
 /**
- * Adds an `ath` claim over the subject token to the DPoP proof of the token exchange request, which Inrupt ESS requires when the subject token is DPoP-bound. No specification defines it: {@link https://www.rfc-editor.org/rfc/rfc9449.html#section-4.2 RFC 9449 § 4.2} defines `ath` only for access tokens at protected resources.
+ * Adds an `ath` claim over the subject token to the DPoP proof of the token exchange request, which Inrupt ESS requires when the subject token is DPoP-bound. No specification defines it: {@link https://www.rfc-editor.org/rfc/rfc9449#section-4.2 RFC 9449 § 4.2} defines `ath` only for access tokens at protected resources.
  *
  * It changes an internal method of the oauth4webapi DPoP handle, so that the nonce handling of oauth4webapi stays.
  *

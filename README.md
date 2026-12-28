@@ -107,18 +107,18 @@ Each one takes a cache as its last constructor argument (for `DPoPTokenProvider`
 
 ```ts
 interface Cache<T> {
-    getItem(key: string): Promise<T | null>
-    setItem(key: string, value: T): Promise<void>
-    removeItem(key: string): Promise<void>
+    getItem(key: string): Promise<T | null>,
+    setItem(key: string, value: T): Promise<void>,
+    removeItem(key: string): Promise<void>,
 }
 ```
 
 The interface has the same shape as `KeyValueStore` in [Key Value Kit](https://github.com/jeswr/KeyValueKit), which has ready-made stores for browsers (memory, Web Storage, IndexedDB), Node.js, Bun, Deno, VS Code and Electron:
 
 ```js
-import {createIndexedDbStore} from "@key-value-kit/storage/indexeddb"
+import { createIndexedDbStore } from "@key-value-kit/storage/indexeddb"
 
-const clientProvider = new CachingClientProvider(new DynamicRegistrationClientProvider, createIndexedDbStore({namespace: "my-app:clients:v1"}))
+const clientProvider = new CachingClientProvider(new DynamicRegistrationClientProvider, createIndexedDbStore({ namespace: "my-app:clients:v1" }))
 ```
 
 Points to watch:
@@ -134,7 +134,7 @@ Points to watch:
 1. The storage answers a request with `401` and a challenge that has a `resource_metadata` parameter.
 2. `LwsTokenExchangeTargetProvider` fetches the protected resource metadata. It checks the metadata, the storage `Link` header and the storage description, and finds the issuer of the authorization server and the resource.
 3. `LwsDiscoveryAuthorizationServerProvider` fetches the authorization server metadata from `/.well-known/lws-configuration`.
-4. `TokenExchangeTokenProvider` exchanges a subject token for an access token ([RFC 8693](https://www.rfc-editor.org/rfc/rfc8693.html)). `IdTokenSubjectTokenProvider` provides an ID token as the subject token, with the Authorization Code flow.
+4. `TokenExchangeTokenProvider` exchanges a subject token for an access token ([RFC 8693](https://www.rfc-editor.org/rfc/rfc8693)). `IdTokenSubjectTokenProvider` provides an ID token as the subject token, with the Authorization Code flow.
 5. The access token is presented as `Bearer`, or as `DPoP` when the authorization server returns a `DPoP` token.
 
 A challenge with `as_uri` and `realm` and no `resource_metadata` (the legacy challenge) also matches. Then `as_uri` is the issuer and `realm` is the resource.
@@ -152,7 +152,7 @@ import {
     LwsStorageRootProvider,
     LwsTokenExchangeTargetProvider,
     ReactiveFetchManager,
-    TokenExchangeTokenProvider
+    TokenExchangeTokenProvider,
 } from "@solid/reactive-authentication"
 
 const asProvider = new CachingAuthorizationServerProvider(new FallbackAuthorizationServerProvider(new LwsDiscoveryAuthorizationServerProvider(), new DiscoveryAuthorizationServerProvider(undefined, "oauth2")))

@@ -1,4 +1,4 @@
-import type { DatasetCore, Quad, Term } from "@rdfjs/types"
+import { type DatasetCore, type Quad, type Term } from "@rdfjs/types"
 
 // TODO: Eliminate once N3 stops trying to nodejs the browser
 export class SimpleDataset implements DatasetCore {

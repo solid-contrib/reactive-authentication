@@ -2,9 +2,9 @@ import * as oauth from "oauth4webapi"
 import { parseChallenges } from "./parseChallenges.js"
 import { CodeProvider } from "./CodeProvider.js"
 import { TokenProvider } from "./TokenProvider.js"
-import type { IssuerProvider } from "./IssuerProvider.js"
-import type { AuthorizationServerProvider } from "./AuthorizationServerProvider.js"
-import type { ClientProvider } from "./ClientProvider.js"
+import { type IssuerProvider } from "./IssuerProvider.js"
+import { type AuthorizationServerProvider } from "./AuthorizationServerProvider.js"
+import { type ClientProvider } from "./ClientProvider.js"
 import { redirectUriOf, responseTypeOf, clientSecretOf } from "./clientValues.js"
 import { authorizationEndpointOf } from "./authorizationServerValues.js"
 import { matchAudience, toAudience } from "./audience.js"
@@ -38,7 +38,7 @@ export class BearerTokenProvider implements TokenProvider {
             return false
         }
 
-        return parseChallenges(response.headers.get("WWW-Authenticate")).some(({scheme}) => scheme === "bearer")
+        return parseChallenges(response.headers.get("WWW-Authenticate")).some(({ scheme }) => scheme === "bearer")
     }
 
     async upgrade(request: Request): Promise<Request> {
@@ -90,7 +90,7 @@ export class BearerTokenProvider implements TokenProvider {
 
         headers.set("Authorization", ["Bearer", tokenResult.access_token].join(" "))
 
-        return new Request(request, {headers})
+        return new Request(request, { headers })
     }
 }
 
@@ -100,14 +100,14 @@ export class BearerTokenProvider implements TokenProvider {
  *
  * @remarks PodSpaces (ESS) seems to fail when spec is followed.
  *
- * @see Original code at https://github.com/panva/oauth4webapi/blob/b914d175a58a1738b65a360dc2f28d6c0f88a720/src/index.ts#L1777
- * @see Spec https://www.rfc-editor.org/rfc/rfc6749.html#section-2.3.1
+ * @see {@link https://github.com/panva/oauth4webapi/blob/b914d175a58a1738b65a360dc2f28d6c0f88a720/src/index.ts#L1777 Original code}
+ * @see {@link https://www.rfc-editor.org/rfc/rfc6749#section-2.3.1 RFC 6749 § 2.3.1}
  */
 function NoUrlEncodeClientSecretBasic(clientSecret: string): oauth.ClientAuth {
     return function (_, client, __, headers) {
         console.debug("Using non-conforming (no url encoding) client secret basic token authentication")
-        headers.set("Authorization", `Basic ${btoa(`${client.client_id}:${clientSecret}`)}`);
-    };
+        headers.set("Authorization", `Basic ${btoa(`${client.client_id}:${clientSecret}`)}`)
+    }
 }
 
 function authenticationMethodFor(issuer: string): (clientSecret: string) => oauth.ClientAuth {

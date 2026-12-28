@@ -1,7 +1,7 @@
-import type { Cache } from "./Cache.js"
+import { type Cache } from "./Cache.js"
 import { MemoryCache } from "./MemoryCache.js"
 import { IssuerProvider } from "./IssuerProvider.js"
-import type { CacheKeyProvider } from "./CacheKeyProvider.js"
+import { type CacheKeyProvider } from "./CacheKeyProvider.js"
 
 export class CachingIssuerProvider implements IssuerProvider {
     readonly #cache: Cache<URL>

@@ -1,4 +1,4 @@
-import type { ClientProvider } from "./ClientProvider.js"
+import { type ClientProvider } from "./ClientProvider.js"
 import * as oauth from "oauth4webapi"
 
 export class ClientIdClientProvider implements ClientProvider {
@@ -6,7 +6,7 @@ export class ClientIdClientProvider implements ClientProvider {
     }
 
     async getClient(_: oauth.AuthorizationServer, __: string, signal: AbortSignal): Promise<oauth.Client> {
-        const response = await fetch(this.clientIdDocUri, {signal})
+        const response = await fetch(this.clientIdDocUri, { signal })
         return await response.json()
     }
 }

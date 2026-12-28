@@ -1,15 +1,15 @@
 import * as oauth from "oauth4webapi"
 import { parseChallenges } from "./parseChallenges.js"
 import * as DPoP from "dpop"
-import type { CodeProvider } from "./CodeProvider.js"
-import type { TokenProvider } from "./TokenProvider.js"
-import type { AuthorizationServerProvider } from "./AuthorizationServerProvider.js"
+import { type CodeProvider } from "./CodeProvider.js"
+import { type TokenProvider } from "./TokenProvider.js"
+import { type AuthorizationServerProvider } from "./AuthorizationServerProvider.js"
 import { ClientProvider } from "./ClientProvider.js"
 import { refreshGrant, runAuthorizationCodeGrant } from "./authorizationCodeGrant.js"
 import { selectDPoPSigningAlgorithm } from "./selectDPoPSigningAlgorithm.js"
-import type { Cache } from "./Cache.js"
+import { type Cache } from "./Cache.js"
 import { MemoryCache } from "./MemoryCache.js"
-import type { IssuerProvider } from "./IssuerProvider.js"
+import { type IssuerProvider } from "./IssuerProvider.js"
 import { matchAudience, toAudience } from "./audience.js"
 
 /**
@@ -60,8 +60,8 @@ export class DPoPTokenProvider implements TokenProvider {
             return false
         }
 
-        // Servers (CSS, NSS) advertise only Bearer but accept DPoP-bound tokens, which RFC 9449 §7.1 permits
-        return parseChallenges(response.headers.get("WWW-Authenticate")).some(({scheme}) => scheme === "dpop" || scheme === "bearer")
+        // Servers (CSS, NSS) advertise only Bearer but accept DPoP-bound tokens, which RFC 9449 § 7.1 permits
+        return parseChallenges(response.headers.get("WWW-Authenticate")).some(({ scheme }) => scheme === "dpop" || scheme === "bearer")
     }
 
     async upgrade(request: Request): Promise<Request> {
@@ -69,18 +69,18 @@ export class DPoPTokenProvider implements TokenProvider {
         // The token obtained here is reused for every request with the same issuer (see #cache).
         const issuer = await this.#issuerProvider.getIssuer(request)
         const lockName = `DPoPTokenProvider.upgrade[${issuer.href}]`
-        const {dpopKey, tokenResult: {access_token}} = await navigator.locks.request(lockName, async _ =>
-            await this.getCachedToken(request, issuer))
+        const { dpopKey, tokenResult: { access_token } } = await navigator.locks.request(lockName, async _ =>
+            await this.#getCachedToken(request, issuer))
 
         const headers = new Headers(request.headers)
 
         headers.set("DPoP", await DPoP.generateProof(dpopKey, request.url, request.method, undefined, access_token))
         headers.set("Authorization", ["DPoP", access_token].join(" "))
 
-        return new Request(request, {headers})
+        return new Request(request, { headers })
     }
 
-    private async getCachedToken(request: Request, issuer: URL): Promise<DPoPTokenCacheEntry> {
+    async #getCachedToken(request: Request, issuer: URL): Promise<DPoPTokenCacheEntry> {
         const cached = await this.#cache.getItem(issuer.href)
 
         // TODO: Support actively refreshing the token
@@ -89,25 +89,25 @@ export class DPoPTokenProvider implements TokenProvider {
                 return cached
             }
 
-            const refreshed = await this.refreshToken(cached, issuer)
+            const refreshed = await this.#refreshToken(cached, issuer)
             if (refreshed !== undefined) {
                 await this.#cache.setItem(issuer.href, refreshed)
                 return refreshed
             }
         }
 
-        const fresh = await this.obtainToken(request, issuer)
+        const fresh = await this.#obtainToken(request, issuer)
         await this.#cache.setItem(issuer.href, fresh)
 
         return fresh
     }
 
-    private async obtainToken(request: Request, issuer: URL): Promise<DPoPTokenCacheEntry> {
+    async #obtainToken(request: Request, issuer: URL): Promise<DPoPTokenCacheEntry> {
         const authorizationServer = await this.#asProvider.getAuthorizationServer(issuer, request.signal)
 
         const clientRegistration = await this.#clientProvider.getClient(authorizationServer, this.#callbackUri, request.signal)
 
-        const dpopKey = await oauth.generateKeyPair(selectDPoPSigningAlgorithm(authorizationServer), {extractable: false})
+        const dpopKey = await oauth.generateKeyPair(selectDPoPSigningAlgorithm(authorizationServer), { extractable: false })
         const dpop = oauth.DPoP({}, dpopKey)
 
         const tokenResult = await runAuthorizationCodeGrant({
@@ -120,10 +120,10 @@ export class DPoPTokenProvider implements TokenProvider {
             signal: request.signal,
         })
 
-        return {created: Date.now(), tokenResult, dpopKey, client: clientRegistration, authorizationServer}
+        return { created: Date.now(), tokenResult, dpopKey, client: clientRegistration, authorizationServer }
     }
 
-    private async refreshToken(cached: DPoPTokenCacheEntry, issuer: URL): Promise<DPoPTokenCacheEntry | undefined> {
+    async #refreshToken(cached: DPoPTokenCacheEntry, issuer: URL): Promise<DPoPTokenCacheEntry | undefined> {
         if (cached.tokenResult.refresh_token === undefined) {
             return undefined
         }
@@ -154,15 +154,15 @@ export class DPoPTokenProvider implements TokenProvider {
         // Reuse cached refreshed token if it wasn't rotated (token result didn't have one)
         if (tokenResult.refresh_token === undefined) {
             // Leave rest of token result intact
-            tokenResult = {...tokenResult, refresh_token: cached.tokenResult.refresh_token}
+            tokenResult = { ...tokenResult, refresh_token: cached.tokenResult.refresh_token }
         }
 
-        return {created: Date.now(), tokenResult, dpopKey: cached.dpopKey, client: cached.client, authorizationServer: cached.authorizationServer}
+        return { created: Date.now(), tokenResult, dpopKey: cached.dpopKey, client: cached.client, authorizationServer: cached.authorizationServer }
     }
 }
 
 function isExpired(tokenData: DPoPTokenCacheEntry) {
     // TODO: Add some headroom (expire a bit before limit)
-    // TODO: What to do when `expires_in` is Missing? (optional in https://datatracker.ietf.org/doc/html/rfc6749#section-4.2.2)
-    return Date.now() - tokenData.created > tokenData.tokenResult.expires_in! * 1_000;
+    // TODO: What to do when `expires_in` is Missing? (optional in https://www.rfc-editor.org/rfc/rfc6749#section-4.2.2)
+    return Date.now() - tokenData.created > tokenData.tokenResult.expires_in! * 1_000
 }

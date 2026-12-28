@@ -1,8 +1,8 @@
 import * as oauth from "oauth4webapi"
-import {findLinkTarget} from "../linkHeader.js"
-import {parseChallenges} from "../parseChallenges.js"
-import {ReactiveAuthenticationError} from "../ReactiveAuthenticationError.js"
-import type {StorageRootProvider} from "./storageDescription.js"
+import { findLinkTarget } from "../linkHeader.js"
+import { parseChallenges } from "../parseChallenges.js"
+import { ReactiveAuthenticationError } from "../ReactiveAuthenticationError.js"
+import { type StorageRootProvider } from "./storageDescription.js"
 
 const storageRel = "https://www.w3.org/ns/lws#storage"
 
@@ -22,7 +22,7 @@ const storageRel = "https://www.w3.org/ns/lws#storage"
  * @returns The issuer and the storage, or `undefined` if the response has no challenge with `resource_metadata`.
  * @throws {ReactiveAuthenticationError} If the challenge has an invalid `resource_metadata` or a check fails, the metadata cannot be retrieved or is invalid, the response has no storage link, or the storage root cannot be found.
  */
-export async function discoverProtectedResource(response: Response, storageRootProvider: StorageRootProvider, signal: AbortSignal, options?: oauth.HttpRequestOptions<string, any>): Promise<{issuer: string, resource: string} | undefined> {
+export async function discoverProtectedResource(response: Response, storageRootProvider: StorageRootProvider, signal: AbortSignal, options?: oauth.HttpRequestOptions<string, any>): Promise<{ issuer: string, resource: string } | undefined> {
     const challenge = parseChallenges(response.headers.get("WWW-Authenticate"))
         .find(candidate => (candidate.scheme === "bearer" || candidate.scheme === "dpop") && candidate.parameters.resource_metadata !== undefined)
     if (challenge === undefined) {
@@ -54,7 +54,7 @@ export async function discoverProtectedResource(response: Response, storageRootP
         metadataResponse = await fetchImplementation(metadataUrl.href, {
             // The custom fetch type requires a body property.
             body: null,
-            headers: {accept: "application/json"},
+            headers: { accept: "application/json" },
             method: "GET",
             // The custom fetch type requires manual. The metadata URL is supplied by the server, so a redirect is an error.
             redirect: "manual",
@@ -93,7 +93,7 @@ export async function discoverProtectedResource(response: Response, storageRootP
         throw new ReactiveAuthenticationError(`The storage root ${storageRoot} of ${storageUri} does not have the same scheme and authority as ${requestUri}`)
     }
 
-    return {issuer, resource: storageUri}
+    return { issuer, resource: storageUri }
 }
 
 function hasSameOrigin(a: URL, b: URL): boolean {

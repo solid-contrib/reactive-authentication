@@ -1,8 +1,8 @@
 import assert from "node:assert/strict"
-import {describe, it} from "node:test"
+import { describe, it } from "node:test"
 import * as oauth from "oauth4webapi"
-import {CachingStorageRootProvider, fetchStorageRoot, LwsStorageRootProvider} from "../../src/lws/storageDescription.js"
-import {ReactiveAuthenticationError} from "../../src/ReactiveAuthenticationError.js"
+import { CachingStorageRootProvider, fetchStorageRoot, LwsStorageRootProvider } from "../../src/lws/storageDescription.js"
+import { ReactiveAuthenticationError } from "../../src/ReactiveAuthenticationError.js"
 
 type Call = { url: string, init: RequestInit | undefined }
 
@@ -14,7 +14,7 @@ function description(overrides: Record<string, unknown> = {}): Record<string, un
         "@context": ["https://www.w3.org/ns/cid/v1", "https://www.w3.org/ns/lws/v1"],
         id: storage,
         type: "Storage",
-        service: [{type: "StorageRoot", serviceEndpoint: "https://storage.example/root/"}],
+        service: [{ type: "StorageRoot", serviceEndpoint: "https://storage.example/root/" }],
         ...overrides,
     }
 }
@@ -22,13 +22,13 @@ function description(overrides: Record<string, unknown> = {}): Record<string, un
 function options(respond: () => Response, calls: Call[] = []): oauth.HttpRequestOptions<string, any> {
     return {
         [oauth.customFetch]: async (url: string, init?: RequestInit) => {
-            calls.push({url, init})
+            calls.push({ url, init })
             return respond()
         },
     }
 }
 
-const json = (body: unknown, status = 200) => () => Response.json(body, {status})
+const json = (body: unknown, status = 200) => () => Response.json(body, { status })
 
 describe("fetchStorageRoot", () => {
     it("reads the StorageRoot service endpoint", async () => {
@@ -40,8 +40,8 @@ describe("fetchStorageRoot", () => {
     it("selects the StorageRoot among other services", async () => {
         const body = description({
             service: [
-                {type: "NotificationService", serviceEndpoint: "https://storage.example/notification/api"},
-                {type: "StorageRoot", serviceEndpoint: "https://storage.example/root/"},
+                { type: "NotificationService", serviceEndpoint: "https://storage.example/notification/api" },
+                { type: "StorageRoot", serviceEndpoint: "https://storage.example/root/" },
             ],
         })
 
@@ -49,7 +49,7 @@ describe("fetchStorageRoot", () => {
     })
 
     it("accepts a type that is an array", async () => {
-        const body = description({service: [{type: ["Other", "StorageRoot"], serviceEndpoint: "https://storage.example/root/"}]})
+        const body = description({ service: [{ type: ["Other", "StorageRoot"], serviceEndpoint: "https://storage.example/root/" }] })
 
         assert.equal(await fetchStorageRoot(storage, signal, options(json(body))), "https://storage.example/root/")
     })
@@ -60,7 +60,7 @@ describe("fetchStorageRoot", () => {
         await fetchStorageRoot(storage, signal, options(json(description()), calls))
 
         assert.deepEqual(calls.map(call => call.url), [storage])
-        assert.deepEqual(calls[0]!.init?.headers, {accept: "application/cid"})
+        assert.deepEqual(calls[0]!.init?.headers, { accept: "application/cid" })
         assert.equal(calls[0]!.init?.method, "GET")
     })
 
@@ -79,7 +79,7 @@ describe("fetchStorageRoot", () => {
     })
 
     it("throws on a missing @context", async () => {
-        const {"@context": _, ...body} = description()
+        const { "@context": _, ...body } = description()
 
         await assert.rejects(fetchStorageRoot(storage, signal, options(json(body))), ReactiveAuthenticationError)
     })
@@ -91,24 +91,24 @@ describe("fetchStorageRoot", () => {
         ["a different context", ["https://www.w3.org/ns/cid/v1", "https://other.example/v1"]],
     ] as const) {
         it(`throws on an @context that is ${name}`, async () => {
-            await assert.rejects(fetchStorageRoot(storage, signal, options(json(description({"@context": context})))), ReactiveAuthenticationError)
+            await assert.rejects(fetchStorageRoot(storage, signal, options(json(description({ "@context": context })))), ReactiveAuthenticationError)
         })
     }
 
     it("throws when there is no StorageRoot service", async () => {
-        const body = description({service: [{type: "NotificationService", serviceEndpoint: "https://storage.example/n"}]})
+        const body = description({ service: [{ type: "NotificationService", serviceEndpoint: "https://storage.example/n" }] })
 
         await assert.rejects(fetchStorageRoot(storage, signal, options(json(body))), ReactiveAuthenticationError)
     })
 
     it("throws when there is no service", async () => {
-        const {service: _, ...body} = description()
+        const { service: _, ...body } = description()
 
         await assert.rejects(fetchStorageRoot(storage, signal, options(json(body))), ReactiveAuthenticationError)
     })
 
     it("throws when the serviceEndpoint is not a string", async () => {
-        const body = description({service: [{type: "StorageRoot", serviceEndpoint: ["https://storage.example/root/"]}]})
+        const body = description({ service: [{ type: "StorageRoot", serviceEndpoint: ["https://storage.example/root/"] }] })
 
         await assert.rejects(fetchStorageRoot(storage, signal, options(json(body))), ReactiveAuthenticationError)
     })
@@ -119,7 +119,7 @@ describe("fetchStorageRoot", () => {
         await assert.rejects(fetchStorageRoot("http://storage.example/", signal, options(json(description()), calls)))
         assert.equal(calls.length, 0)
 
-        await fetchStorageRoot("http://storage.example/", signal, {...options(json(description()), calls), [oauth.allowInsecureRequests]: true})
+        await fetchStorageRoot("http://storage.example/", signal, { ...options(json(description()), calls), [oauth.allowInsecureRequests]: true })
         assert.equal(calls.length, 1)
     })
 })
@@ -140,7 +140,7 @@ describe("CachingStorageRootProvider", () => {
     it("does not cache a failure", async () => {
         const calls: Call[] = []
         let status = 500
-        const provider = new CachingStorageRootProvider(new LwsStorageRootProvider(options(() => Response.json(description(), {status}), calls)))
+        const provider = new CachingStorageRootProvider(new LwsStorageRootProvider(options(() => Response.json(description(), { status }), calls)))
 
         await assert.rejects(provider.getStorageRoot(storage, signal))
         status = 200
