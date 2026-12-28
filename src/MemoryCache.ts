@@ -1,4 +1,4 @@
-import { type Cache } from "./Cache.js"
+import { type Cache } from "./model/Cache.js"
 
 export class MemoryCache<T extends NonNullable<unknown>> implements Cache<T> {
     readonly #values = new Map<string, T>

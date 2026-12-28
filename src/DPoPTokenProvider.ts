@@ -1,48 +1,18 @@
 import * as oauth from "oauth4webapi"
 import { parseChallenges } from "./parseChallenges.js"
 import * as DPoP from "dpop"
-import { type CodeProvider } from "./CodeProvider.js"
-import { type TokenProvider } from "./TokenProvider.js"
-import { type AuthorizationServerProvider } from "./AuthorizationServerProvider.js"
-import { ClientProvider } from "./ClientProvider.js"
+import { type CodeProvider } from "./model/CodeProvider.js"
+import { type TokenProvider } from "./model/TokenProvider.js"
+import { type AuthorizationServerProvider } from "./model/AuthorizationServerProvider.js"
+import { type ClientProvider } from "./model/ClientProvider.js"
 import { refreshGrant, runAuthorizationCodeGrant } from "./authorizationCodeGrant.js"
 import { selectDPoPSigningAlgorithm } from "./selectDPoPSigningAlgorithm.js"
-import { type Cache } from "./Cache.js"
+import { type Cache } from "./model/Cache.js"
 import { MemoryCache } from "./MemoryCache.js"
-import { type IssuerProvider } from "./IssuerProvider.js"
+import { type IssuerProvider } from "./model/IssuerProvider.js"
 import { matchAudience, toAudience } from "./audience.js"
-
-/**
- * What {@link DPoPTokenProvider} caches for each key: the token response, its DPoP key pair, and the client and
- * authorization server they were obtained from.
- */
-export type DPoPTokenCacheEntry = {
-    created: number,
-    tokenResult: oauth.TokenEndpointResponse,
-    dpopKey: CryptoKeyPair,
-    client: oauth.Client,
-    authorizationServer: oauth.AuthorizationServer,
-}
-
-export type DPoPTokenProviderOptions = {
-    callbackUri: string,
-    codeProvider: CodeProvider,
-    issuerProvider: IssuerProvider,
-    authorizationServerProvider: AuthorizationServerProvider,
-    clientProvider: ClientProvider,
-    audience: Iterable<URLPattern>,
-    /**
-     * HTTP options for requests to the authorization server, for example to allow plain HTTP (see `allowInsecureRequests`).
-     */
-    httpRequestOptions?: oauth.HttpRequestOptions<string, any> | undefined,
-    /**
-     * Where tokens, refresh tokens and DPoP key pairs are kept, keyed by issuer. Defaults to a new
-     * {@link MemoryCache} owned by this instance. Never share one cache between clients or users: an entry is a usable
-     * credential, so a shared cache lets one client act as another. A persistent cache must hold non-extractable
-     * `CryptoKeyPair`s, so use structured storage such as IndexedDB, never `localStorage` or `sessionStorage`.
-     */
-    cache?: Cache<DPoPTokenCacheEntry> | undefined,
-}
+import { type DPoPTokenCacheEntry } from "./model/DPoPTokenCacheEntry.js"
+import { type DPoPTokenProviderOptions } from "./model/DPoPTokenProviderOptions.js"
 
 export class DPoPTokenProvider implements TokenProvider {
     readonly #codeProvider: CodeProvider

@@ -1,22 +1,8 @@
-import { type Cache } from "./Cache.js"
+import { type Cache } from "./model/Cache.js"
 import { MemoryCache } from "./MemoryCache.js"
-import { IssuerProvider } from "./IssuerProvider.js"
-import { type CacheKeyProvider } from "./CacheKeyProvider.js"
-
-export type CachingIssuerProviderOptions = {
-    /**
-     * The provider whose results are cached.
-     */
-    original: IssuerProvider,
-    /**
-     * Turns a request into the key its issuer is cached under.
-     */
-    cacheKeyProvider: CacheKeyProvider,
-    /**
-     * Where results are kept. Defaults to a new {@link MemoryCache} owned by this instance.
-     */
-    cache?: Cache<URL> | undefined,
-}
+import { type IssuerProvider } from "./model/IssuerProvider.js"
+import { type CacheKeyProvider } from "./model/CacheKeyProvider.js"
+import { type CachingIssuerProviderOptions } from "./model/CachingIssuerProviderOptions.js"
 
 export class CachingIssuerProvider implements IssuerProvider {
     readonly #cache: Cache<URL>

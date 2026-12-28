@@ -1,14 +1,17 @@
 import * as oauth from "oauth4webapi"
-import { type AuthorizationServerProvider } from "./AuthorizationServerProvider.js"
-import { type Cache } from "./Cache.js"
-import { type ClientProvider } from "./ClientProvider.js"
-import { type CodeProvider } from "./CodeProvider.js"
-import { type IssuerProvider } from "./IssuerProvider.js"
+import { type AuthorizationServerProvider } from "./model/AuthorizationServerProvider.js"
+import { type Cache } from "./model/Cache.js"
+import { type ClientProvider } from "./model/ClientProvider.js"
+import { type CodeProvider } from "./model/CodeProvider.js"
+import { type IssuerProvider } from "./model/IssuerProvider.js"
 import { MemoryCache } from "./MemoryCache.js"
 import { ReactiveAuthenticationError } from "./ReactiveAuthenticationError.js"
 import { refreshGrant, runAuthorizationCodeGrant } from "./authorizationCodeGrant.js"
 import { selectDPoPSigningAlgorithm } from "./selectDPoPSigningAlgorithm.js"
-import { type SubjectToken, type SubjectTokenProvider } from "./SubjectTokenProvider.js"
+import { type SubjectToken } from "./model/SubjectToken.js"
+import { type SubjectTokenProvider } from "./model/SubjectTokenProvider.js"
+import { type IdTokenSubjectTokenCacheEntry } from "./model/IdTokenSubjectTokenCacheEntry.js"
+import { type IdTokenSubjectTokenProviderOptions } from "./model/IdTokenSubjectTokenProviderOptions.js"
 
 /**
  * The token type URI of an ID token, as defined in {@link https://www.rfc-editor.org/rfc/rfc8693#section-3 RFC 8693 § 3 Token Type Identifiers}.
@@ -17,38 +20,7 @@ import { type SubjectToken, type SubjectTokenProvider } from "./SubjectTokenProv
  */
 export const idTokenType = "urn:ietf:params:oauth:token-type:id_token"
 
-/**
- * What {@link IdTokenSubjectTokenProvider} caches for each OpenID Provider: the ID token and when it expires, the refresh token, the DPoP key pair that the OpenID Provider bound them to, and the client and authorization server they were obtained from.
- */
-export type IdTokenSubjectTokenCacheEntry = {
-    idToken: string,
-    expiresAt: number,
-    refreshToken?: string,
-    dpopKey?: CryptoKeyPair,
-    client: oauth.Client,
-    authorizationServer: oauth.AuthorizationServer,
-}
-
 const headroom = 30_000
-
-export type IdTokenSubjectTokenProviderOptions = {
-    callbackUri: string,
-    codeProvider: CodeProvider,
-    /**
-     * Resolves the OpenID Provider for a request.
-     */
-    issuerProvider: IssuerProvider,
-    authorizationServerProvider: AuthorizationServerProvider,
-    clientProvider: ClientProvider,
-    /**
-     * HTTP options for requests to the authorization server, for example to allow plain HTTP (see `allowInsecureRequests`).
-     */
-    httpRequestOptions?: oauth.HttpRequestOptions<string, any> | undefined,
-    /**
-     * Where ID tokens, refresh tokens and DPoP key pairs are kept, keyed by issuer. Defaults to a new {@link MemoryCache} owned by this instance. Never share one cache between clients or users: an entry is a usable credential, so a shared cache lets one client act as another. A persistent cache must hold non-extractable `CryptoKeyPair`s, so use structured storage such as IndexedDB, never `localStorage` or `sessionStorage`.
-     */
-    cache?: Cache<IdTokenSubjectTokenCacheEntry> | undefined,
-}
 
 /**
  * Provides an ID token as the subject token of a token exchange ({@link https://www.rfc-editor.org/rfc/rfc8693#section-2.1 RFC 8693 § 2.1}). The ID token is defined in {@link https://openid.net/specs/openid-connect-core-1_0.html#IDToken OpenID Connect Core 1.0 § 2 ID Token}. The `sub` claim is the subject, `iss` the issuer and `azp` the client.

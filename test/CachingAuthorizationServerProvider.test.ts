@@ -3,7 +3,7 @@ import { describe, it } from "node:test"
 import type * as oauth from "oauth4webapi"
 import { CachingAuthorizationServerProvider } from "../src/CachingAuthorizationServerProvider.js"
 import { MemoryCache } from "../src/MemoryCache.js"
-import { type AuthorizationServerProvider } from "../src/AuthorizationServerProvider.js"
+import { type AuthorizationServerProvider } from "../src/model/AuthorizationServerProvider.js"
 
 const issuer = new URL("https://issuer.example")
 

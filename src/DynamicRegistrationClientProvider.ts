@@ -1,10 +1,7 @@
-import { type ClientProvider } from "./ClientProvider.js"
+import { type ClientProvider } from "./model/ClientProvider.js"
 import * as oauth from "oauth4webapi"
 import { supportsOfflineAccess } from "./supportsOfflineAccess.js"
-
-export type DynamicRegistrationClientProviderOptions = {
-    httpRequestOptions?: oauth.HttpRequestOptions<string, any> | undefined,
-}
+import { type DynamicRegistrationClientProviderOptions } from "./model/DynamicRegistrationClientProviderOptions.js"
 
 export class DynamicRegistrationClientProvider implements ClientProvider {
     readonly #httpRequestOptions: oauth.HttpRequestOptions<string, any> | undefined

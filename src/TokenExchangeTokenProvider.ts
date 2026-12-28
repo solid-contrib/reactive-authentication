@@ -1,15 +1,19 @@
 import * as oauth from "oauth4webapi"
 import * as DPoP from "dpop"
-import { type AuthorizationServerProvider } from "./AuthorizationServerProvider.js"
-import { type Cache } from "./Cache.js"
+import { type AuthorizationServerProvider } from "./model/AuthorizationServerProvider.js"
+import { type Cache } from "./model/Cache.js"
 import { withDPoPNonceRetry } from "./dpopNonce.js"
 import { MemoryCache } from "./MemoryCache.js"
 import { ReactiveAuthenticationError } from "./ReactiveAuthenticationError.js"
 import { selectDPoPSigningAlgorithm } from "./selectDPoPSigningAlgorithm.js"
-import { type SubjectToken, type SubjectTokenProvider } from "./SubjectTokenProvider.js"
-import { type TokenExchangeTargetProvider } from "./TokenExchangeTargetProvider.js"
-import { type TokenProvider } from "./TokenProvider.js"
+import { type SubjectToken } from "./model/SubjectToken.js"
+import { type SubjectTokenProvider } from "./model/SubjectTokenProvider.js"
+import { type TokenExchangeTargetProvider } from "./model/TokenExchangeTargetProvider.js"
+import { type TokenProvider } from "./model/TokenProvider.js"
 import { matchAudience, toAudience } from "./audience.js"
+import { type TokenExchangeCacheEntry } from "./model/TokenExchangeCacheEntry.js"
+import { type TokenExchangeDPoPAdapter } from "./model/TokenExchangeDPoPAdapter.js"
+import { type TokenExchangeTokenProviderOptions } from "./model/TokenExchangeTokenProviderOptions.js"
 
 const tokenExchangeGrantType = "urn:ietf:params:oauth:grant-type:token-exchange"
 
@@ -18,52 +22,6 @@ const headroom = 30_000
 // oauth4webapi requires a client, but the request must not identify one, so this placeholder is never sent. The no-op client authentication adds nothing to the request.
 const anonymousClient: oauth.Client = { client_id: "unused" }
 const noClientAuthentication: oauth.ClientAuth = () => {}
-
-/**
- * What {@link TokenExchangeTokenProvider} caches for each authorization server and resource: the access token, its type, when it expires and, for a DPoP-bound token, its DPoP key pair.
- */
-export type TokenExchangeCacheEntry = {
-    accessToken: string,
-    tokenType: string,
-    expiresAt: number,
-    dpopKey?: CryptoKeyPair,
-}
-
-/**
- * Changes the DPoP handle of a token exchange request, for an authorization server that wants more than {@link https://www.rfc-editor.org/rfc/rfc9449#section-5 RFC 9449 § 5} in the proof of a token request.
- */
-export type TokenExchangeDPoPAdapter = (handle: oauth.DPoPHandle, subjectToken: SubjectToken) => oauth.DPoPHandle
-
-export type TokenExchangeTokenProviderOptions = {
-    /**
-     * Finds the authorization server and the resource of a request, and tells which responses it can handle.
-     */
-    targetProvider: TokenExchangeTargetProvider,
-    /**
-     * Provides the subject token to exchange.
-     */
-    subjectTokenProvider: SubjectTokenProvider,
-    /**
-     * Finds the metadata of the authorization server, which has the token endpoint.
-     */
-    authorizationServerProvider: AuthorizationServerProvider,
-    /**
-     * The requests this provider handles. Only these resources can name the authorization server that receives the subject token.
-     */
-    audience: Iterable<URLPattern>,
-    /**
-     * HTTP options for requests to the authorization server, for example to allow plain HTTP (see `allowInsecureRequests`).
-     */
-    httpRequestOptions?: oauth.HttpRequestOptions<string, any> | undefined,
-    /**
-     * Where access tokens are kept, keyed by authorization server and resource. Defaults to a new {@link MemoryCache} owned by this instance. Never share one cache between clients or users: an entry is a usable credential, so a shared cache lets one client act as another.
-     */
-    cache?: Cache<TokenExchangeCacheEntry> | undefined,
-    /**
-     * Changes the DPoP handle of the token request. Defaults to no change.
-     */
-    dpopAdapter?: TokenExchangeDPoPAdapter | undefined,
-}
 
 /**
  * Obtains an access token for a resource by exchanging a subject token, as defined in {@link https://www.rfc-editor.org/rfc/rfc8693 RFC 8693}, and presents it as the authorization server says: as a `DPoP` token ({@link https://www.rfc-editor.org/rfc/rfc9449 RFC 9449}) or as a `Bearer` token ({@link https://www.rfc-editor.org/rfc/rfc6750#section-2.1 RFC 6750 § 2.1}).
