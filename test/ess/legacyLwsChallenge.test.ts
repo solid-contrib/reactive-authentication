@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
-import { findLegacyLwsChallenge, isWithinRealm } from "../../src/lws/legacyLwsChallenge.js"
+import { findLegacyLwsChallenge, isWithinRealm } from "../../src/ess/legacyLwsChallenge.js"
 import { parseChallenges } from "../../src/parseChallenges.js"
 
 describe("findLegacyLwsChallenge", () => {
