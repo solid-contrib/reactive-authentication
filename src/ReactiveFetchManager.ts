@@ -1,13 +1,16 @@
+import { type HttpRequestOptions } from "./model/HttpRequestOptions.js"
 import { type TokenProvider } from "./model/TokenProvider.js"
 
 export class ReactiveFetchManager extends EventTarget {
     readonly #globalFetch: typeof globalThis.fetch
     readonly #providers: Iterable<TokenProvider>
+    readonly #options: HttpRequestOptions | undefined
 
-    constructor(providers: Iterable<TokenProvider>) {
+    constructor(providers: Iterable<TokenProvider>, options?: HttpRequestOptions) {
         super()
 
         this.#providers = providers
+        this.#options = options
 
         this.#globalFetch = globalThis.fetch
     }
@@ -32,7 +35,7 @@ export class ReactiveFetchManager extends EventTarget {
             return response
         }
 
-        const upgraded = await provider.upgrade(request, response)
+        const upgraded = await provider.upgrade(request, response, { ...this.#options, signal: request.signal })
         return this.#globalFetch.call(undefined, upgraded)
     }
 

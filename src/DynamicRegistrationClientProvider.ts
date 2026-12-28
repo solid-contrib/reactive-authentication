@@ -1,18 +1,11 @@
+import { toOAuthOptions } from "./toOAuthOptions.js"
+import { type HttpRequestOptions } from "./model/HttpRequestOptions.js"
 import { type ClientProvider } from "./model/ClientProvider.js"
 import * as oauth from "oauth4webapi"
 import { supportsOfflineAccess } from "./supportsOfflineAccess.js"
-import { type DynamicRegistrationClientProviderOptions } from "./model/DynamicRegistrationClientProviderOptions.js"
 
 export class DynamicRegistrationClientProvider implements ClientProvider {
-    readonly #httpRequestOptions: oauth.HttpRequestOptions<string, any> | undefined
-
-    constructor(options: DynamicRegistrationClientProviderOptions = {}) {
-        const { httpRequestOptions } = options
-
-        this.#httpRequestOptions = httpRequestOptions
-    }
-
-    async getClient(authorizationServer: oauth.AuthorizationServer, redirectUri: string, signal: AbortSignal): Promise<oauth.Client> {
+    async getClient(authorizationServer: oauth.AuthorizationServer, redirectUri: string, options?: HttpRequestOptions): Promise<oauth.Client> {
         const metadata = {
             redirect_uris: [redirectUri],
             grant_types: ["authorization_code"],
@@ -22,7 +15,7 @@ export class DynamicRegistrationClientProvider implements ClientProvider {
             metadata.grant_types.push("refresh_token")
         }
 
-        const registrationResponse = await oauth.dynamicClientRegistrationRequest(authorizationServer, metadata, { ...this.#httpRequestOptions, signal })
+        const registrationResponse = await oauth.dynamicClientRegistrationRequest(authorizationServer, metadata, toOAuthOptions(options))
         const client = await oauth.processDynamicClientRegistrationResponse(registrationResponse)
 
         return client

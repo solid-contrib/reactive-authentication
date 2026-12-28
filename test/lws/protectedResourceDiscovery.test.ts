@@ -1,6 +1,6 @@
+import { allowInsecureRequests, customFetch, type HttpRequestOptions } from "../../src/model/HttpRequestOptions.js"
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
-import * as oauth from "oauth4webapi"
 import { discoverProtectedResource } from "../../src/lws/protectedResourceDiscovery.js"
 import { type StorageRootProvider } from "../../src/lws/model/StorageRootProvider.js"
 import { ReactiveAuthenticationError } from "../../src/ReactiveAuthenticationError.js"
@@ -10,7 +10,6 @@ type Call = { url: string, init: RequestInit | undefined }
 const requested = "https://storage.example/storage_1/photos/img.jpg"
 const metadataUri = "https://storage.example/.well-known/oauth-protected-resource/storage_1/photos/img.jpg"
 const storage = "https://storage.example/storage_1"
-const signal = new AbortController().signal
 
 function unauthorized(headers: Record<string, string> = {}, url = requested): Response {
     const response = new Response(null, {
@@ -25,9 +24,9 @@ function unauthorized(headers: Record<string, string> = {}, url = requested): Re
     return response
 }
 
-function options(respond: () => Response, calls: Call[] = []): oauth.HttpRequestOptions<string, any> {
+function options(respond: () => Response, calls: Call[] = []): HttpRequestOptions {
     return {
-        [oauth.customFetch]: async (url: string, init?: RequestInit) => {
+        [customFetch]: async (url: string, init?: RequestInit) => {
             calls.push({ url, init })
             return respond()
         },
@@ -50,7 +49,7 @@ describe("discoverProtectedResource", () => {
     it("returns the first authorization server and the storage", async () => {
         const calls: Call[] = []
 
-        const result = await discoverProtectedResource(unauthorized(), roots("https://storage.example/storage_1/"), signal, options(metadata(), calls))
+        const result = await discoverProtectedResource(unauthorized(), roots("https://storage.example/storage_1/"), options(metadata(), calls))
 
         assert.deepEqual(result, { issuer: "https://authorization.example", resource: storage })
         assert.equal(calls.length, 1)
@@ -61,7 +60,7 @@ describe("discoverProtectedResource", () => {
     it("accepts a DPoP challenge", async () => {
         const response = unauthorized({ "WWW-Authenticate": `DPoP resource_metadata="${metadataUri}", algs="ES256"` })
 
-        const result = await discoverProtectedResource(response, roots(storage), signal, options(metadata()))
+        const result = await discoverProtectedResource(response, roots(storage), options(metadata()))
 
         assert.equal(result?.issuer, "https://authorization.example")
     })
@@ -69,69 +68,69 @@ describe("discoverProtectedResource", () => {
     it("returns undefined without resource_metadata", async () => {
         const response = unauthorized({ "WWW-Authenticate": 'Bearer error="invalid_token"' })
 
-        assert.equal(await discoverProtectedResource(response, roots(storage), signal, options(noFetch)), undefined)
+        assert.equal(await discoverProtectedResource(response, roots(storage), options(noFetch)), undefined)
     })
 
     it("returns undefined for a legacy challenge", async () => {
         const response = unauthorized({ "WWW-Authenticate": 'Bearer as_uri="https://authorization.example", realm="https://storage.example/storage_1"' })
 
-        assert.equal(await discoverProtectedResource(response, roots(storage), signal, options(noFetch)), undefined)
+        assert.equal(await discoverProtectedResource(response, roots(storage), options(noFetch)), undefined)
     })
 
     it("rejects a resource_metadata of another origin", async () => {
         const response = unauthorized({ "WWW-Authenticate": 'Bearer resource_metadata="https://evil.example/metadata"' })
 
-        await rejects(discoverProtectedResource(response, roots(storage), signal, options(noFetch)))
+        await rejects(discoverProtectedResource(response, roots(storage), options(noFetch)))
     })
 
     it("rejects a resource_metadata with another port", async () => {
         const response = unauthorized({ "WWW-Authenticate": 'Bearer resource_metadata="https://storage.example:8443/metadata"' })
 
-        await rejects(discoverProtectedResource(response, roots(storage), signal, options(noFetch)))
+        await rejects(discoverProtectedResource(response, roots(storage), options(noFetch)))
     })
 
     it("rejects a resource that is not identical to the requested URI", async () => {
-        await rejects(discoverProtectedResource(unauthorized(), roots(storage), signal, options(metadata({ resource: "https://storage.example/storage_1/other" }))))
+        await rejects(discoverProtectedResource(unauthorized(), roots(storage), options(metadata({ resource: "https://storage.example/storage_1/other" }))))
     })
 
     it("rejects a resource that is identical only after normalization", async () => {
-        await rejects(discoverProtectedResource(unauthorized(), roots(storage), signal, options(metadata({ resource: "https://STORAGE.example/storage_1/photos/img.jpg" }))))
+        await rejects(discoverProtectedResource(unauthorized(), roots(storage), options(metadata({ resource: "https://STORAGE.example/storage_1/photos/img.jpg" }))))
     })
 
     it("rejects a storage root of another origin", async () => {
-        await rejects(discoverProtectedResource(unauthorized(), roots("https://evil.example/storage_1/"), signal, options(metadata())))
+        await rejects(discoverProtectedResource(unauthorized(), roots("https://evil.example/storage_1/"), options(metadata())))
     })
 
     it("rejects a storage root that is not a URL", async () => {
-        await rejects(discoverProtectedResource(unauthorized(), roots("not a url"), signal, options(metadata())))
+        await rejects(discoverProtectedResource(unauthorized(), roots("not a url"), options(metadata())))
     })
 
     it("rejects missing authorization_servers", async () => {
-        await rejects(discoverProtectedResource(unauthorized(), roots(storage), signal, options(metadata({ authorization_servers: undefined }))))
+        await rejects(discoverProtectedResource(unauthorized(), roots(storage), options(metadata({ authorization_servers: undefined }))))
     })
 
     it("rejects empty authorization_servers", async () => {
-        await rejects(discoverProtectedResource(unauthorized(), roots(storage), signal, options(metadata({ authorization_servers: [] }))))
+        await rejects(discoverProtectedResource(unauthorized(), roots(storage), options(metadata({ authorization_servers: [] }))))
     })
 
     it("rejects authorization_servers with a non-string entry", async () => {
-        await rejects(discoverProtectedResource(unauthorized(), roots(storage), signal, options(metadata({ authorization_servers: [1] }))))
+        await rejects(discoverProtectedResource(unauthorized(), roots(storage), options(metadata({ authorization_servers: [1] }))))
     })
 
     it("rejects a missing storage link", async () => {
         const response = unauthorized()
         response.headers.delete("Link")
 
-        await rejects(discoverProtectedResource(response, roots(storage), signal, options(metadata())))
+        await rejects(discoverProtectedResource(response, roots(storage), options(metadata())))
     })
 
     it("rejects an unsuccessful metadata response", async () => {
-        await rejects(discoverProtectedResource(unauthorized(), roots(storage), signal, options(() => new Response(null, { status: 404 }))))
+        await rejects(discoverProtectedResource(unauthorized(), roots(storage), options(() => new Response(null, { status: 404 }))))
     })
 
     it("rejects a failed metadata request", async () => {
-        await rejects(discoverProtectedResource(unauthorized(), roots(storage), signal, {
-            [oauth.customFetch]: async () => {
+        await rejects(discoverProtectedResource(unauthorized(), roots(storage), {
+            [customFetch]: async () => {
                 throw new TypeError("network")
             },
         }))
@@ -145,10 +144,10 @@ describe("discoverProtectedResource", () => {
         }, url)
         const respond = metadata({ resource: url, authorization_servers: ["https://authorization.example"] })
 
-        await assert.rejects(discoverProtectedResource(response, roots("http://storage.example/"), signal, options(respond)))
+        await assert.rejects(discoverProtectedResource(response, roots("http://storage.example/"), options(respond)))
 
-        const allowed = { ...options(respond), [oauth.allowInsecureRequests]: true } as oauth.HttpRequestOptions<string, any>
-        const result = await discoverProtectedResource(response, roots("http://storage.example/"), signal, allowed)
+        const allowed = { ...options(respond), [allowInsecureRequests]: true } as HttpRequestOptions
+        const result = await discoverProtectedResource(response, roots("http://storage.example/"), allowed)
         assert.equal(result?.resource, "http://storage.example/storage_1")
     })
 })

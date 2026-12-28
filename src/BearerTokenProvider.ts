@@ -1,3 +1,5 @@
+import { toOAuthOptions } from "./toOAuthOptions.js"
+import { type HttpRequestOptions } from "./model/HttpRequestOptions.js"
 import * as oauth from "oauth4webapi"
 import { parseChallenges } from "./parseChallenges.js"
 import { type CodeProvider } from "./model/CodeProvider.js"
@@ -19,10 +21,9 @@ export class BearerTokenProvider implements TokenProvider {
     readonly #authorizationServerProvider: AuthorizationServerProvider
     readonly #clientProvider: ClientProvider
     readonly #audience: readonly URLPattern[]
-    readonly #httpRequestOptions: oauth.HttpRequestOptions<string, any> | undefined
 
     constructor(options: BearerTokenProviderOptions) {
-        const { callbackUri, codeProvider, issuerProvider, authorizationServerProvider, clientProvider, audience, httpRequestOptions } = options
+        const { callbackUri, codeProvider, issuerProvider, authorizationServerProvider, clientProvider, audience } = options
 
         this.#callbackUri = callbackUri
         this.#codeProvider = codeProvider
@@ -30,7 +31,6 @@ export class BearerTokenProvider implements TokenProvider {
         this.#authorizationServerProvider = authorizationServerProvider
         this.#clientProvider = clientProvider
         this.#audience = toAudience(audience)
-        this.#httpRequestOptions = httpRequestOptions
     }
 
     async matches(request: Request, response: Response): Promise<boolean> {
@@ -45,12 +45,12 @@ export class BearerTokenProvider implements TokenProvider {
         return parseChallenges(response.headers.get("WWW-Authenticate")).some(({ scheme }) => scheme === "bearer")
     }
 
-    async upgrade(request: Request): Promise<Request> {
-        const issuer = await this.#issuerProvider.getIssuer(request)
+    async upgrade(request: Request, _: Response, options?: HttpRequestOptions): Promise<Request> {
+        const issuer = await this.#issuerProvider.getIssuer(request, options)
 
-        const authorizationServer = await this.#authorizationServerProvider.getAuthorizationServer(issuer, request.signal)
+        const authorizationServer = await this.#authorizationServerProvider.getAuthorizationServer(issuer, options)
 
-        const clientRegistration = await this.#clientProvider.getClient(authorizationServer, this.#callbackUri, request.signal)
+        const clientRegistration = await this.#clientProvider.getClient(authorizationServer, this.#callbackUri, options)
         const redirectUri = redirectUriOf(clientRegistration)
         const responseType = responseTypeOf(clientRegistration)
 
@@ -74,10 +74,10 @@ export class BearerTokenProvider implements TokenProvider {
         authorizationUri.searchParams.set("code_challenge", codeChallenge)
         authorizationUri.searchParams.set("code_challenge_method", "S256")
 
-        using authorizationCodeResponse = await this.#codeProvider.getCode(authorizationUri, request.signal)
+        using authorizationCodeResponse = await this.#codeProvider.getCode(authorizationUri, options)
         const authorizationCodeParams = oauth.validateAuthResponse(authorizationServer, clientRegistration, new URL(authorizationCodeResponse.value))
 
-        const tokenResponse = await oauth.authorizationCodeGrantRequest(authorizationServer, clientRegistration, clientAuth, authorizationCodeParams, this.#callbackUri, codeVerifier, this.#httpRequestOptions)
+        const tokenResponse = await oauth.authorizationCodeGrantRequest(authorizationServer, clientRegistration, clientAuth, authorizationCodeParams, this.#callbackUri, codeVerifier, toOAuthOptions(options))
 
         const tokenResult = await oauth.processAuthorizationCodeResponse(authorizationServer, clientRegistration, tokenResponse)
 

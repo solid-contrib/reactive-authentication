@@ -1,3 +1,4 @@
+import { type HttpRequestOptions } from "../src/model/HttpRequestOptions.js"
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 import type * as oauth from "oauth4webapi"
@@ -20,12 +21,22 @@ function countingProvider() {
 }
 
 describe("CachingClientProvider", () => {
+    it("passes the options to the original", async () => {
+        let received: HttpRequestOptions | undefined
+        const requestOptions = {} as HttpRequestOptions
+        const provider = new CachingClientProvider({ original: { async getClient(_, __, o) { received = o; return { client_id: "fresh" } } } })
+
+        await provider.getClient(authorizationServer, redirectUri, requestOptions)
+
+        assert.equal(received, requestOptions)
+    })
+
     it("does not call the original again for the same authorization server", async () => {
         const { original, calls } = countingProvider()
         const provider = new CachingClientProvider({ original })
 
-        const first = await provider.getClient(authorizationServer, redirectUri, new AbortController().signal)
-        const second = await provider.getClient(authorizationServer, redirectUri, new AbortController().signal)
+        const first = await provider.getClient(authorizationServer, redirectUri)
+        const second = await provider.getClient(authorizationServer, redirectUri)
 
         assert.equal(first.client_id, "fresh")
         assert.equal(second.client_id, "fresh")
@@ -38,7 +49,7 @@ describe("CachingClientProvider", () => {
         await cache.setItem(authorizationServer.issuer, { client_id: "cached" })
         const provider = new CachingClientProvider({ original, cache })
 
-        const client = await provider.getClient(authorizationServer, redirectUri, new AbortController().signal)
+        const client = await provider.getClient(authorizationServer, redirectUri)
 
         assert.equal(client.client_id, "cached")
         assert.equal(calls.length, 0)

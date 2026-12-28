@@ -19,5 +19,5 @@ export interface SubjectToken {
      *
      * @see {@link https://solidproject.org/TR/oidc#tokens-id Solid-OIDC § 8.1 DPoP-bound OIDC ID Token}, which binds the ID token to a DPoP key with the `cnf` claim.
      */
-    dpopKey?: CryptoKeyPair,
+    dpopKey?: CryptoKeyPair | undefined,
 }
