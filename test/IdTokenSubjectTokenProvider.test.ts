@@ -2,10 +2,12 @@ import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 import * as oauth from "oauth4webapi"
 import { type AuthorizationServerProvider } from "../src/AuthorizationServerProvider.js"
+import { MemoryCache } from "../src/MemoryCache.js"
+import { type Cache } from "../src/Cache.js"
 import { type ClientProvider } from "../src/ClientProvider.js"
 import { type CodeProvider } from "../src/CodeProvider.js"
 import { type IssuerProvider } from "../src/IssuerProvider.js"
-import { IdTokenSubjectTokenProvider, idTokenType } from "../src/IdTokenSubjectTokenProvider.js"
+import { IdTokenSubjectTokenProvider, idTokenType, type IdTokenSubjectTokenCacheEntry } from "../src/IdTokenSubjectTokenProvider.js"
 
 const client: oauth.Client = {
     client_id: "client",
@@ -103,9 +105,10 @@ function setup(behavior: Behavior = {}) {
         },
     }
 
-    const provider = new IdTokenSubjectTokenProvider("https://app.example/callback", codeProvider, issuerProvider, asProvider, clientProvider, options)
+    const create = (cache?: Cache<IdTokenSubjectTokenCacheEntry>) => new IdTokenSubjectTokenProvider({ callbackUri: "https://app.example/callback", codeProvider, issuerProvider, authorizationServerProvider: asProvider, clientProvider, httpRequestOptions: options, cache })
+    const provider = create()
 
-    return { provider, authorizationUris, tokenRequests, useIssuer(i: string) { issuer = new URL(i) } }
+    return { provider, create, authorizationUris, tokenRequests, useIssuer(i: string) { issuer = new URL(i) } }
 }
 
 const request = new Request("https://storage.example/resource")
@@ -131,6 +134,16 @@ describe("IdTokenSubjectTokenProvider", () => {
 
         assert.equal(second.token, first.token)
         assert.equal(s.authorizationUris.length, 1)
+    })
+
+    it("uses the cache given in the options", async () => {
+        const s = setup()
+        const cache = new MemoryCache<IdTokenSubjectTokenCacheEntry>()
+        const provider = s.create(cache)
+
+        const first = await provider.getSubjectToken(request, signal)
+
+        assert.equal((await cache.getItem("https://issuer.example/"))?.idToken, first.token)
     })
 
     it("keeps subject tokens of different issuers apart", async () => {

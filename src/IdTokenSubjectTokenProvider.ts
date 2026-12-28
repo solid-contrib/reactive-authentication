@@ -31,6 +31,25 @@ export type IdTokenSubjectTokenCacheEntry = {
 
 const headroom = 30_000
 
+export type IdTokenSubjectTokenProviderOptions = {
+    callbackUri: string,
+    codeProvider: CodeProvider,
+    /**
+     * Resolves the OpenID Provider for a request.
+     */
+    issuerProvider: IssuerProvider,
+    authorizationServerProvider: AuthorizationServerProvider,
+    clientProvider: ClientProvider,
+    /**
+     * HTTP options for requests to the authorization server, for example to allow plain HTTP (see `allowInsecureRequests`).
+     */
+    httpRequestOptions?: oauth.HttpRequestOptions<string, any> | undefined,
+    /**
+     * Where ID tokens, refresh tokens and DPoP key pairs are kept, keyed by issuer. Defaults to a new {@link MemoryCache} owned by this instance. Never share one cache between clients or users: an entry is a usable credential, so a shared cache lets one client act as another. A persistent cache must hold non-extractable `CryptoKeyPair`s, so use structured storage such as IndexedDB, never `localStorage` or `sessionStorage`.
+     */
+    cache?: Cache<IdTokenSubjectTokenCacheEntry> | undefined,
+}
+
 /**
  * Provides an ID token as the subject token of a token exchange ({@link https://www.rfc-editor.org/rfc/rfc8693#section-2.1 RFC 8693 § 2.1}). The ID token is defined in {@link https://openid.net/specs/openid-connect-core-1_0.html#IDToken OpenID Connect Core 1.0 § 2 ID Token}. The `sub` claim is the subject, `iss` the issuer and `azp` the client.
  *
@@ -46,23 +65,20 @@ export class IdTokenSubjectTokenProvider implements SubjectTokenProvider {
     readonly #callbackUri: string
     readonly #codeProvider: CodeProvider
     readonly #issuerProvider: IssuerProvider
-    readonly #asProvider: AuthorizationServerProvider
+    readonly #authorizationServerProvider: AuthorizationServerProvider
     readonly #clientProvider: ClientProvider
-    readonly #options: oauth.HttpRequestOptions<string, any> | undefined
+    readonly #httpRequestOptions: oauth.HttpRequestOptions<string, any> | undefined
     readonly #cache: Cache<IdTokenSubjectTokenCacheEntry>
 
-    /**
-     * @param issuerProvider Resolves the OpenID Provider for a request.
-     * @param options HTTP options for requests to the authorization server, for example to allow plain HTTP (see `allowInsecureRequests`).
-     * @param cache Where ID tokens, refresh tokens and DPoP key pairs are kept, keyed by issuer. Defaults to a new {@link MemoryCache} owned by this instance. Never share one cache between clients or users: an entry is a usable credential, so a shared cache lets one client act as another. A persistent cache must hold non-extractable `CryptoKeyPair`s, so use structured storage such as IndexedDB, never `localStorage` or `sessionStorage`.
-     */
-    constructor(callbackUri: string, codeProvider: CodeProvider, issuerProvider: IssuerProvider, asProvider: AuthorizationServerProvider, clientProvider: ClientProvider, options?: oauth.HttpRequestOptions<string, any>, cache: Cache<IdTokenSubjectTokenCacheEntry> = new MemoryCache) {
+    constructor(options: IdTokenSubjectTokenProviderOptions) {
+        const { callbackUri, codeProvider, issuerProvider, authorizationServerProvider, clientProvider, httpRequestOptions, cache = new MemoryCache } = options
+
         this.#callbackUri = callbackUri
         this.#codeProvider = codeProvider
         this.#issuerProvider = issuerProvider
-        this.#asProvider = asProvider
+        this.#authorizationServerProvider = authorizationServerProvider
         this.#clientProvider = clientProvider
-        this.#options = options
+        this.#httpRequestOptions = httpRequestOptions
         this.#cache = cache
     }
 
@@ -111,7 +127,7 @@ export class IdTokenSubjectTokenProvider implements SubjectTokenProvider {
     }
 
     async #obtain(issuer: URL, signal: AbortSignal): Promise<IdTokenSubjectTokenCacheEntry> {
-        const authorizationServer = await this.#asProvider.getAuthorizationServer(issuer, signal)
+        const authorizationServer = await this.#authorizationServerProvider.getAuthorizationServer(issuer, signal)
         const client = await this.#clientProvider.getClient(authorizationServer, this.#callbackUri, signal)
 
         // No key when the OpenID Provider does not advertise DPoP, so that DPoP is not offered to one that cannot handle it.
@@ -125,7 +141,7 @@ export class IdTokenSubjectTokenProvider implements SubjectTokenProvider {
             codeProvider: this.#codeProvider,
             ...(dpopKey && { dpop: oauth.DPoP({}, dpopKey) }),
             scopes: ["openid", "webid"], // TODO: The webid scope is specific to Solid-OIDC. Make it configurable.
-            options: this.#options,
+            options: this.#httpRequestOptions,
             signal,
         })
 
@@ -149,7 +165,7 @@ export class IdTokenSubjectTokenProvider implements SubjectTokenProvider {
                 client: cached.client,
                 refreshToken: cached.refreshToken,
                 ...(cached.dpopKey && { dpop: oauth.DPoP({}, cached.dpopKey) }),
-                options: { ...this.#options, signal },
+                options: { ...this.#httpRequestOptions, signal },
             })
         } catch (e) {
             await this.#cache.removeItem(issuer.href)

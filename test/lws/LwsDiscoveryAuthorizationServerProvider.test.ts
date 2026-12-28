@@ -7,9 +7,11 @@ type Call = { url: string, init: RequestInit | undefined }
 
 function createProvider(respond: (url: string) => Response, calls: Call[] = []): LwsDiscoveryAuthorizationServerProvider {
     return new LwsDiscoveryAuthorizationServerProvider({
-        [oauth.customFetch]: async (url: string, init?: RequestInit) => {
-            calls.push({ url, init })
-            return respond(url)
+        httpRequestOptions: {
+            [oauth.customFetch]: async (url: string, init?: RequestInit) => {
+                calls.push({ url, init })
+                return respond(url)
+            },
         },
     })
 }
