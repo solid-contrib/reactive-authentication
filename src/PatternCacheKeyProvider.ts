@@ -1,5 +1,5 @@
 import { type CacheKeyProvider } from "./CacheKeyProvider.js"
-import { UnrecognizedRequestUri } from "./UnrecognizedRequestUri.js"
+import { UnrecognizedRequestUriError } from "./UnrecognizedRequestUriError.js"
 
 export class PatternCacheKeyProvider implements CacheKeyProvider {
     private readonly patterns: URLPattern[]
@@ -26,7 +26,7 @@ export class PatternCacheKeyProvider implements CacheKeyProvider {
             return PatternCacheKeyProvider.#toKey(request, result)
         }
 
-        throw new UnrecognizedRequestUri(request)
+        throw new UnrecognizedRequestUriError(request)
     }
 
     static #toKey(request: Request, result: URLPatternResult): string {
